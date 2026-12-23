@@ -2760,7 +2760,7 @@ body.mobile-view-mode #chalk-plan > div { grid-template-columns: minmax(0, 1fr);
 #chalk-plan li p + p { color: #bfe3ff; }
 #chalk-stick { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 #chalk-stick::before { content: ""; position: absolute; left: 0; top: -8px; width: 62px; height: 15px; border-radius: 7px; background: #ffffff; box-shadow: inset 0 -3px 0 #dbe1e8; transform: rotate(-38deg); transform-origin: 0 50%; }
-#chalk-duster { position: absolute; top: 0; bottom: 0; left: 0; width: 84px; border-right: 22px solid #475569; border-radius: 10px; background: #c08457; box-shadow: inset 0 0 0 3px #a56b40; }
+#chalk-duster { position: absolute; left: 0; width: min(84px, 17%); border-right: 22px solid #475569; border-radius: 10px; background: #c08457; box-shadow: inset 0 0 0 3px #a56b40; }
 </style>
 <style id="cca-theme">
 /* The CCA tab has its own green look, in light and dark */
@@ -6476,7 +6476,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             lessonEl('close').focus({ preventScroll: true });
         }
 
-        // The board drops down and the class, subject and "Lesson starting" are written on it. A duster as tall as the board wipes
+        // The board drops down and the class, subject and "Lesson starting" are written on it. A duster wipes just
         // the words off, the plan is written in their place, and 3 seconds later the board fades to the plan itself. A click skips to it. It plays whatever the computer's animation setting, as it was asked for
         let chalking = null;
         function endChalk() {
@@ -6527,11 +6527,20 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const duster = document.createElement('i');
             duster.id = 'chalk-duster';
             box.append(duster);
-            const D = duster.offsetWidth, long = Math.min(1300, 800 + W * .5);
+            // Only over the words: from the first letter to the last, as tall as the two lines
+            const left = Math.min(...lines.map(p => p.offsetLeft)), right = Math.max(...lines.map(p => p.offsetLeft + p.offsetWidth));
+            const top = lines[0].offsetTop, tall = lines[1].offsetTop + lines[1].offsetHeight - top, D = duster.offsetWidth, edge = board.clientLeft;
+            duster.style.top = `${top + edge - 8}px`;
+            duster.style.height = `${tall + 16}px`;
+            const from = left + edge - D / 2 - 4, to = right + edge - D / 2 + 4, long = Math.min(1300, 600 + (right - left));
+            const spot = (x, y = 0) => ({ transform: `translate(${x}px, ${y}px)` });
+            await move(duster, [{ ...spot(from, -24), opacity: 0 }, { ...spot(from), opacity: 1 }], 220, 'ease-out');
+            if (over()) return;
             // The words go from under the middle of the duster
-            const wiped = x => ({ clipPath: `inset(0 0 0 ${x}px)` });
-            move(intro, [wiped(0), { ...wiped(0), offset: D / 2 / (W + D) }, { ...wiped(W), offset: (W + D / 2) / (W + D) }, wiped(W)], long, 'linear');
-            await move(duster, [{ transform: `translateX(${-D}px)` }, { transform: `translateX(${W}px)` }], long, 'linear');
+            const wiped = x => ({ clipPath: `inset(0 0 0 ${Math.max(0, x + D / 2 - edge)}px)` });
+            move(intro, [wiped(from), wiped(to)], long, 'linear');
+            await move(duster, [spot(from), spot(to)], long, 'linear');
+            await move(duster, [{ ...spot(to), opacity: 1 }, { ...spot(to, -24), opacity: 0 }], 220, 'ease-in');
             if (over()) return;
             duster.remove();
             intro.remove();
