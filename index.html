@@ -5622,8 +5622,13 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         function markRecess() {
             document.querySelectorAll('#timetable-body .recess-below').forEach(tag => {
                 const c = tag.firstElementChild.getBoundingClientRect(), range = document.createRange();
-                range.selectNodeContents(tag.parentElement.querySelector(':scope > :not(.wash-cover):not(.recess)') || tag);
-                const on = c.width > 0 && [...range.getClientRects()].some(b => b.width && b.left < c.right - 1 && b.right > c.left + 1 && b.top + 2 < c.bottom && b.bottom - 2 > c.top);
+                const block = tag.parentElement.querySelector(':scope > :not(.wash-cover):not(.recess)');
+                const words = block ? document.createTreeWalker(block, NodeFilter.SHOW_TEXT) : null;
+                let on = false;
+                while (c.width && !on && words && words.nextNode()) {
+                    range.selectNodeContents(words.currentNode);
+                    on = [...range.getClientRects()].some(b => b.width && b.left < c.right - 1 && b.right > c.left + 1 && b.top + 2 < c.bottom && b.bottom - 2 > c.top);
+                }
                 tag.firstElementChild.classList.toggle('on-words', on);
             });
         }
