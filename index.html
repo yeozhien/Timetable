@@ -22,7 +22,7 @@
     // Everything saved here sits under "tt:" so it never mixes with other pages on the same address
     (function () {
         const real = window.localStorage, P = 'tt:';
-        const LOCAL = /^(theme|view-mode|sow-subject)$|^lswt-/; // choices that belong to this device
+        const LOCAL = /^(theme|view-mode|sow-subject|lesson-closed)$|^lswt-/; // choices that belong to this device
         let ts = {};
         try { ts = JSON.parse(real.getItem('ttsync:ts')) || {}; } catch (e) {}
         const keepTs = () => { try { real.setItem('ttsync:ts', JSON.stringify(ts)); } catch (e) {} };
@@ -1251,6 +1251,53 @@
         body.mobile-view-mode .recess:not(.recess-below) span { height: 24px; border-radius: 12px; padding: 0 10px; line-height: 24px; }
         body.mobile-view-mode .recess:not(.recess-below) i { display: inline; }
 
+        /* The lesson's plan, opened during the lesson: large, to read at a glance */
+        #lesson-sheet { width: 100%; max-width: 1120px; max-height: 100%; overflow-y: auto; border-radius: 24px; background: #ffffff; box-shadow: 0 24px 60px -16px rgb(15 23 42 / .5); }
+        #lesson-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; background: #163f86; padding: 16px 20px 16px 28px; color: #ffffff; }
+        #lesson-head > div { margin-right: auto; }
+        #lesson-title { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+        #lesson-when { margin-top: 3px; color: #dbe8fb; font-size: 17px; font-weight: 600; }
+        #lesson-close { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: #ffffff; }
+        #lesson-close:hover { background: #27549f; }
+        #lesson-close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+        #lesson-close:focus-visible { outline: 2px solid #bfdbfe; }
+        #lesson-plan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 36px; padding: 24px 28px 32px; }
+        #lesson-plan > div { display: grid; align-content: start; gap: 24px; min-width: 0; }
+        #lesson-plan h4 { margin-bottom: 8px; color: #1e3a8a; font-size: 19px; font-weight: 800; }
+        :where(html.warm) #lesson-plan h4 {
+            color: #153c7f;
+}
+        #lesson-plan li { color: #0f172a; font-size: 18px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+        #lesson-plan :is(ul, ol) { display: grid; gap: 8px; padding-left: 24px; }
+        #lesson-plan ul { list-style: disc; }
+        #lesson-plan ol { list-style: decimal; }
+        #lesson-plan li::marker { color: #1e3a8a; font-weight: 700; }
+        :where(html.warm) #lesson-plan li::marker {
+            color: #153c7f;
+}
+        #lesson-plan li > span { display: block; }
+        #lesson-plan .lesson-due { color: #1e3a8a; font-weight: 700; }
+        :where(html.warm) #lesson-plan .lesson-due {
+            color: #153c7f;
+}
+        #lesson-plan p { color: #475569; font-size: 17px; }
+        #lesson-btn { display: flex; align-items: center; gap: 7px; min-height: 42px; border-radius: 14px; background: #fbbf24; padding: 0 14px; color: #451a03; font-size: 15px; font-weight: 700; white-space: nowrap; }
+        #lesson-btn:hover { background: #fcd34d; }
+        #lesson-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+        #lesson-btn.hidden { display: none; }
+        body.fit-screen #lesson-btn { min-height: 36px; }
+        @media (max-width: 1240px) { body:not(.mobile-view-mode) #lesson-btn span { display: none; } }
+        body.mobile-view-mode #lesson-btn { position: fixed; bottom: calc(76px + env(safe-area-inset-bottom)); right: max(12px, calc(50% - 203px)); z-index: 29; min-height: 46px; box-shadow: 0 8px 20px -6px rgb(15 23 42 / .5); }
+        body.mobile-view-mode #lesson-modal { align-items: flex-end; padding: 0; }
+        body.mobile-view-mode #lesson-sheet { max-width: 430px; max-height: 94vh; max-height: 94dvh; border-radius: 24px 24px 0 0; animation: sheet-up .26s cubic-bezier(.22, .8, .3, 1); }
+        body.mobile-view-mode #lesson-head { padding: 14px 12px 14px 18px; }
+        body.mobile-view-mode #lesson-title { font-size: 22px; }
+        body.mobile-view-mode #lesson-when { font-size: 15px; }
+        body.mobile-view-mode #lesson-close { margin: 0; }
+        body.mobile-view-mode #lesson-plan { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 18px 18px calc(28px + env(safe-area-inset-bottom)); }
+        body.mobile-view-mode #lesson-plan > div { gap: 20px; }
+        body.mobile-view-mode #lesson-plan li { font-size: 17px; }
+
         /* Homework: one card each, with its buttons inside */
         body.mobile-view-mode #homework { border-radius: 22px; padding: 14px; }
         body.mobile-view-mode .hw-head { display: none; }
@@ -2441,6 +2488,56 @@ html.dark:where(.warm) body.mobile-view-mode #timetable-table td:first-child { b
 }
 html.dark body.mobile-view-mode .recess:not(.recess-below) span { border-radius: 12px
 }
+html.dark #lesson-sheet { border-radius: 24px; background: #171e33
+}
+html.dark:where(.warm) #lesson-sheet { background: #1e2228
+}
+html.dark #lesson-head { background: #163f86; color: #ffffff
+}
+html.dark:where(.warm) #lesson-head { background: #35465f
+}
+html.dark #lesson-when { color: #dbe8fb
+}
+html.dark:where(.warm) #lesson-when { color: #dceafa
+}
+html.dark #lesson-close { border-radius: 12px; color: #ffffff
+}
+html.dark #lesson-close:hover { background: #27549f
+}
+html.dark:where(.warm) #lesson-close:hover { background: #475975
+}
+html.dark #lesson-close:focus-visible { outline-color: #364f6d
+}
+html.dark #lesson-plan h4 { color: #b1c1ee
+}
+html.dark:where(.warm) #lesson-plan h4 { color: #b1cdee
+}
+html.dark #lesson-plan li { color: #dee2eb
+}
+html.dark:where(.warm) #lesson-plan li { color: #dee4eb
+}
+html.dark #lesson-plan li::marker { color: #b1c1ee
+}
+html.dark:where(.warm) #lesson-plan li::marker { color: #b1cdee
+}
+html.dark #lesson-plan .lesson-due { color: #b1c1ee
+}
+html.dark:where(.warm) #lesson-plan .lesson-due { color: #b1cdee
+}
+html.dark #lesson-plan p { color: #c0c8d9
+}
+html.dark:where(.warm) #lesson-plan p { color: #c0ccd9
+}
+html.dark #lesson-btn { border-radius: 14px; background: #fbbf24; color: #f9cfb9
+}
+html.dark #lesson-btn:hover { background: #fcd34d
+}
+html.dark #lesson-btn:focus-visible { outline-color: #171e33
+}
+html.dark:where(.warm) #lesson-btn:focus-visible { outline-color: #1f242b
+}
+html.dark body.mobile-view-mode #lesson-sheet { border-radius: 24px 24px 0 0
+}
 html.dark body.mobile-view-mode #homework { border-radius: 22px
 }
 html.dark body.mobile-view-mode .hw-item { border-radius: 14px; background: #232c44
@@ -2601,6 +2698,13 @@ html.dark #cca-nav button[aria-current="page"] { background: #3a4578; color: #e0
 html.dark #cca-upcoming h2 { color: #bfdbfe; }
 html.dark .day-words .rail-rows > div, html.dark .day-words .rail-rows p { border-color: rgb(226 232 240 / .2); }
 html.dark:where(.warm) .day-words .rail-rows > div,html.dark:where(.warm) .day-words .rail-rows p { border-color: rgb(230 233 236 / .2)
+}
+html.dark #lesson-btn, html.dark #lesson-btn:hover { background: #fbbf24; color: #451a03; }
+html.dark #lesson-head { background: #0f2f66; }
+html.dark:where(.warm) #lesson-head { background: #273448
+}
+html.dark #lesson-head .class-btn { border-color: #4672b5; background: #21509c; color: #ffffff; }
+html.dark:where(.warm) #lesson-head .class-btn { border-color: #677a94; background: #425571
 }
 </style>
 <script>
@@ -2850,6 +2954,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
 
                 <!-- Navigation Tabs (All-in-One Workspace Structure) -->
                 <div id="top-tools" class="flex flex-wrap items-center gap-2">
+                <button type="button" id="lesson-btn" class="hidden" onclick="openLessonPlan()"><i data-lucide="book-open" class="w-4 h-4"></i><span>Lesson plan</span></button>
                 <nav id="area-nav" aria-label="Areas">
                     <button type="button" onclick="switchArea('curriculum')" data-area-btn="curriculum" aria-current="page"><i data-lucide="graduation-cap" class="tab-icon w-4 h-4"></i><span>Curriculum</span></button>
                     <button type="button" onclick="switchArea('cca')" data-area-btn="cca" aria-current="false"><i data-lucide="anchor" class="tab-icon w-4 h-4"></i><span>CCA</span></button>
@@ -3163,6 +3268,18 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         </form>
     </div>
 
+    <!-- During a lesson: what was planned for it, to refer to -->
+    <div id="lesson-modal" class="fixed inset-0 hidden items-center justify-center bg-slate-900/40 p-4" style="z-index: 70" role="dialog" aria-modal="true" aria-labelledby="lesson-title">
+        <div id="lesson-sheet">
+            <div id="lesson-head">
+                <div class="min-w-0"><h3 id="lesson-title"></h3><p id="lesson-when"></p></div>
+                <button type="button" id="lesson-edit" class="class-btn">Edit</button>
+                <button type="button" id="lesson-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            </div>
+            <div id="lesson-plan"></div>
+        </div>
+    </div>
+
     <!-- One CCA entry -->
     <div id="cca-modal" class="fixed inset-0 hidden items-center justify-center bg-slate-900/40 p-4" style="z-index: 60" role="dialog" aria-modal="true" aria-labelledby="cca-heading">
         <form id="cca-form" novalidate class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-h-full overflow-y-auto p-5" style="max-width: 460px">
@@ -3339,6 +3456,11 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     <label for="class-input-le" class="block text-base font-bold text-slate-900 mb-1.5">Learning experiences:</label>
                     <div id="class-input-le-list" class="log-list"></div>
                     <textarea id="class-input-le" rows="1" autocomplete="off" enterkeyhint="done" class="grow-box block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"></textarea>
+                </div>
+                <div data-field="plan">
+                    <label for="class-input-plan" class="block text-base font-bold text-slate-900 mb-1.5">Plan:</label>
+                    <div id="class-input-plan-list" class="log-list"></div>
+                    <textarea id="class-input-plan" rows="1" autocomplete="off" enterkeyhint="done" class="grow-box block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"></textarea>
                 </div>
                 <div data-field="hw">
                     <div class="block text-base font-bold text-slate-900 mb-1.5">Homework assigned:</div>
@@ -5457,6 +5579,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             renderHomework();
             renderTodaysAgenda();
             drawNow();
+            checkLesson();
         }
 
         // ---- One-off entries (relief, meeting or others) added to empty slots, saved per date ----
@@ -5716,12 +5839,12 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         });
 
         // What each kind of period asks for. 'sow' is the topic list and learning outcomes; 'topic' is typed in.
-        const FORM_CLASS_FIELDS = { 'FTGP': ['notes'], 'FC/CC': ['notes'], 'Chapel': ['notes'], 'CCE': ['topic', 'le', 'notes'] };
+        const FORM_CLASS_FIELDS = { 'FTGP': ['notes'], 'FC/CC': ['notes'], 'Chapel': ['notes'], 'CCE': ['topic', 'le', 'plan', 'notes'] };
         let activeFields = [];
-        const LOG_KINDS = ['le', 'hw', 'notes'];
+        const LOG_KINDS = ['le', 'plan', 'hw', 'notes'];
         const topicInput = document.getElementById('class-input-topic');
 
-        const logs = { le: [], hw: [], notes: [] };
+        const logs = { le: [], plan: [], hw: [], notes: [] };
         // What worked well and what to improve, kept against each learning experience by its wording
         let draftReflections = {};
         // Due dates (yyyy-mm-dd or ''), one for each homework entry in the same order
@@ -5955,6 +6078,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 place: activePlace,
                 lo: activeLos.slice(),
                 le: fromEntries(logs.le),
+                plan: fromEntries(logs.plan),
                 hw: fromEntries(logs.hw),
                 hwDue: logs.hw.map((t, i) => hwDue[i] || ''),
                 hwQs: logs.hw.map((t, i) => hwQs[i] || ''),
@@ -5998,6 +6122,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             el('class-view').innerHTML = section('Topic', plain(saved.topic))
                 + section('Learning outcomes', los)
                 + section('Learning experiences', over ? toEntries(saved.le).map(reflectable) : plain(saved.le))
+                + section('Plan', plain(saved.plan))
                 + section('Homework assigned', toEntries(saved.hw).map((t, i) => {
                     const due = (saved.hwDue || [])[i];
                     const questions = (saved.hwQs || [])[i];
@@ -6163,7 +6288,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const existing = getClassSessionData(activeClassSessionKey);
             setUpLoPicker(recurringCls.sowSubject, existing.lo);
 
-            activeFields = FORM_CLASS_FIELDS[recurringCls.subject] || ['place', 'sow', 'le', 'hw', 'notes'];
+            activeFields = FORM_CLASS_FIELDS[recurringCls.subject] || ['place', 'sow', 'le', 'plan', 'hw', 'notes'];
             document.querySelectorAll('#class-edit [data-field]').forEach(f => {
                 f.classList.toggle('hidden', !activeFields.includes(f.dataset.field));
             });
@@ -6210,6 +6335,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const modal = document.getElementById('class-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            lastTouch = 0;
+            setTimeout(checkLesson); // back to the lesson's plan, if it was being changed from there
         }
 
         document.getElementById('class-save-btn').onclick = () => saveThen(() => {
@@ -6230,6 +6357,93 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             else if (activeReflection) closeReflection();
             else if (activeClassSessionKey) closeClassModal();
         });
+
+        // ---- During a lesson: its plan opens by itself, once; after it is closed, the Lesson plan button brings it back ----
+        const lessonEl = id => document.getElementById(`lesson-${id}`);
+        let lessonNow = null; // { id, iso, cls, date, dayIdx, week } while a lesson is on
+        let lastTouch = 0; // when something was last typed or pressed
+        ['input', 'pointerdown', 'keydown'].forEach(kind => document.addEventListener(kind, () => { lastTouch = Date.now(); }, true));
+
+        function findLessonNow() {
+            const now = getToday(), iso = toISODate(now), dayIdx = now.getDay() - 1;
+            const week = WEEKS_2027.find(w => w.days.some(d => toISODate(d) === iso));
+            if (!week || !hasLessons(week) || getDayHolidayStatus(now, week)) return null;
+            const mins = now.getHours() * 60 + now.getMinutes(), startOf = p => 450 + 30 * p;
+            const cls = RECURRING_CLASSES.find(c => c.dayIdx === lessonDayIdx(now, dayIdx) && !isLessonBlocked(iso, c)
+                && (FORM_CLASS_FIELDS[c.subject] || ['plan']).includes('plan') // not Chapel, FC/CC or FTGP, which have nothing to plan
+                && mins >= startOf(c.startPeriodNum) && mins < startOf(c.startPeriodNum + c.span));
+            return cls ? { id: `${iso}:${cls.startPeriodNum}:${cls.title}`, iso, cls, date: week.days[dayIdx], dayIdx, week } : null;
+        }
+
+        function drawLessonPlan() {
+            const { iso, cls } = lessonNow, data = getClassSessionData(`classSession:${iso}:${cls.title}`);
+            const room = lessonRoom(iso, cls);
+            lessonEl('title').textContent = cls.title;
+            lessonEl('when').textContent = [cls.timeLabel, room].filter(Boolean).join(' • ');
+            const part = (title, items, tag = 'ul') => `<section><h4>${title}</h4>${items.length ? `<${tag}>${items.map(x => `<li>${x}</li>`).join('')}</${tag}>` : '<p>None planned</p>'}</section>`;
+            const plain = text => toEntries(text).map(escapeHtml);
+            const outcomes = (data.lo || []).map(lo => `<b>${escapeHtml(summarizeLearningOutcome(lo))}</b> ${escapeHtml(lo.replace(/^(\([a-z0-9]+\)|\d+\.\d+)\s*/i, ''))}`);
+            const homework = toEntries(data.hw).map((t, i) => {
+                const due = (data.hwDue || [])[i], questions = (data.hwQs || [])[i];
+                return `<b>${escapeHtml(t)}</b>${questions ? `<span>${escapeHtml(questions)}</span>` : ''}${due ? `<span class="lesson-due">Due ${dueText(due)}</span>` : ''}`;
+            });
+            const steps = toEntries(data.plan);
+            const html = `<div>${cls.sowSubject ? part('Learning outcomes', outcomes) : part('Topic', plain(data.topic))}${part('Learning experiences', plain(data.le))}</div>
+                <div>${part('Plan', steps.map(escapeHtml), steps.length > 1 ? 'ol' : 'ul')}${cls.sowSubject ? part('Homework', homework) : ''}</div>`;
+            const box = lessonEl('plan');
+            if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
+        }
+
+        const lessonOpen = () => lessonEl('modal').classList.contains('flex');
+        function showLessonPlan(show) {
+            lessonEl('modal').classList.toggle('hidden', !show);
+            lessonEl('modal').classList.toggle('flex', show);
+        }
+
+        function openLessonPlan() {
+            if (!lessonNow) return;
+            drawLessonPlan();
+            showLessonPlan(true);
+            lessonEl('sheet').scrollTop = 0;
+            lessonEl('close').focus({ preventScroll: true });
+        }
+
+        // Closed once, it stays closed for that lesson on this device
+        function closeLessonPlan() {
+            showLessonPlan(false);
+            if (lessonNow) try { localStorage.setItem('lesson-closed', lessonNow.id); } catch (e) {}
+        }
+
+        function checkLesson() {
+            const was = lessonNow && lessonNow.id;
+            lessonNow = findLessonNow();
+            lessonEl('btn').classList.toggle('hidden', !lessonNow);
+            if (!lessonNow) { if (lessonOpen()) showLessonPlan(false); return; }
+            if (lessonOpen()) { if (was !== lessonNow.id) openLessonPlan(); else drawLessonPlan(); return; }
+            let closed = null;
+            try { closed = localStorage.getItem('lesson-closed'); } catch (e) {}
+            if (closed === lessonNow.id) return;
+            // It waits while something else is being filled in
+            const filling = activeClassSessionKey || document.querySelector('[role="dialog"].flex') || document.activeElement.matches('input, textarea, select');
+            if (filling && Date.now() - lastTouch < 60000) return;
+            openLessonPlan();
+        }
+
+        lessonEl('close').onclick = closeLessonPlan;
+        lessonEl('modal').addEventListener('click', e => { if (e.target === e.currentTarget && pressedOn === e.target) closeLessonPlan(); });
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape' || !lessonOpen()) return;
+            e.stopImmediatePropagation(); // whatever is open underneath stays open
+            closeLessonPlan();
+        }, true);
+        lessonEl('edit').onclick = () => {
+            const { cls, date, dayIdx, week } = lessonNow;
+            showLessonPlan(false);
+            openClassModal(DAY_NAMES[dayIdx], date, cls, week);
+            setClassMode(true);
+            renderLoPills();
+        };
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) checkLesson(); });
 
         // On web, clicking outside a pop-up closes it, as its × does. A drag that starts inside, such as selecting text, does not
         let pressedOn = null;
@@ -6296,6 +6510,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             // Redraw when the grid changes size or the tab is shown again, and as time passes
             new ResizeObserver(drawNow).observe(document.getElementById('timetable-table'));
             setInterval(refreshNow, 20000);
+            checkLesson();
             if (typeof window.syncSowTimeline === 'function') {
                 window.syncSowTimeline();
             }
@@ -6757,6 +6972,7 @@ window.addEventListener('load', showSow);
         renderSummary();
         drawCca();
         window.syncSowTimeline();
+        checkLesson();
     };
     // Signing in, and keeping every device the same through your own private table
     (function () {
