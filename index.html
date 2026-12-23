@@ -2773,6 +2773,8 @@ html.dark:where(.warm) #lesson-head { background: #273448
         .rail-rows .flip-clock { gap: 1px; }
         .rail-rows .flip-clock i { width: 10px; border-radius: 3px; font-size: 12px; line-height: 17px; }
         .rail-rows .flip-clock i:nth-child(3) { width: 3px; line-height: 15px; }
+        body.mobile-view-mode #timetable-table tr.day-vacation td:nth-child(2) { position: relative; height: 92px; }
+        .day-vacation td > .flip-clock { position: absolute; bottom: 10px; z-index: 6; transform: translateX(-50%); }
         /* Blended in, so the words it crosses stay on top */
         .now-line { position: absolute; z-index: 5; background: #dc2626; mix-blend-mode: multiply; pointer-events: none; }
         .now-line.over-lesson { -webkit-mask: linear-gradient(90deg, #000 0 22px, transparent 22px calc(100% - 22px), #000 0); mask: linear-gradient(90deg, #000 0 22px, transparent 22px calc(100% - 22px), #000 0); }
@@ -5139,7 +5141,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         // On opening, the clock flips from the start of the day up to now, once
         function sweepToNow() {
             const from = 460;
-            const realMins = () => { const n = getToday(); return n.getHours() * 60 + n.getMinutes(); };
+            const end = 480 + 30 * lastPeriod(WEEKS_2027[currentWeekIndex]);
+            const realMins = () => { const n = getToday(); return Math.min(end, n.getHours() * 60 + n.getMinutes()); };
             if (!flipClock.isConnected || realMins() - from < 5 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             const began = performance.now();
             const step = t => {
@@ -5165,27 +5168,29 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 tr.cells[0].querySelector('button').toggleAttribute('aria-current', isToday);
                 if (isToday) tr.cells[0].querySelector('button').setAttribute('aria-current', 'date');
             });
-            const row = document.querySelector(`#timetable-body tr[data-day-idx="${dayIdx}"]`);
-            if (!row) {
-                document.querySelectorAll('.now-past').forEach(c => c.classList.remove('now-past'));
-                headerRow.classList.remove('has-now');
-            }
+            // On a day with no place in the timetable (weekends, the holidays), the clock runs over whichever week is open, and nothing is faded
+            const offDay = dayIdx < 0 && !WEEKS_2027.some(w => w.days.some(d => toISODate(d) === toISODate(now)));
+            const row = offDay
+                ? [...document.querySelectorAll('#timetable-body tr')].find(tr => tr.offsetHeight)
+                : document.querySelector(`#timetable-body tr[data-day-idx="${dayIdx}"]`);
+            if (!row || offDay) document.querySelectorAll('.now-past').forEach(c => c.classList.remove('now-past'));
+            if (!row) headerRow.classList.remove('has-now');
             if (!row || !table.offsetWidth) return takeOff();
 
             const mins = sweepMins ?? now.getHours() * 60 + now.getMinutes();
             const startOf = p => 450 + 30 * p; // period 1 starts at 08:00
-            document.querySelectorAll('#timetable-body tr:not(.day-words)').forEach(tr => {
+            if (!offDay) document.querySelectorAll('#timetable-body tr:not(.day-words)').forEach(tr => {
                 const day = Number(tr.dataset.dayIdx);
                 [...tr.cells].filter(c => c.dataset.p).forEach(c => {
                     c.classList.toggle('now-past', day < dayIdx || (day === dayIdx && mins >= startOf(Number(c.dataset.p) + c.colSpan)));
                 });
             });
 
-            const onGrid = mins >= 460 && mins < startOf(lastPeriod(week) + 1);
-            headerRow.classList.toggle('has-now', onGrid && !document.body.classList.contains('mobile-view-mode'));
-            if (!onGrid) return takeOff();
-            const slot = mins < 480 ? 0 : Math.floor((mins - 450) / 30);
-            const part = slot === 0 ? (mins - 460) / 20 : (mins - startOf(slot)) / 30;
+            headerRow.classList.toggle('has-now', !document.body.classList.contains('mobile-view-mode'));
+            // Before and after the school day, the clock waits at that end of the timetable
+            const at = Math.max(460, Math.min(startOf(lastPeriod(week) + 1), mins));
+            const slot = at < 480 ? 0 : Math.min(lastPeriod(week), Math.floor((at - 450) / 30));
+            const part = slot === 0 ? (at - 460) / 20 : (at - startOf(slot)) / 30;
             setFlipClock(Math.floor(mins));
 
             const scroller = document.getElementById('timetable-grid-scroll');
@@ -5198,19 +5203,32 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             if (document.body.classList.contains('mobile-view-mode')) {
                 // The clock sits beside the period number, and the line marks the exact spot down the side
                 const cell = row.querySelector(`[data-rail="${slot}"]`);
-                if (!cell || !cell.offsetHeight) return takeOff();
                 flipStem.remove();
+                if (!cell && row.cells[1] && row.cells[1].offsetHeight) {
+                    // School holidays are one short band on a phone, so the time runs across it
+                    const band = row.cells[1];
+                    const area = band.getBoundingClientRect();
+                    const x = (at - 460) / (startOf(lastPeriod(week) + 1) - 460) * (area.width / zoom - 2);
+                    if (flipClock.parentNode !== band) band.appendChild(flipClock);
+                    flipClock.style.left = `${Math.max(40, Math.min(area.width / zoom - 40, x))}px`;
+                    place((area.left - box.left) / zoom + scroller.scrollLeft + x, (area.top - box.top) / zoom + scroller.scrollTop, 2, area.height / zoom);
+                    nowLine.classList.remove('over-lesson');
+                    return;
+                }
+                if (!cell || !cell.offsetHeight) return takeOff();
+                flipClock.style.left = '';
                 const number = cell.querySelector('b');
                 if (number.nextSibling !== flipClock) number.after(flipClock);
-                const at = cell.getBoundingClientRect();
+                const spot = cell.getBoundingClientRect();
                 const side = cell.querySelector('p').offsetWidth;
-                const y = at.top + part * at.height;
-                place((at.left - box.left) / zoom + scroller.scrollLeft + side, (y - box.top) / zoom + scroller.scrollTop - 1, at.width / zoom - side, 2);
+                const y = spot.top + part * spot.height;
+                place((spot.left - box.left) / zoom + scroller.scrollLeft + side, (y - box.top) / zoom + scroller.scrollTop - 1, spot.width / zoom - side, 2);
                 nowLine.classList.toggle('over-lesson', [...row.querySelectorAll('td[data-p] > :is(.rounded-2xl, .folder)')].some(e => { const r = e.getBoundingClientRect(); return r.height && r.top < y && r.bottom > y; }));
             } else {
                 const head = headerRow.children[slot + 1];
                 const x = head.offsetLeft + part * head.offsetWidth;
-                const inside = Math.max(headerRow.children[1].offsetLeft + 40, Math.min(table.offsetWidth - 40, x)); // whole clock in view at either end
+                // The whole clock stays in view, even while the line is further along than the screen shows
+                const inside = Math.max(scroller.scrollLeft + headerRow.children[0].offsetWidth + 40, Math.min(scroller.scrollLeft + scroller.clientWidth - 40, x));
                 if (flipClock.parentNode !== head) head.append(flipClock, flipStem);
                 flipClock.style.left = `${inside - head.offsetLeft}px`;
                 flipStem.style.left = `${x - head.offsetLeft}px`;
@@ -6803,6 +6821,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const resized = new ResizeObserver(drawNow);
             ['timetable-table', 'timetable-header-row', 'timetable-body'].forEach(id => resized.observe(document.getElementById(id)));
             setInterval(refreshNow, 20000);
+            document.getElementById('timetable-grid-scroll').addEventListener('scroll', drawNow, { passive: true });
             // The clock flips on the minute
             (function onTheMinute() { setTimeout(() => { drawNow(); onTheMinute(); }, 60050 - getToday().getTime() % 60000); })();
             // The clock runs up to now the first time the timetable is in view
