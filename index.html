@@ -1263,6 +1263,41 @@
         body.mobile-view-mode .recess:not(.recess-below) span { height: 24px; border-radius: 12px; padding: 0 10px; line-height: 24px; }
         body.mobile-view-mode .recess:not(.recess-below) i { display: inline; }
 
+        /* Lab sessions, above each subject's outcomes */
+        #labs { border: 1px solid #dbe6f6; border-radius: 18px; background: #ffffff; padding: 14px 16px; }
+        #labs-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        #labs-title { color: #1e3a8a; font-size: 17px; font-weight: 800; }
+        :where(html.warm) #labs-title {
+            color: #153c7f;
+}
+        #labs-add { min-height: 38px; border-radius: 12px; background: #1d4ed8; padding: 0 14px; color: #ffffff; font-size: 14px; font-weight: 700; }
+        :where(html.warm) #labs-add {
+            background: #1a4a9e;
+}
+        #labs-add:hover { background: #1e40af; }
+        :where(html.warm) #labs-add:hover {
+            background: #1a4a9e;
+}
+        #labs-list > p { color: #475569; font-size: 14px; }
+        .lab-row { display: grid; grid-template-columns: 160px 110px 140px minmax(0, 1fr) auto; align-items: start; gap: 10px; border-top: 1px solid #dbe6f6; margin-top: 10px; padding-top: 10px; }
+        .lab-row label > span { display: block; margin-bottom: 3px; color: #475569; font-size: 13px; font-weight: 600; }
+        .lab-row :is(input, select, textarea) { display: block; width: 100%; min-height: 40px; border: 1px solid #94a3b8; border-radius: 10px; background: #ffffff; padding: 8px 10px; color: #0f172a; font-size: 14px; line-height: 1.5; }
+        .lab-row textarea { resize: none; overflow: hidden; }
+        .lab-remove { align-self: end; min-height: 40px; border-radius: 10px; padding: 0 12px; color: #b91c1c; font-size: 14px; font-weight: 600; }
+        .lab-remove:hover { background: #fee2e2; }
+        .lab-remove[data-sure] { background: #b91c1c; color: #ffffff; }
+        #labs :is(button, input, select, textarea):focus-visible { outline: 2px solid #1d4ed8; outline-offset: 1px; }
+        :where(html.warm) #labs :is(button, input, select, textarea):focus-visible {
+            outline: 2px solid #2258b4;
+}
+        body.mobile-view-mode #labs { border-radius: 22px; padding: 14px; }
+        body.mobile-view-mode #labs-title { font-size: 18px; }
+        body.mobile-view-mode #labs-add { min-height: 44px; }
+        body.mobile-view-mode .lab-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        body.mobile-view-mode .lab-row :is(label:first-child, .lab-what) { grid-column: 1 / -1; }
+        body.mobile-view-mode .lab-row :is(input, select, textarea) { min-height: 44px; font-size: 16px; }
+        body.mobile-view-mode .lab-remove { grid-column: 1 / -1; justify-self: end; min-height: 44px; }
+
         /* The lesson's plan, opened during the lesson: large, to read at a glance */
         #lesson-sheet { width: 100%; max-width: 1120px; max-height: 100%; overflow-y: auto; border-radius: 24px; background: #ffffff; box-shadow: 0 24px 60px -16px rgb(15 23 42 / .5); }
         #lesson-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; background: #163f86; padding: 16px 20px 16px 28px; color: #ffffff; }
@@ -2511,6 +2546,50 @@ html.dark:where(.warm) body.mobile-view-mode #timetable-table td:first-child { b
 }
 html.dark body.mobile-view-mode .recess:not(.recess-below) span { border-radius: 12px
 }
+html.dark #labs { border-color: #404e63; border-radius: 18px; background: #171e33
+}
+html.dark:where(.warm) #labs { border-color: #4a5059; background: #1e2228
+}
+html.dark #labs-title { color: #b1c1ee
+}
+html.dark:where(.warm) #labs-title { color: #b1cdee
+}
+html.dark #labs-add { border-radius: 12px; background: #1d4ed8; color: #ffffff
+}
+html.dark:where(.warm) #labs-add { background: #1e4d9f
+}
+html.dark #labs-add:hover { background: #1e40af
+}
+html.dark:where(.warm) #labs-add:hover { background: #1e4d9f
+}
+html.dark #labs-list > p { color: #c0c8d9
+}
+html.dark:where(.warm) #labs-list > p { color: #c0ccd9
+}
+html.dark .lab-row { border-top-color: #404e63
+}
+html.dark:where(.warm) .lab-row { border-top-color: #4a5059
+}
+html.dark .lab-row label > span { color: #c0c8d9
+}
+html.dark:where(.warm) .lab-row label > span { color: #c0ccd9
+}
+html.dark .lab-row :is(input, select, textarea) { border-color: #4c5a7f; border-radius: 10px; background: #171e33; color: #dee2eb
+}
+html.dark:where(.warm) .lab-row :is(input, select, textarea) { border-color: #5b6470; background: #1e2228; color: #dee4eb
+}
+html.dark .lab-remove { border-radius: 10px; color: #f1a5a5
+}
+html.dark .lab-remove:hover { background: #4e2020
+}
+html.dark .lab-remove[data-sure] { background: #b91c1c; color: #ffffff
+}
+html.dark #labs :is(button, input, select, textarea):focus-visible { outline-color: #1d4ed8
+}
+html.dark:where(.warm) #labs :is(button, input, select, textarea):focus-visible { outline-color: #5574a0
+}
+html.dark body.mobile-view-mode #labs { border-radius: 22px
+}
 html.dark #lesson-sheet { border-radius: 24px; background: #171e33
 }
 html.dark:where(.warm) #lesson-sheet { background: #1e2228
@@ -3231,6 +3310,11 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     <button type="button" onclick="selectSowSubject('Sec 3 G3 Science (Physics)')" data-sow-subject="Sec 3 G3 Science (Physics)" class="sow-subject-tab px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap"><span class="sow-long">Sec 3 G3 Science (Physics)</span><span class="sow-short">Sec 3 Physics</span></button>
                 </div>
             </div>
+            <!-- Lab sessions of the subject shown, filled in as the schedule comes -->
+            <section id="labs" aria-labelledby="labs-title">
+                <div id="labs-head"><h3 id="labs-title">Lab Sessions</h3><button type="button" id="labs-add">+ Add session</button></div>
+                <div id="labs-list"></div>
+            </section>
             <div data-sow-table="Sec 1 G2/G3 Lower Secondary Science" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table id="sow-sci" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
             <div data-sow-table="Sec 3 G3 Chemistry" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table id="sow-chem" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
             <div data-sow-table="Sec 3 G3 Science (Physics)" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table id="sow-phy" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
@@ -4511,9 +4595,64 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             if (isMobile) document.querySelector('main').prepend(...tabs);
             else document.getElementById('brand').append(...tabs); // beside the title
             document.getElementById('hw-template-box').open = !isMobile;
+            if (labsReady) drawLabs();
             drawNow();
         }
         window.setViewMode = setViewMode;
+
+        // ---- Lab sessions, kept for each subject: date, class, lab and what is being done ----
+        let labSessions = [], labsReady = false;
+        const readLabs = () => { try { labSessions = JSON.parse(localStorage.getItem('lab-sessions')) || []; } catch (e) { labSessions = []; } };
+        const saveLabs = () => { try { localStorage.setItem('lab-sessions', JSON.stringify(labSessions)); } catch (e) {} };
+
+        function drawLabs(focus) {
+            const list = document.getElementById('labs-list');
+            const classes = [...new Set(RECURRING_CLASSES.filter(c => c.sowSubject === currentSowSubject).map(c => c.className))];
+            // By date; those without one yet come last, in the order they were added
+            const mine = labSessions.filter(x => x.subject === currentSowSubject).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+            const options = (names, chosen, none) => [`<option value="">${none}</option>`, ...[...new Set([...names, chosen].filter(Boolean))].map(n => `<option${n === chosen ? ' selected' : ''}>${escapeHtml(n)}</option>`)].join('');
+            list.innerHTML = mine.length ? mine.map(x => `<div class="lab-row" data-lab="${escapeHtml(x.id)}">
+                <label><span>Date</span><input type="date" data-part="date" value="${escapeHtml(x.date || '')}"></label>
+                <label><span>Class</span><select data-part="cls">${options(classes, x.cls, 'Not set')}</select></label>
+                <label><span>Lab</span><select data-part="lab">${options(LABS, x.lab, 'Not set')}</select></label>
+                <label class="lab-what"><span>Experiment</span><textarea data-part="what" rows="1">${escapeHtml(x.what || '')}</textarea></label>
+                <button type="button" class="lab-remove" aria-label="Remove this lab session">Remove</button>
+            </div>`).join('') : '<p>No lab sessions yet</p>';
+            list.querySelectorAll('textarea').forEach(growBox);
+            if (focus) list.querySelector(`[data-lab="${focus}"] input`).focus();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const list = document.getElementById('labs-list');
+            const find = e => labSessions.find(x => x.id === e.target.closest('[data-lab]').dataset.lab);
+            readLabs();
+            labsReady = true;
+            drawLabs();
+            document.getElementById('labs-add').onclick = () => {
+                const classes = [...new Set(RECURRING_CLASSES.filter(c => c.sowSubject === currentSowSubject).map(c => c.className))];
+                const x = { id: `lab${Date.now()}`, subject: currentSowSubject, date: '', cls: classes.length === 1 ? classes[0] : '', lab: '', what: '' };
+                labSessions.push(x);
+                saveLabs();
+                drawLabs(x.id);
+            };
+            list.addEventListener('input', e => {
+                find(e)[e.target.dataset.part] = e.target.value;
+                saveLabs();
+                if (e.target.matches('textarea')) growBox(e.target);
+            });
+            // Put in date order once you are done with the list, not while it is being filled in
+            list.addEventListener('focusout', () => setTimeout(() => { if (!list.contains(document.activeElement) && document.hasFocus()) drawLabs(); }));
+            list.addEventListener('click', e => {
+                const btn = e.target.closest('.lab-remove');
+                if (!btn) return;
+                const x = find(e);
+                if ((x.date || x.lab || x.what) && !btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Remove?'; return; }
+                labSessions = labSessions.filter(y => y !== x);
+                saveLabs();
+                drawLabs();
+                document.getElementById('labs-add').focus({ preventScroll: true });
+            });
+        });
 
         function selectSowSubject(subjectName) {
             currentSowSubject = subjectName;
@@ -4527,6 +4666,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             if (typeof showSow === 'function') {
                 showSow();
             }
+            if (labsReady) drawLabs();
         }
         window.selectSowSubject = selectSowSubject;
 
@@ -7129,6 +7269,8 @@ window.addEventListener('load', showSow);
         renderSummary();
         drawCca();
         window.syncSowTimeline();
+        readLabs();
+        drawLabs();
         checkLesson();
     };
     // Signing in, and keeping every device the same through your own private table
@@ -7147,7 +7289,7 @@ window.addEventListener('load', showSow);
         }
 
         // ---- Lists changed on two devices are merged item by item; "base" is each list as last agreed with the account ----
-        const LISTS = /^(reminders|cca-entries|hw-completed)$/;
+        const LISTS = /^(reminders|cca-entries|hw-completed|lab-sessions)$/;
         let base = {};
         try { base = JSON.parse(real.getItem('ttsync:base')) || {}; } catch (e) {}
         const keepBase = () => { try { real.setItem('ttsync:base', JSON.stringify(base)); } catch (e) {} };
