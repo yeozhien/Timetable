@@ -4854,7 +4854,9 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             if (agendaDay === toISODate(getToday())) agendaDay = null;
             // Another day is taken from its start, so everything on it shows
             const today = agendaDay ? parseISO(agendaDay) : getToday();
-            document.getElementById('agenda-title').textContent = agendaDay ? 'Agenda' : "Today's Agenda";
+            const agendaTitle = document.getElementById('agenda-title');
+            agendaTitle.textContent = agendaDay ? 'Agenda' : "Today's Agenda";
+            agendaTitle.classList.toggle('sr-only', !!agendaDay); // other days show only the date; screen readers still get a heading
             const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
             const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
