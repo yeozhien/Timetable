@@ -363,20 +363,10 @@
         :where(html.warm) .agenda-step:hover {
             background: #f0f5fc;
 }
-        #agenda-back { min-height: 28px; border: 1px solid #c7d2fe; border-radius: 99px; padding: 0 12px; color: #4338ca; font-size: 13px; font-weight: 600; }
-        :where(html.warm) #agenda-back {
-            border-color: #d1dff0;
-            color: #153c7f;
-}
-        #agenda-back:hover { background: #eef2ff; }
-        :where(html.warm) #agenda-back:hover {
-            background: #f0f5fc;
-}
-        .agenda-step:focus-visible, #agenda-back:focus-visible { outline: 2px solid #4f46e5; outline-offset: 1px; }
-        :where(html.warm) .agenda-step:focus-visible,:where(html.warm) #agenda-back:focus-visible {
+        .agenda-step:focus-visible { outline: 2px solid #4f46e5; outline-offset: 1px; }
+        :where(html.warm) .agenda-step:focus-visible {
             outline: 2px solid #2258b4;
 }
-        #agenda-back.hidden { display: none; }
         body.fit-screen #agenda-days { margin-left: -8px; }
         .grow-box { resize: none; overflow: hidden; }
         .log-item [data-edit], .class-view-list li, .hw-text, #agenda-content .agenda-item span.block, .sum-le { white-space: pre-line; } /* entries can hold more than one line */
@@ -1318,7 +1308,6 @@
         body.mobile-view-mode .agenda-step:hover { background: transparent; }
         body.mobile-view-mode #agenda-head > div { gap: 4px; }
         body.mobile-view-mode #agenda-title { font-size: 21px; }
-        body.mobile-view-mode #agenda-back { min-height: 36px; }
         body.mobile-view-mode .cube-back { width: 44px; height: 44px; }
         body.mobile-view-mode .sum-card { border-radius: 22px; padding: 14px; }
         body.mobile-view-mode .sum-table, body.mobile-view-mode .sum-table :is(tbody, tr, th, td) { display: block; width: auto; }
@@ -1811,17 +1800,9 @@ html.dark .agenda-step:hover { background: #1e2849
 }
 html.dark:where(.warm) .agenda-step:hover { background: #292f39
 }
-html.dark #agenda-back { border-color: #36416d; border-radius: 99px; color: #aba6e7
+html.dark .agenda-step:focus-visible { outline-color: #4f46e5
 }
-html.dark:where(.warm) #agenda-back { border-color: #46505d; color: #a6c4e7
-}
-html.dark #agenda-back:hover { background: #1e2849
-}
-html.dark:where(.warm) #agenda-back:hover { background: #292f39
-}
-html.dark .agenda-step:focus-visible, html.dark #agenda-back:focus-visible { outline-color: #4f46e5
-}
-html.dark:where(.warm) .agenda-step:focus-visible,html.dark:where(.warm) #agenda-back:focus-visible { outline-color: #6ca4e5
+html.dark:where(.warm) .agenda-step:focus-visible { outline-color: #6ca4e5
 }
 html.dark .cube-back { border-color: #42376d; border-radius: 50%; color: #c8aeef
 }
@@ -2903,7 +2884,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                         <button type="button" class="agenda-step" onclick="stepAgenda(1)" aria-label="Next day">&#8250;</button>
                     </div>
                     <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-x-2"><h2 id="agenda-title" class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-slate-900" aria-live="polite">Today's Agenda</h2><button type="button" id="agenda-back" class="hidden" onclick="stepAgenda(0)" aria-label="Back to today">Today</button></div>
+                        <div class="flex flex-wrap items-center gap-x-2"><h2 id="agenda-title" class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-slate-900" aria-live="polite">Today's Agenda</h2></div>
                         <div id="agenda-main-event" class="hidden"></div>
                     </div>
                     </div>
@@ -4863,7 +4844,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             closeDayEvents();
             renderTodaysAgenda();
             document.getElementById('agenda-content').scrollTop = 0;
-            if (!by) document.getElementById('agenda-day-page').focus({ preventScroll: true }); // the Today button has just gone
+            if (!by) document.getElementById('agenda-day-page').focus({ preventScroll: true });
         }
 
         function renderTodaysAgenda() {
@@ -4874,7 +4855,6 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             // Another day is taken from its start, so everything on it shows
             const today = agendaDay ? parseISO(agendaDay) : getToday();
             document.getElementById('agenda-title').textContent = agendaDay ? 'Agenda' : "Today's Agenda";
-            document.getElementById('agenda-back').classList.toggle('hidden', !agendaDay);
             const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
             const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
