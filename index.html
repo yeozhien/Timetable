@@ -16,7 +16,7 @@
     <!-- Load Inter Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Caveat+Brush&display=swap" rel="stylesheet">
     <!-- Load Lucide Icons -->
     <script>
     // Everything saved here sits under "tt:" so it never mixes with other pages on the same address
@@ -2733,6 +2733,18 @@ html.dark:where(.warm) #lesson-head { background: #273448
         document.documentElement.classList.toggle('dark', saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
     })();
 </script>
+<style id="chalk-theme">
+/* When a lesson starts: a chalkboard the size of its display, wiped away to show it. Its colours are the same in light and dark */
+#chalk { position: absolute; z-index: 2; overflow: hidden; border-radius: 24px; cursor: pointer; }
+body.mobile-view-mode #chalk { border-radius: 24px 24px 0 0; }
+#chalk-board { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1em; border: 14px solid #8a5a2b; border-radius: inherit; background: #24523f; box-shadow: inset 0 0 0 2px #6b4420; font-family: 'Caveat Brush', 'Comic Sans MS', cursive; }
+#chalk-board p { color: #ffffff; line-height: 1.25; white-space: nowrap; }
+#chalk-board p + p { color: #fde68a; }
+#chalk-board span { display: inline-block; white-space: pre; clip-path: inset(-20% 100% -20% 0); }
+#chalk-stick { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+#chalk-stick::before { content: ""; position: absolute; left: 0; top: -8px; width: 62px; height: 15px; border-radius: 7px; background: #ffffff; box-shadow: inset 0 -3px 0 #dbe1e8; transform: rotate(-38deg); transform-origin: 0 50%; }
+#chalk-duster { position: absolute; top: 0; bottom: 0; left: 0; width: 84px; border-right: 22px solid #475569; border-radius: 10px; background: #c08457; box-shadow: inset 0 0 0 3px #a56b40; }
+</style>
 <style id="cca-theme">
 /* The CCA tab has its own green look, in light and dark */
 body.area-cca.area-cca { --navy: #0d3320; --deep: #14532d; --teal: #15803d; --teal-hover: #166534; --line: #a6d8b5; --soft: #e8f6ec; --panel: #ffffff; --ink: #0d3320; --text: #35523f; --shade: #f4fbf6; --focus: #15803d;
@@ -6433,16 +6445,77 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
 
         const lessonOpen = () => lessonEl('modal').classList.contains('flex');
         function showLessonPlan(show) {
+            endChalk();
             lessonEl('modal').classList.toggle('hidden', !show);
             lessonEl('modal').classList.toggle('flex', show);
         }
 
-        function openLessonPlan() {
+        function openLessonPlan(starting = false) {
             if (!lessonNow) return;
             drawLessonPlan();
             showLessonPlan(true);
+            if (starting) chalkLesson();
             lessonEl('sheet').scrollTop = 0;
             lessonEl('close').focus({ preventScroll: true });
+        }
+
+        // The board drops down, the class, subject and "Lesson starting" are written on it, and a duster as tall as the board
+        // wipes it away. A click skips to the plan. It plays whatever the computer's animation setting, as it was asked for
+        let chalking = null;
+        function endChalk() {
+            if (chalking) chalking.remove();
+            chalking = null;
+            lessonEl('sheet').style.visibility = '';
+        }
+
+        async function chalkLesson() {
+            const sheet = lessonEl('sheet'), W = sheet.offsetWidth, H = sheet.offsetHeight;
+            const box = chalking = document.createElement('div');
+            const over = () => chalking !== box;
+            const wait = ms => new Promise(done => setTimeout(done, ms));
+            const move = (el, frames, ms, easing) => el.animate(frames, { duration: ms, easing, fill: 'both' }).finished.catch(() => {});
+            box.id = 'chalk';
+            box.setAttribute('aria-hidden', 'true'); // the plan itself is read out
+            box.style.cssText = `left: ${sheet.offsetLeft}px; top: ${sheet.offsetTop}px; width: ${W}px; height: ${H}px; visibility: hidden`;
+            const line = (text, size) => `<p style="font-size: ${size}px">${[...text].map(c => `<span>${escapeHtml(c)}</span>`).join('')}</p>`;
+            const size = Math.min(96, W / 8);
+            box.innerHTML = `<div id="chalk-board">${line(lessonNow.cls.title, size)}${line('Lesson starting', size * .74)}</div>`;
+            box.onclick = e => { e.stopPropagation(); endChalk(); };
+            sheet.style.visibility = 'hidden';
+            lessonEl('modal').append(box);
+            try { await Promise.race([document.fonts.load('20px "Caveat Brush"'), wait(1200)]); } catch (e) {}
+            if (over()) return;
+            const board = box.firstElementChild, lines = [...board.children];
+            lines.forEach(p => { const fit = (W - 72) / p.offsetWidth; if (fit < 1) p.style.fontSize = `${parseFloat(p.style.fontSize) * fit}px`; });
+            box.style.visibility = '';
+            const away = `translateY(${-(sheet.offsetTop + H + 20)}px)`;
+            await move(box, [{ transform: away }, { transform: 'translateY(12px)', offset: .8 }, { transform: 'none' }], 650, 'cubic-bezier(.3, .8, .3, 1)');
+            const stick = document.createElement('i');
+            stick.id = 'chalk-stick';
+            box.append(stick);
+            for (const p of lines) {
+                for (const letter of p.children) {
+                    if (over()) return;
+                    const x = letter.offsetLeft, w = letter.offsetWidth, y = letter.offsetTop + letter.offsetHeight * .62, swing = (Math.random() - .5) * letter.offsetHeight * .35;
+                    const at = (dx, dy) => ({ transform: `translate(${x + board.clientLeft + dx}px, ${y + board.clientTop + dy}px)` });
+                    move(stick, [at(0, swing), at(w / 2, -swing - 6), at(w, 0)], 62, 'linear');
+                    await move(letter, [{ clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% -10% -20% 0)' }], 62, 'linear');
+                }
+                await wait(150);
+            }
+            if (over()) return;
+            move(stick, [{ opacity: 1 }, { opacity: 0 }], 250, 'linear');
+            await wait(1000);
+            if (over()) return;
+            sheet.style.visibility = '';
+            const duster = document.createElement('i');
+            duster.id = 'chalk-duster';
+            box.append(duster);
+            const D = duster.offsetWidth, long = Math.min(1600, 1000 + W * .5);
+            // The board goes from under the middle of the duster
+            move(board, [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 0)', offset: D / 2 / (W + D) }, { clipPath: 'inset(0 0 0 100%)', offset: (W + D / 2) / (W + D) }, { clipPath: 'inset(0 0 0 100%)' }], long, 'linear');
+            await move(duster, [{ transform: `translateX(${-D}px)` }, { transform: `translateX(${W}px)` }], long, 'linear');
+            if (!over()) endChalk();
         }
 
         // Closed once, it stays closed for that lesson on this device
@@ -6456,14 +6529,16 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             lessonNow = findLessonNow();
             lessonEl('btn').classList.toggle('hidden', !lessonNow);
             if (!lessonNow) { if (lessonOpen()) showLessonPlan(false); return; }
-            if (lessonOpen()) { if (was !== lessonNow.id) openLessonPlan(); else drawLessonPlan(); return; }
+            if (lessonOpen()) { if (was !== lessonNow.id) openLessonPlan(true); else drawLessonPlan(); return; }
             let closed = null;
             try { closed = localStorage.getItem('lesson-closed'); } catch (e) {}
-            if (closed === lessonNow.id) return;
+            if (closed === lessonNow.id || document.hidden) return; // a hidden page opens it on coming back
             // It waits while something else is being filled in
             const filling = activeClassSessionKey || document.querySelector('[role="dialog"].flex') || document.activeElement.matches('input, textarea, select');
             if (filling && Date.now() - lastTouch < 60000) return;
-            openLessonPlan();
+            // More than 5 minutes in, it goes straight to the plan
+            const now = getToday();
+            openLessonPlan(now.getHours() * 60 + now.getMinutes() < 450 + 30 * lessonNow.cls.startPeriodNum + 5);
         }
 
         lessonEl('close').onclick = closeLessonPlan;
@@ -6540,6 +6615,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             // Redraw when the grid changes size or the tab is shown again, and as time passes
             new ResizeObserver(drawNow).observe(document.getElementById('timetable-table'));
             setInterval(refreshNow, 20000);
+            document.fonts.load('20px "Caveat Brush"').catch(() => {}); // ready for the chalkboard
             checkLesson();
             if (typeof window.syncSowTimeline === 'function') {
                 window.syncSowTimeline();
