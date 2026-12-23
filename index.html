@@ -1273,8 +1273,9 @@
         #lesson-close:hover { background: #27549f; }
         #lesson-close svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
         #lesson-close:focus-visible { outline: 2px solid #bfdbfe; }
-        #lesson-plan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 36px; padding: 24px 28px 32px; }
-        #lesson-plan > div { display: grid; align-content: start; gap: 24px; min-width: 0; }
+        #lesson-plan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 18px 20px 22px; }
+        #lesson-plan > div { display: grid; align-content: start; gap: 14px; min-width: 0; }
+        #lesson-plan section { border: 1px solid #dbe6f6; border-radius: 16px; background: #f1f6fd; padding: 14px 18px 16px; } /* each heading with its own details */
         #lesson-plan h4 { margin-bottom: 8px; color: #1e3a8a; font-size: 19px; font-weight: 800; }
         :where(html.warm) #lesson-plan h4 {
             color: #153c7f;
@@ -1307,8 +1308,9 @@
         body.mobile-view-mode #lesson-title { font-size: 22px; }
         body.mobile-view-mode #lesson-when { font-size: 15px; }
         body.mobile-view-mode #lesson-close { margin: 0; }
-        body.mobile-view-mode #lesson-plan { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 18px 18px calc(28px + env(safe-area-inset-bottom)); }
-        body.mobile-view-mode #lesson-plan > div { gap: 20px; }
+        body.mobile-view-mode #lesson-plan { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 12px calc(20px + env(safe-area-inset-bottom)); }
+        body.mobile-view-mode #lesson-plan > div { gap: 10px; }
+        body.mobile-view-mode #lesson-plan section { padding: 12px 14px 14px; }
         body.mobile-view-mode #lesson-plan li { font-size: 17px; }
 
         /* Homework: one card each, with its buttons inside */
@@ -2528,6 +2530,10 @@ html.dark #lesson-close:hover { background: #27549f
 html.dark:where(.warm) #lesson-close:hover { background: #475975
 }
 html.dark #lesson-close:focus-visible { outline-color: #364f6d
+}
+html.dark #lesson-plan section { border-color: #404e63; border-radius: 16px; background: #242d46
+}
+html.dark:where(.warm) #lesson-plan section { border-color: #4a5059; background: #2c3139
 }
 html.dark #lesson-plan h4 { color: #b1c1ee
 }
@@ -6462,8 +6468,11 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         // The board drops down, the class, subject and "Lesson starting" are written on it, and a duster as tall as the board
         // wipes it away. A click skips to the plan. It plays whatever the computer's animation setting, as it was asked for
         let chalking = null;
+        let rising = []; // the plan's sections, coming up one after another
         function endChalk() {
             if (chalking) chalking.remove();
+            rising.forEach(a => a.cancel());
+            rising = [];
             chalking = null;
             lessonEl('sheet').style.visibility = '';
         }
@@ -6512,10 +6521,13 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             duster.id = 'chalk-duster';
             box.append(duster);
             const D = duster.offsetWidth, long = Math.min(1600, 1000 + W * .5);
+            rising = [...lessonEl('plan').querySelectorAll('section')].map((part, i) => part.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: long * .55 + i * 300, easing: 'cubic-bezier(.22, .8, .3, 1)', fill: 'backwards' }));
             // The board goes from under the middle of the duster
             move(board, [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 0)', offset: D / 2 / (W + D) }, { clipPath: 'inset(0 0 0 100%)', offset: (W + D / 2) / (W + D) }, { clipPath: 'inset(0 0 0 100%)' }], long, 'linear');
             await move(duster, [{ transform: `translateX(${-D}px)` }, { transform: `translateX(${W}px)` }], long, 'linear');
-            if (!over()) endChalk();
+            if (over()) return;
+            box.remove(); // the last sections are still coming up
+            chalking = null;
         }
 
         // Closed once, it stays closed for that lesson on this device
