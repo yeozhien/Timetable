@@ -2972,7 +2972,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
 
                 <!-- Navigation Tabs (All-in-One Workspace Structure) -->
                 <div id="top-tools" class="flex flex-wrap items-center gap-2">
-                <button type="button" id="lesson-btn" class="hidden" aria-label="Current lesson" title="Current lesson" onclick="openLessonPlan()"><i data-lucide="book-open" class="w-4 h-4"></i><span>Current lesson</span></button>
+                <button type="button" id="lesson-btn" class="hidden" aria-label="Current Lesson" title="Current Lesson" onclick="openLessonPlan()"><i data-lucide="book-open" class="w-4 h-4"></i><span>Current Lesson</span></button>
                 <nav id="area-nav" aria-label="Areas">
                     <button type="button" onclick="switchArea('curriculum')" data-area-btn="curriculum" aria-current="page"><i data-lucide="graduation-cap" class="tab-icon w-4 h-4"></i><span>Curriculum</span></button>
                     <button type="button" onclick="switchArea('cca')" data-area-btn="cca" aria-current="false"><i data-lucide="anchor" class="tab-icon w-4 h-4"></i><span>CCA</span></button>
@@ -6395,7 +6395,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             else if (activeClassSessionKey) closeClassModal();
         });
 
-        // ---- During a lesson: its plan opens by itself, once; after it is closed, the Current lesson button brings it back ----
+        // ---- During a lesson: its plan opens by itself, once; after it is closed, the Current Lesson button brings it back ----
         const lessonEl = id => document.getElementById(`lesson-${id}`);
         let lessonNow = null; // { id, iso, cls, date, dayIdx, week } while a lesson is on
         let lastTouch = 0; // when something was last typed or pressed
