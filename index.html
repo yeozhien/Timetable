@@ -750,6 +750,18 @@
             background: #f0f4fa;
 }
         .class-view-list .reflect-row { padding: 0; }
+        /* Learning experiences have letters and a plan's steps numbers, kept in order as entries are added or taken out */
+        #class-input-le-list, #class-input-plan-list, .le-steps, .plan-steps { counter-reset: step; }
+        :is(#class-input-le-list, #class-input-plan-list) .log-item, :is(.le-steps, .plan-steps) li { counter-increment: step; }
+        :is(#class-input-le-list, #class-input-plan-list) [data-edit], .class-view-list:is(.le-steps, .plan-steps) li:not(.reflect-row), .le-steps .reflect-row button { position: relative; padding-left: 40px; }
+        #class-input-plan-list [data-edit]::before, .plan-steps li::before { content: counter(step) "."; position: absolute; left: 12px; color: #1e3a8a; font-weight: 700; }
+        :where(html.warm) #class-input-plan-list [data-edit]::before,:where(html.warm) .plan-steps li::before {
+            color: #153c7f;
+}
+        #class-input-le-list [data-edit]::before, .le-steps li:not(.reflect-row)::before, .le-steps .reflect-row button::before { content: counter(step, upper-alpha) "."; position: absolute; left: 12px; color: #1e3a8a; font-weight: 700; }
+        :where(html.warm) #class-input-le-list [data-edit]::before,:where(html.warm) .le-steps li:not(.reflect-row)::before,:where(html.warm) .le-steps .reflect-row button::before {
+            color: #153c7f;
+}
         .reflect-row button { display: block; width: 100%; border-radius: 10px; padding: 10px 40px 10px 12px; text-align: left; position: relative; }
         .reflect-row button::after { content: ""; position: absolute; right: 16px; top: 16px; width: 8px; height: 8px; border: solid #475569; border-width: 2px 2px 0 0; transform: rotate(45deg); }
         .reflect-row button:hover { background: #e0e7ff; }
@@ -1271,6 +1283,7 @@
         #lesson-plan :is(ul, ol) { display: grid; gap: 8px; padding-left: 24px; }
         #lesson-plan ul { list-style: disc; }
         #lesson-plan ol { list-style: decimal; }
+        #lesson-plan ol.lesson-letters { list-style: upper-alpha; }
         #lesson-plan li::marker { color: #1e3a8a; font-weight: 700; }
         :where(html.warm) #lesson-plan li::marker {
             color: #153c7f;
@@ -2176,6 +2189,14 @@ html.dark .class-view-list li { border-radius: 10px; background: #252e47; color:
 }
 html.dark:where(.warm) .class-view-list li { background: #2d323a; color: #dee4eb
 }
+html.dark #class-input-plan-list [data-edit]::before, html.dark .plan-steps li::before { color: #b1c1ee
+}
+html.dark:where(.warm) #class-input-plan-list [data-edit]::before,html.dark:where(.warm) .plan-steps li::before { color: #b1cdee
+}
+html.dark #class-input-le-list [data-edit]::before, html.dark .le-steps li:not(.reflect-row)::before, html.dark .le-steps .reflect-row button::before { color: #b1c1ee
+}
+html.dark:where(.warm) #class-input-le-list [data-edit]::before,html.dark:where(.warm) .le-steps li:not(.reflect-row)::before,html.dark:where(.warm) .le-steps .reflect-row button::before { color: #b1cdee
+}
 html.dark .reflect-row button { border-radius: 10px
 }
 html.dark .reflect-row button::after { border-color: #475569; border-width: 2px 2px 0 0
@@ -2702,9 +2723,6 @@ html.dark:where(.warm) .day-words .rail-rows > div,html.dark:where(.warm) .day-w
 html.dark #lesson-btn, html.dark #lesson-btn:hover { background: #fbbf24; color: #451a03; }
 html.dark #lesson-head { background: #0f2f66; }
 html.dark:where(.warm) #lesson-head { background: #273448
-}
-html.dark #lesson-head .class-btn { border-color: #4672b5; background: #21509c; color: #ffffff; }
-html.dark:where(.warm) #lesson-head .class-btn { border-color: #677a94; background: #425571
 }
 </style>
 <script>
@@ -3273,7 +3291,6 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         <div id="lesson-sheet">
             <div id="lesson-head">
                 <div class="min-w-0"><h3 id="lesson-title"></h3><p id="lesson-when"></p></div>
-                <button type="button" id="lesson-edit" class="class-btn">Edit</button>
                 <button type="button" id="lesson-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div id="lesson-plan"></div>
@@ -5858,6 +5875,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             return `${d.toLocaleDateString('en-GB', { weekday: 'long' })}, ${formatShortDate(d)} ${d.getFullYear()}`;
         };
         let rewording = null;
+        const putBack = { le: null, plan: null }; // where one being reworded goes back
         const logInput = kind => document.getElementById(`class-input-${kind}`);
 
         function renderLog(kind) {
@@ -5876,6 +5894,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             list.querySelectorAll('[data-remove]').forEach(b => {
                 b.onclick = () => {
                     logs[kind].splice(Number(b.dataset.remove), 1);
+                    if (kind in putBack && putBack[kind] !== null && Number(b.dataset.remove) < putBack[kind]) putBack[kind]--;
                     if (kind === 'hw') {
                         hwDue.splice(Number(b.dataset.remove), 1);
                         hwQs.splice(Number(b.dataset.remove), 1);
@@ -5886,6 +5905,20 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             // Tapping an entry puts it back in the box to change
             list.querySelectorAll('[data-edit]').forEach(b => {
                 b.onclick = () => {
+                    if (kind in putBack) {
+                        // Reworded, it keeps its number or letter
+                        let at = Number(b.dataset.edit);
+                        if (putBack[kind] !== null && putBack[kind] <= at && logInput(kind).value.trim()) at++;
+                        commitLog(kind);
+                        const [text] = logs[kind].splice(at, 1);
+                        logInput(kind).value = text;
+                        if (kind === 'le') rewording = text;
+                        putBack[kind] = at;
+                        renderLog(kind);
+                        logInput(kind).focus();
+                        growBox(logInput(kind));
+                        return;
+                    }
                     const [text] = logs[kind].splice(Number(b.dataset.edit), 1);
                     const [due] = kind === 'hw' ? hwDue.splice(Number(b.dataset.edit), 1) : [''];
                     const [questions] = kind === 'hw' ? hwQs.splice(Number(b.dataset.edit), 1) : [''];
@@ -5894,7 +5927,6 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                         rewordingDue = due;
                         hwQBox.value = questions || '';
                     }
-                    if (kind === 'le') rewording = text;
                     logInput(kind).value = text;
                     logInput(kind).focus();
                     growBox(logInput(kind));
@@ -5915,7 +5947,11 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 rewordingDue = '';
                 hwQBox.value = '';
             }
-            if (text) logs[kind].push(text);
+            if (kind in putBack) {
+                text = text.replace(kind === 'plan' ? /^\d+[.)]\s+/ : /^[A-Za-z][.)]\s+/, ''); // one typed by hand would show twice
+                if (text) logs[kind].splice(putBack[kind] ?? logs[kind].length, 0, text);
+                putBack[kind] = null;
+            } else if (text) logs[kind].push(text);
             if (kind === 'le') {
                 if (text && rewording && draftReflections[rewording]) {
                     draftReflections[text] = draftReflections[text] || draftReflections[rewording];
@@ -6110,7 +6146,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const los = (saved.lo || []).map((lo, i) => {
                 const code = escapeHtml(summarizeLearningOutcome(lo));
                 const tick = over ? `<button type="button" class="taught-btn" data-taught="${i}" aria-pressed="${(saved.taught || []).includes(lo)}" aria-label="${code} taught"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>` : '';
-                return `<li class="lo-row"><span><b>${code}</b> ${escapeHtml(lo.replace(/^\([a-z0-9]+\)\s*/i, ''))}</span>${tick}</li>`;
+                return `<li class="lo-row"><span><b>${code}</b> ${escapeHtml(lo.replace(/^(\([a-z0-9]+\)|\d+\.\d+)\s*/i, ''))}</span>${tick}</li>`;
             });
             const plain = text => toEntries(text).map(t => `<li>${escapeHtml(t)}</li>`);
             // Once the lesson is over, a learning experience opens its reflection
@@ -6121,8 +6157,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             };
             el('class-view').innerHTML = section('Topic', plain(saved.topic))
                 + section('Learning outcomes', los)
-                + section('Learning experiences', over ? toEntries(saved.le).map(reflectable) : plain(saved.le))
-                + section('Plan', plain(saved.plan))
+                + section('Learning experiences', over ? toEntries(saved.le).map(reflectable) : plain(saved.le)).replace('class-view-list', 'class-view-list le-steps')
+                + section('Plan', plain(saved.plan)).replace('class-view-list', 'class-view-list plan-steps')
                 + section('Homework assigned', toEntries(saved.hw).map((t, i) => {
                     const due = (saved.hwDue || [])[i];
                     const questions = (saved.hwQs || [])[i];
@@ -6300,6 +6336,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             hwQBox.value = '';
             rewordingDue = '';
             rewording = null;
+            putBack.le = putBack.plan = null;
             LOG_KINDS.forEach(kind => {
                 logs[kind] = toEntries(existing[kind]);
                 logInput(kind).value = '';
@@ -6336,7 +6373,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             lastTouch = 0;
-            setTimeout(checkLesson); // back to the lesson's plan, if it was being changed from there
+            setTimeout(checkLesson); // a lesson's plan that was waiting for this pop-up can open now
         }
 
         document.getElementById('class-save-btn').onclick = () => saveThen(() => {
@@ -6380,7 +6417,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const room = lessonRoom(iso, cls);
             lessonEl('title').textContent = cls.title;
             lessonEl('when').textContent = [cls.timeLabel, room].filter(Boolean).join(' • ');
-            const part = (title, items, tag = 'ul') => `<section><h4>${title}</h4>${items.length ? `<${tag}>${items.map(x => `<li>${x}</li>`).join('')}</${tag}>` : '<p>None planned</p>'}</section>`;
+            const part = (title, items, tag = 'ul') => `<section><h4>${title}</h4>${items.length ? `<${tag}>${items.map(x => `<li>${x}</li>`).join('')}</${tag.slice(0, 2)}>` : '<p>None planned</p>'}</section>`;
             const plain = text => toEntries(text).map(escapeHtml);
             const outcomes = (data.lo || []).map(lo => `<b>${escapeHtml(summarizeLearningOutcome(lo))}</b> ${escapeHtml(lo.replace(/^(\([a-z0-9]+\)|\d+\.\d+)\s*/i, ''))}`);
             const homework = toEntries(data.hw).map((t, i) => {
@@ -6388,8 +6425,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 return `<b>${escapeHtml(t)}</b>${questions ? `<span>${escapeHtml(questions)}</span>` : ''}${due ? `<span class="lesson-due">Due ${dueText(due)}</span>` : ''}`;
             });
             const steps = toEntries(data.plan);
-            const html = `<div>${cls.sowSubject ? part('Learning outcomes', outcomes) : part('Topic', plain(data.topic))}${part('Learning experiences', plain(data.le))}</div>
-                <div>${part('Plan', steps.map(escapeHtml), steps.length > 1 ? 'ol' : 'ul')}${cls.sowSubject ? part('Homework', homework) : ''}</div>`;
+            const html = `<div>${cls.sowSubject ? part('Learning outcomes', outcomes) : part('Topic', plain(data.topic))}${part('Learning experiences', plain(data.le), 'ol class="lesson-letters"')}</div>
+                <div>${part('Plan', steps.map(escapeHtml), 'ol')}${cls.sowSubject ? part('Homework', homework) : ''}</div>`;
             const box = lessonEl('plan');
             if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
         }
@@ -6436,13 +6473,6 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             e.stopImmediatePropagation(); // whatever is open underneath stays open
             closeLessonPlan();
         }, true);
-        lessonEl('edit').onclick = () => {
-            const { cls, date, dayIdx, week } = lessonNow;
-            showLessonPlan(false);
-            openClassModal(DAY_NAMES[dayIdx], date, cls, week);
-            setClassMode(true);
-            renderLoPills();
-        };
         document.addEventListener('visibilitychange', () => { if (!document.hidden) checkLesson(); });
 
         // On web, clicking outside a pop-up closes it, as its × does. A drag that starts inside, such as selecting text, does not
