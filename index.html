@@ -1213,8 +1213,9 @@
         /* Faded lessons keep the grid lines from showing through */
         body.mobile-view-mode #timetable-table tr:not(.day-words) td.now-past:not(.lesson-off):has(> .rounded-2xl, > .folder) { background: #ffffff content-box; }
         /* Blocked-out days stay free of grid lines */
-        .day-words .rail-rows > div { border-color: transparent; }
-        .day-words .rail-rows p { border-color: transparent; background: transparent; }
+        .day-words .rail-rows > div { border-color: rgb(51 65 85 / .2); } /* holidays, HBL and the like: the same dividers, over the day's colour */
+        .day-words .rail-rows p { border-color: rgb(51 65 85 / .2); background: transparent; }
+        body.mobile-view-mode #timetable-table tr:not(.day-words) td.lesson-off { background-clip: content-box; } /* keeps the period numbers beside it in view */
         .now-tag-rail { position: static; transform: none; padding: 0 6px; }
         .now-tag-rail::after { display: none; }
         .now-arrow { bottom: auto; left: calc(var(--gutter) - 1px); width: 0; height: 0; transform: translateY(-50%); border: solid transparent; border-width: 6px 0 6px 8px; border-left-color: #dc2626; border-radius: 0; background: none; padding: 0; }
@@ -2416,9 +2417,13 @@ html.dark:where(.warm) .rail-rows p > span:last-child { color: #c0ccd9
 }
 html.dark body.mobile-view-mode #timetable-table tr:not(.day-words) td.now-past:not(.lesson-off):has(> .rounded-2xl, > .folder) { background: #171e33 content-box
 }
-html.dark .day-words .rail-rows > div { border-color: transparent
+html.dark .day-words .rail-rows > div { border-color: rgb(51 65 85 / .2)
 }
-html.dark .day-words .rail-rows p { border-color: transparent; background: transparent
+html.dark:where(.warm) .day-words .rail-rows > div { border-color: rgb(61 67 75 / .2)
+}
+html.dark .day-words .rail-rows p { border-color: rgb(51 65 85 / .2); background: transparent
+}
+html.dark:where(.warm) .day-words .rail-rows p { border-color: rgb(61 67 75 / .2)
 }
 html.dark .now-arrow { border-color: transparent; border-width: 6px 0 6px 8px; border-left-color: #dc2626; border-radius: 0; background: none
 }
@@ -2594,6 +2599,9 @@ html.dark #timetable-body tr.is-today > td:first-child .day-events-btn > span { 
 html.dark .cube-face mark { background: #facc15; box-shadow: 0 0 0 1px #facc15; color: #422006; }
 html.dark #cca-nav button[aria-current="page"] { background: #3a4578; color: #e0e7ff; }
 html.dark #cca-upcoming h2 { color: #bfdbfe; }
+html.dark .day-words .rail-rows > div, html.dark .day-words .rail-rows p { border-color: rgb(226 232 240 / .2); }
+html.dark:where(.warm) .day-words .rail-rows > div,html.dark:where(.warm) .day-words .rail-rows p { border-color: rgb(230 233 236 / .2)
+}
 </style>
 <script>
     // Light or dark: the choice made here, or else the device's own setting
@@ -3804,11 +3812,19 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             return true;
         }
 
+        // The list drops down from where the cube was, one row after another (whatever the computer's animation setting, like the roll)
+        function dropList(list, from) {
+            const ease = 'cubic-bezier(.22, .8, .3, 1)';
+            list.animate([{ height: `${from}px`, overflow: 'hidden' }, { height: `${list.offsetHeight}px`, overflow: 'hidden' }], { duration: 480, easing: ease });
+            [...list.children].forEach((row, i) => row.animate([{ opacity: 0, transform: 'translateY(-28px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(i, 9) * 55, easing: ease, fill: 'backwards' }));
+        }
+
         document.addEventListener('click', e => {
             const face = e.target.closest('[data-cube]'), back = e.target.closest('[data-cube-back]');
             if (!face && !back) return;
-            const box = e.target.closest('[data-reminders]');
+            const box = e.target.closest('[data-reminders]'), from = box.querySelector('.reminder-cube').offsetHeight;
             box.dataset.reminders = face ? 'list' : 'cube';
+            if (face) dropList(box.querySelector('.reminder-list'), from);
             if (back) { drawReminders(); if (cubes[box.id].list.length > 1 && !cubes[box.id].rolling) startTimer(box); }
             box.querySelector(face ? '.reminder-list [data-open]' : '.cube-face').focus({ preventScroll: true });
         });
