@@ -2740,6 +2740,16 @@ html.dark:where(.warm) #lesson-head { background: #273448
     })();
 </script>
 <style id="chalk-theme">
+/* The lesson plan's "Active Lesson" pill, with a light that blinks as on a live broadcast */
+#lesson-live { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 34px; border-radius: 99px; background: #ffffff; padding: 0 14px 0 12px; color: #b91c1c; font-size: 15px; font-weight: 700; white-space: nowrap; }
+#lesson-live i { position: relative; width: 11px; height: 11px; border-radius: 50%; background: #dc2626; animation: live-light 1.4s ease-in-out infinite; }
+#lesson-live i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #dc2626; animation: live-ring 1.4s ease-out infinite; }
+@keyframes live-light { 0%, 45% { opacity: 1; } 75% { opacity: .25; } 100% { opacity: 1; } }
+@keyframes live-ring { 0% { opacity: .5; transform: none; } 70%, 100% { opacity: 0; transform: scale(2.3); } }
+body.mobile-view-mode #lesson-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+body.mobile-view-mode #lesson-live { grid-column: 1; grid-row: 1; justify-self: start; min-height: 28px; padding: 0 12px 0 10px; font-size: 13px; }
+body.mobile-view-mode #lesson-head > div { grid-column: 1; grid-row: 2; }
+body.mobile-view-mode #lesson-close { grid-column: 2; grid-row: 1 / 3; }
 /* When a lesson starts: a chalkboard the size of its display, wiped away to show it. Its colours are the same in light and dark */
 #chalk { position: absolute; z-index: 2; overflow: hidden; border-radius: 24px; cursor: pointer; }
 body.mobile-view-mode #chalk { border-radius: 24px 24px 0 0; }
@@ -2748,16 +2758,6 @@ body.mobile-view-mode #chalk { border-radius: 24px 24px 0 0; }
 #chalk-intro p { color: #ffffff; line-height: 1.25; white-space: nowrap; }
 #chalk-intro p + p { color: #fde68a; }
 #chalk-board span { display: inline-block; white-space: pre; clip-path: inset(-20% 100% -20% 0); }
-#chalk-plan { position: absolute; inset: 0; overflow: hidden; padding: .55em .8em; color: #ffffff; line-height: 1.22; text-align: left; }
-#chalk-plan h5 { margin-bottom: .2em; font-size: 1.45em; font-weight: 400; }
-#chalk-plan h6 { color: #fde68a; font-size: 1.12em; font-weight: 400; }
-#chalk-plan > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.4em; }
-body.mobile-view-mode #chalk-plan > div { grid-template-columns: minmax(0, 1fr); }
-#chalk-plan section { margin-bottom: .5em; }
-#chalk-plan li { display: flex; gap: .4em; }
-#chalk-plan li > b { flex: none; min-width: .9em; color: #fde68a; font-weight: 400; }
-#chalk-plan li p { overflow-wrap: anywhere; }
-#chalk-plan li p + p { color: #bfe3ff; }
 #chalk-stick { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 #chalk-stick::before { content: ""; position: absolute; left: 0; top: -8px; width: 62px; height: 15px; border-radius: 7px; background: #ffffff; box-shadow: inset 0 -3px 0 #dbe1e8; transform: rotate(-38deg); transform-origin: 0 50%; }
 #chalk-duster { position: absolute; left: 0; width: min(84px, 17%); border-right: 22px solid #475569; border-radius: 10px; background: #c08457; box-shadow: inset 0 0 0 3px #a56b40; }
@@ -3320,6 +3320,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         <div id="lesson-sheet">
             <div id="lesson-head">
                 <div class="min-w-0"><h3 id="lesson-title"></h3><p id="lesson-when"></p></div>
+                <span id="lesson-live"><i aria-hidden="true"></i>Active Lesson</span>
                 <button type="button" id="lesson-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div id="lesson-plan"></div>
@@ -6476,8 +6477,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             lessonEl('close').focus({ preventScroll: true });
         }
 
-        // The board drops down and the class, subject and "Lesson starting" are written on it. A duster wipes just
-        // the words off, the plan is written in their place, and 3 seconds later the board fades to the plan itself. A click skips to it. It plays whatever the computer's animation setting, as it was asked for
+        // The board drops down and the class, subject and "Lesson starting" are written on it. A duster wipes just the words off,
+        // and the board fades to the lesson's plan. A click skips to it. It plays whatever the computer's animation setting, as it was asked for
         let chalking = null;
         function endChalk() {
             if (chalking) chalking.remove();
@@ -6544,61 +6545,9 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             if (over()) return;
             duster.remove();
             intro.remove();
-            if (lessonEl('plan').querySelector('li')) {
-                await writePlan(board, stick, move);
-                await wait(3000);
-                if (over()) return;
-            }
             sheet.style.visibility = '';
             await move(box, [{ opacity: 1 }, { opacity: 0 }], 900, 'ease-in-out');
             if (!over()) endChalk();
-        }
-
-        // The whole plan in chalk, word by word, as large as fits the board
-        async function writePlan(board, stick, move) {
-            const words = text => text.trim().split(/\s+/).map(w => `<span>${escapeHtml(w)}</span>`).join(' ');
-            const mark = (li, i) => li.parentElement.matches('.lesson-letters') ? `${String.fromCharCode(65 + i % 26)}.` : li.parentElement.matches('ol') ? `${i + 1}.` : '•';
-            const item = (li, i) => {
-                const parts = [...li.childNodes].reduce((all, n) => {
-                    const own = n.nodeType === 1 && n.matches('span'); // questions and due dates have lines of their own
-                    if (own || !all.length || all.at(-1).own) all.push({ own, text: '' });
-                    all.at(-1).text += n.textContent;
-                    return all;
-                }, []).flatMap(p => p.text.split('\n')).filter(t => t.trim());
-                return `<li><b><span>${mark(li, i)}</span></b><div>${parts.map(t => `<p>${words(t)}</p>`).join('')}</div></li>`;
-            };
-            const page = document.createElement('div');
-            page.id = 'chalk-plan';
-            page.innerHTML = `<h5>${words(lessonNow.cls.title)}</h5><div>${[...lessonEl('plan').children].map(col => `<div>${[...col.children].map(part => {
-                const items = [...part.querySelectorAll('li')];
-                return `<section><h6>${words(part.querySelector('h4').textContent)}</h6>${items.length ? `<ul>${items.map(item).join('')}</ul>` : `<p>${words(part.querySelector('p').textContent)}</p>`}</section>`;
-            }).join('')}</div>`).join('')}</div>`;
-            board.append(page);
-            let size = 32;
-            do { page.style.fontSize = `${size}px`; } while (page.scrollHeight > page.clientHeight && --size > 15);
-            // Everything is timed first, then set going together: from 3 to 6 seconds in all
-            const all = [...page.querySelectorAll('span')], top = page.getBoundingClientRect(), zoom = top.width / page.offsetWidth || 1;
-            const spots = all.map(el => { const b = el.getBoundingClientRect(); return { el, x: (b.left - top.left) / zoom, y: (b.top - top.top) / zoom, w: b.width / zoom, h: b.height / zoom }; });
-            const letters = all.reduce((n, el) => n + el.textContent.length, 0), each = Math.max(3000, Math.min(6000, letters * 18)) / letters;
-            let at = 0;
-            const route = [], view = page.clientHeight, scrolls = [];
-            let up = 0;
-            spots.forEach((s, i) => {
-                const before = spots[i - 1], t = s.el.textContent.length * each;
-                if (before && (s.y !== before.y || s.x < before.x)) at += 50; // over to the next line
-                // A plan too long for the board moves up as it is written
-                if (s.y + s.h * 1.6 - up > view) { up = Math.min(page.scrollHeight - view, s.y + s.h * 1.6 - view * .6); scrolls.push([at, up]); }
-                s.at = at;
-                s.t = t;
-                route.push([at, s.x, s.y + s.h * .6 - up], [at + t / 2, s.x + s.w / 2, s.y + s.h * .38 - up], [at + t, s.x + s.w, s.y + s.h * .6 - up]);
-                at += t;
-            });
-            const long = at, set = (el, frames, o) => el.animate(frames, { fill: 'both', easing: 'linear', ...o });
-            spots.forEach(s => set(s.el, [{ clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% -10% -20% 0)' }], { delay: s.at, duration: s.t }));
-            scrolls.forEach(([t, y]) => setTimeout(() => page.scrollTo({ top: y, behavior: 'smooth' }), t));
-            stick.getAnimations().forEach(a => a.cancel());
-            await move(stick, route.map(([t, x, y]) => ({ offset: Math.min(1, t / long), transform: `translate(${x + board.clientLeft}px, ${y + board.clientTop}px)` })), long, 'linear');
-            move(stick, [{ opacity: 1 }, { opacity: 0 }], 250, 'linear');
         }
 
         // Closed once, it stays closed for that lesson on this device
