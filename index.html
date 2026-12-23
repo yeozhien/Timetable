@@ -234,6 +234,10 @@
         .recess-2 { --level: #0e7490; }
         .recess-3 { --level: #047857; }
         .recess-4 { --level: #b45309; }
+        /* Over a lesson: a see-through ring, so the words behind can be read; its own label fades only where it lies on them */
+        #timetable-table .recess-below span { --ring: color-mix(in srgb, var(--level) 78%, black); background: color-mix(in srgb, var(--ring) 10%, transparent); box-shadow: inset 0 0 0 1.5px var(--ring); color: var(--ring); }
+        html.dark #timetable-table .recess-below span { --ring: color-mix(in srgb, var(--level) 45%, white); }
+        #timetable-table .recess-below span.on-words { color: color-mix(in srgb, var(--ring) 38%, transparent); }
         /* The time now */
         #timetable-header-row.has-now th {
             padding-bottom: 28px;
@@ -1738,6 +1742,10 @@ html.dark .folder-tab { border-radius: 8px 8px 0 0; background: var(--dark); col
 html.dark .folder-body { border-radius: 0 0 10px 10px; background: var(--light)
 }
 html.dark .recess span { border-radius: 11px; background: var(--level); color: #ffffff
+}
+html.dark #timetable-table .recess-below span { background: color-mix(in srgb, var(--ring) 10%, transparent); color: var(--ring)
+}
+html.dark #timetable-table .recess-below span.on-words { color: color-mix(in srgb, var(--ring) 38%, transparent)
 }
 html.dark .now-tag { border-radius: 9px; background: #dc2626; color: #ffffff
 }
@@ -4835,6 +4843,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         // The time now: a pointer on the time row, with everything already over this week faded.
         // On a phone the times run down the side, so the pointer sits there instead.
         function drawNow() {
+            markRecess();
             const table = document.getElementById('timetable-table');
             const headerRow = document.getElementById('timetable-header-row');
             document.querySelectorAll('.now-tag').forEach(t => t.remove());
@@ -5608,6 +5617,18 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 td.appendChild(tag);
             });
         }
+
+        // Marks the recess circles that lie on a lesson's words
+        function markRecess() {
+            document.querySelectorAll('#timetable-body .recess-below').forEach(tag => {
+                const c = tag.firstElementChild.getBoundingClientRect(), range = document.createRange();
+                range.selectNodeContents(tag.parentElement.querySelector(':scope > :not(.wash-cover):not(.recess)') || tag);
+                const on = c.width > 0 && [...range.getClientRects()].some(b => b.width && b.left < c.right - 1 && b.right > c.left + 1 && b.top + 2 < c.bottom && b.bottom - 2 > c.top);
+                tag.firstElementChild.classList.toggle('on-words', on);
+            });
+        }
+        new ResizeObserver(markRecess).observe(document.getElementById('timetable-body'));
+        document.fonts.ready.then(markRecess);
 
         const slotEl = id => document.getElementById(id);
 
