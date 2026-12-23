@@ -2740,6 +2740,24 @@ html.dark:where(.warm) #lesson-head { background: #273448
     })();
 </script>
 <style id="chalk-theme">
+/* The lesson plan takes the colour its class has in the timetable */
+#lesson-sheet[data-tone="emerald"] { --head: #a7f3d0; --title: #022c22; --soft: #ecfdf5; --line: #a7f3d0; --accent: #065f46; }
+html.dark #lesson-sheet[data-tone="emerald"] { --head: #1f5a41; --title: #ecfdf5; --soft: #1b3a30; --line: #2f7358; --accent: #8ee6bf; }
+#lesson-sheet[data-tone="orange"] { --head: #fed7aa; --title: #431407; --soft: #fff7ed; --line: #fdd9b0; --accent: #9a3412; }
+html.dark #lesson-sheet[data-tone="orange"] { --head: #6b4a22; --title: #fff7ed; --soft: #3a2e21; --line: #8a6233; --accent: #fdc58a; }
+#lesson-sheet[data-tone="sky"] { --head: #bae6fd; --title: #082f49; --soft: #f0f9ff; --line: #bae6fd; --accent: #075985; }
+html.dark #lesson-sheet[data-tone="sky"] { --head: #1f5470; --title: #f0f9ff; --soft: #1c3341; --line: #2f7090; --accent: #93d8fb; }
+#lesson-sheet[data-tone="rose"] { --head: #fecdd3; --title: #4c0519; --soft: #fff1f2; --line: #fecdd3; --accent: #9f1239; }
+html.dark #lesson-sheet[data-tone="rose"] { --head: #73303c; --title: #fff1f2; --soft: #3b2329; --line: #8f4351; --accent: #fdb0bc; }
+#lesson-sheet[data-tone="slate"] { --head: #cbd5e1; --title: #0f172a; --soft: #f1f5f9; --line: #cbd5e1; --accent: #334155; }
+html.dark #lesson-sheet[data-tone="slate"] { --head: #3b4a66; --title: #f8fafc; --soft: #262f42; --line: #51607c; --accent: #cbd5e1; }
+#lesson-sheet[data-tone] #lesson-head { background: var(--head); color: var(--title); }
+#lesson-sheet[data-tone] :is(#lesson-when, #lesson-close) { color: var(--title); }
+#lesson-sheet[data-tone] #lesson-close:hover { background: color-mix(in srgb, var(--title) 14%, transparent); }
+#lesson-sheet[data-tone] #lesson-close:focus-visible { outline-color: color-mix(in srgb, var(--title) 65%, transparent); }
+#lesson-sheet[data-tone] #lesson-plan section { border-color: var(--line); background: var(--soft); }
+#lesson-sheet[data-tone] #lesson-plan :is(h4, .lesson-due) { color: var(--accent); }
+#lesson-sheet[data-tone] #lesson-plan li::marker { color: var(--accent); }
 /* The lesson plan's "Active Lesson" pill, with a light that blinks as on a live broadcast */
 #lesson-live { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 34px; border-radius: 99px; background: #ffffff; padding: 0 14px 0 12px; color: #b91c1c; font-size: 15px; font-weight: 700; white-space: nowrap; }
 #lesson-live i { position: relative; width: 11px; height: 11px; border-radius: 50%; background: #dc2626; animation: live-light 1.4s ease-in-out infinite; }
@@ -6446,6 +6464,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const { iso, cls } = lessonNow, data = getClassSessionData(`classSession:${iso}:${cls.title}`);
             const room = lessonRoom(iso, cls);
             lessonEl('title').textContent = cls.title;
+            lessonEl('sheet').dataset.tone = (/bg-(\w+)-/.exec(lessonColour(cls).card) || ['', 'slate'])[1];
             lessonEl('when').textContent = [cls.timeLabel, room].filter(Boolean).join(' • ');
             const part = (title, items, tag = 'ul') => `<section><h4>${title}</h4>${items.length ? `<${tag}>${items.map(x => `<li>${x}</li>`).join('')}</${tag.slice(0, 2)}>` : '<p>None planned</p>'}</section>`;
             const plain = text => toEntries(text).map(escapeHtml);
