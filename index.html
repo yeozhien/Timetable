@@ -2801,6 +2801,13 @@ html.dark:where(.warm) #lesson-head { background: #273448
 <style id="flip-clock-theme">
         /* The time now, as a flip clock under the calendar tile */
         #agenda-days { display: grid; grid-template-columns: auto auto auto; justify-content: start; }
+        /* The heading is centred: under the clock on a computer, in the space beside the calendar on a phone */
+        body.fit-screen #agenda-days { justify-content: center; margin-left: 0; margin-right: 0; }
+        body.fit-screen #agenda-head > div { text-align: center; }
+        body.fit-screen #agenda-head > div > div:last-child > div:first-child { justify-content: center; }
+        body.mobile-view-mode #agenda-head > div { flex: 1; }
+        body.mobile-view-mode #agenda-head > div > div:last-child { flex: 1; text-align: center; }
+        body.mobile-view-mode #agenda-head > div > div:last-child > div:first-child { justify-content: center; }
         #flip-clock { grid-column: 1 / -1; justify-self: center; display: flex; gap: 2px; margin-top: 8px; }
         #flip-clock i { width: 17px; border-radius: 5px; background: #1e293b; color: #ffffff; font-size: 18px; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 30px; text-align: center; }
         #flip-clock i:nth-child(3n) { width: 6px; background: none; color: #1e293b; line-height: 27px; }
