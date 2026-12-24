@@ -2802,18 +2802,13 @@ html.dark:where(.warm) #lesson-head { background: #273448
         /* The time now, as a flip clock under the calendar tile */
         #agenda-days { display: grid; grid-template-columns: auto auto auto; justify-content: start; }
         #flip-clock { grid-column: 1 / -1; justify-self: center; display: flex; gap: 2px; margin-top: 8px; }
-        #flip-clock i { width: 15px; border-radius: 4px; background: #1e293b; color: #ffffff; font-size: 16px; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 30px; text-align: center; }
+        #flip-clock i { width: 17px; border-radius: 5px; background: #1e293b; color: #ffffff; font-size: 18px; font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 30px; text-align: center; }
         #flip-clock i:nth-child(3n) { width: 6px; background: none; color: #1e293b; line-height: 27px; }
         body.fit-screen #flip-clock { margin: -2px 0 8px; }
         body.fit-screen #flip-clock i { line-height: 26px; }
         body.fit-screen #flip-clock i:nth-child(3n) { line-height: 23px; }
-        body.mobile-view-mode #flip-clock i { line-height: 27px; }
+        body.mobile-view-mode #flip-clock i { width: 17px; font-size: 17px; line-height: 27px; }
         body.mobile-view-mode #flip-clock i:nth-child(3n) { width: 6px; line-height: 24px; }
-        /* Milliseconds over microseconds, too fast to flip, so they run smaller beside the seconds */
-        #flip-ms { display: grid; grid-template-columns: repeat(3, 11px); align-content: space-between; gap: 0 1px; margin-left: 2px; }
-        #flip-ms b { height: 12.5px; border-radius: 2.5px; background: #dc2626; color: #ffffff; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 14px; text-align: center; contain: strict; }
-        #flip-ms b:nth-child(n + 4) { background: #1d4ed8; }
-        @media (prefers-reduced-motion: reduce) { #flip-ms { display: none; } }
         html.dark #flip-clock i { background: #f1f5f9; color: #0f172a; }
         html.dark #flip-clock i:nth-child(3n) { background: none; color: #f1f5f9; }
         /* A line from the pointer through the timetable, blended in so the words it crosses stay on top */
@@ -3145,7 +3140,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                         <button type="button" class="agenda-step" onclick="stepAgenda(-1)" aria-label="Previous day">&#8249;</button>
                         <button type="button" id="agenda-day-page" class="day-page shrink-0" onclick="stepAgenda(0)"></button>
                         <button type="button" class="agenda-step" onclick="stepAgenda(1)" aria-label="Next day">&#8250;</button>
-                        <span id="flip-clock" role="img"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span id="flip-ms"><b></b><b></b><b></b><b></b><b></b><b></b></span></span>
+                        <span id="flip-clock" role="img"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
                     </div>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-x-2"><h2 id="agenda-title" class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-slate-900" aria-live="polite">Today</h2></div>
@@ -5167,7 +5162,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const flipClock = document.getElementById('flip-clock');
             flipClock.setAttribute('aria-label', `The time is ${time.slice(0, 5)}`);
             const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-            [...flipClock.children].slice(0, 8).forEach((digit, i) => {
+            [...flipClock.children].forEach((digit, i) => {
                 if (digit.textContent === time[i]) return;
                 digit.textContent = time[i];
                 if (digit.textContent !== ':' && !still) digit.animate([{ transform: 'perspective(120px) rotateX(90deg)' }, { transform: 'perspective(120px) rotateX(0)' }], { duration: 320, easing: 'ease-out' });
@@ -6865,24 +6860,6 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             setInterval(refreshNow, 20000);
             // The clock flips every second, and the pointer moves on the minute
             (function onTheSecond() { setFlipClock(); setTimeout(onTheSecond, 1005 - getToday().getTime() % 1000); })();
-            // The milliseconds and microseconds run with the screen, only while the clock can be seen
-            const thousandths = [...document.querySelectorAll('#flip-ms b')];
-            let clockSeen = false, lastSecond = -1;
-            const runThousandths = () => {
-                if (!clockSeen) return;
-                const now = getToday();
-                if (now.getSeconds() !== lastSecond) { lastSecond = now.getSeconds(); setFlipClock(); }
-                // Microseconds come from the browser's fine timer, as exactly as it will give them
-                const micro = Math.min(999, Math.round(performance.now() % 1 * 1000));
-                const digits = String(now.getMilliseconds()).padStart(3, '0') + String(micro).padStart(3, '0');
-                thousandths.forEach((b, i) => { if (b.textContent !== digits[i]) b.textContent = digits[i]; });
-                requestAnimationFrame(runThousandths);
-            };
-            new IntersectionObserver(seen => {
-                const was = clockSeen;
-                clockSeen = seen[seen.length - 1].isIntersecting;
-                if (clockSeen && !was) requestAnimationFrame(runThousandths);
-            }).observe(document.getElementById('flip-ms'));
             (function onTheMinute() { setTimeout(() => { drawNow(); onTheMinute(); }, 60050 - getToday().getTime() % 60000); })();
             // The pointer runs up to now the first time the timetable is in view
             new IntersectionObserver((seen, watch) => {
