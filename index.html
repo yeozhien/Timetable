@@ -2809,9 +2809,10 @@ html.dark:where(.warm) #lesson-head { background: #273448
         body.fit-screen #flip-clock i:nth-child(3n) { line-height: 23px; }
         body.mobile-view-mode #flip-clock i { line-height: 27px; }
         body.mobile-view-mode #flip-clock i:nth-child(3n) { width: 6px; line-height: 24px; }
-        /* Thousandths of a second, too fast to flip, so they run smaller beside the seconds */
-        #flip-ms { display: flex; align-self: flex-end; gap: 1px; margin-left: 1px; }
-        #flip-ms b { width: 11px; border-radius: 3px; background: #dc2626; color: #ffffff; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 18px; text-align: center; contain: strict; height: 18px; }
+        /* Milliseconds over microseconds, too fast to flip, so they run smaller beside the seconds */
+        #flip-ms { display: grid; grid-template-columns: repeat(3, 11px); align-content: space-between; gap: 0 1px; margin-left: 2px; }
+        #flip-ms b { height: 12.5px; border-radius: 2.5px; background: #dc2626; color: #ffffff; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 14px; text-align: center; contain: strict; }
+        #flip-ms b:nth-child(n + 4) { background: #1d4ed8; }
         @media (prefers-reduced-motion: reduce) { #flip-ms { display: none; } }
         html.dark #flip-clock i { background: #f1f5f9; color: #0f172a; }
         html.dark #flip-clock i:nth-child(3n) { background: none; color: #f1f5f9; }
@@ -3144,10 +3145,10 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                         <button type="button" class="agenda-step" onclick="stepAgenda(-1)" aria-label="Previous day">&#8249;</button>
                         <button type="button" id="agenda-day-page" class="day-page shrink-0" onclick="stepAgenda(0)"></button>
                         <button type="button" class="agenda-step" onclick="stepAgenda(1)" aria-label="Next day">&#8250;</button>
-                        <span id="flip-clock" role="img"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span id="flip-ms"><b></b><b></b><b></b></span></span>
+                        <span id="flip-clock" role="img"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span id="flip-ms"><b></b><b></b><b></b><b></b><b></b><b></b></span></span>
                     </div>
                     <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-x-2"><h2 id="agenda-title" class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-slate-900" aria-live="polite">Today's Agenda</h2></div>
+                        <div class="flex flex-wrap items-center gap-x-2"><h2 id="agenda-title" class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-slate-900" aria-live="polite">Today</h2></div>
                         <div id="agenda-main-event" class="hidden"></div>
                     </div>
                     </div>
@@ -5299,7 +5300,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             // Another day is taken from its start, so everything on it shows
             const today = agendaDay ? parseISO(agendaDay) : getToday();
             const agendaTitle = document.getElementById('agenda-title');
-            agendaTitle.textContent = agendaDay ? 'Agenda' : "Today's Agenda";
+            agendaTitle.textContent = agendaDay ? 'Agenda' : 'Today';
             agendaTitle.classList.toggle('sr-only', !!agendaDay); // other days show only the date; screen readers still get a heading
             const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
             const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -6864,15 +6865,17 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             setInterval(refreshNow, 20000);
             // The clock flips every second, and the pointer moves on the minute
             (function onTheSecond() { setFlipClock(); setTimeout(onTheSecond, 1005 - getToday().getTime() % 1000); })();
-            // The thousandths run with the screen, only while the clock can be seen
+            // The milliseconds and microseconds run with the screen, only while the clock can be seen
             const thousandths = [...document.querySelectorAll('#flip-ms b')];
             let clockSeen = false, lastSecond = -1;
             const runThousandths = () => {
                 if (!clockSeen) return;
                 const now = getToday();
                 if (now.getSeconds() !== lastSecond) { lastSecond = now.getSeconds(); setFlipClock(); }
-                const ms = String(now.getMilliseconds()).padStart(3, '0');
-                thousandths.forEach((b, i) => { if (b.textContent !== ms[i]) b.textContent = ms[i]; });
+                // Microseconds come from the browser's fine timer, as exactly as it will give them
+                const micro = Math.min(999, Math.round(performance.now() % 1 * 1000));
+                const digits = String(now.getMilliseconds()).padStart(3, '0') + String(micro).padStart(3, '0');
+                thousandths.forEach((b, i) => { if (b.textContent !== digits[i]) b.textContent = digits[i]; });
                 requestAnimationFrame(runThousandths);
             };
             new IntersectionObserver(seen => {
