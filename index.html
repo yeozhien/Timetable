@@ -2798,7 +2798,20 @@ html.dark:where(.warm) #lesson-head { background: #273448
         document.documentElement.classList.toggle('dark', saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
     })();
 </script>
-<style id="flip-clock-theme">
+<style id="g2-optional-theme">
+        /* Learning outcomes, or parts of them, that are optional for G2 */
+        .g2-opt { border-radius: 4px; padding: 1px 3px; background: #ffedd5; color: #9a3412; font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+        .sow-table td.g2-whole { background: #ffedd5; }
+        .sow-table td.g2-whole .g2-opt { padding: 0; background: none; }
+        .g2-key { margin: 0; padding: 10px 12px; font-size: 13px; color: #334155; }
+        body.mobile-view-mode .g2-key { padding: 0 4px 10px; }
+        body.mobile-view-mode .sow-table td.g2-whole { margin: -4px -6px 4px; border-radius: 10px; padding: 6px 8px; }
+        .lo-pill[aria-pressed="true"] .g2-opt { padding: 0; background: none; color: inherit; text-decoration: underline; }
+        html.dark .g2-opt, html.dark .sow-table td.g2-whole { background: #5a2e12; color: #fed7aa; }
+        html.dark .sow-table td.g2-whole .g2-opt, html.dark .lo-pill[aria-pressed="true"] .g2-opt { background: none; }
+        html.dark .g2-key { color: #cbd5e1; }
+    </style>
+    <style id="flip-clock-theme">
         /* The time now, as a flip clock under the calendar tile */
         #agenda-days { display: grid; grid-template-columns: auto auto auto; justify-content: start; }
         /* The heading is centred: under the clock on a computer, in the space beside the calendar on a phone */
@@ -3325,7 +3338,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 <div id="labs-head"><h3 id="labs-title">Lab Sessions</h3><button type="button" id="labs-add">+ Add session</button></div>
                 <div id="labs-list"></div>
             </section>
-            <div data-sow-table="Sec 1 G2/G3 Lower Secondary Science" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table id="sow-sci" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
+            <div data-sow-table="Sec 1 G2/G3 Lower Secondary Science" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><p class="g2-key"><span class="g2-opt">Orange</span> = optional for G2</p><table id="sow-sci" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
             <div data-sow-table="Sec 3 G3 Chemistry" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table id="sow-chem" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
             <div data-sow-table="Sec 3 G3 Science (Physics)" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table id="sow-phy" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
         </section>
@@ -4763,6 +4776,15 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;');
+        }
+
+        // In the Sec 1/2 Science scheme of work, an asterisk marks what is optional for G2: at the front, the
+        // whole outcome; in the middle, only the words after it. Some say (G2 optional) at the end instead.
+        const isG2Optional = lo => /^(\d+\.\d+\s+)?\*/.test(lo) || /\(G2 optional\)\s*$/.test(lo);
+        function g2Html(lo, text = lo) {
+            const html = escapeHtml(text);
+            if (isG2Optional(lo)) return `<span class="g2-opt">${html}</span>`;
+            return html.replace(/\*(using the microscope safely and correctly|reverse osmosis|\w+)/g, '<span class="g2-opt">$&</span>');
         }
 
         function summarizeLearningOutcome(loText) {
@@ -6522,7 +6544,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 <div class="flex flex-wrap gap-2 pr-1">${p.items.map(lo => {
                     const code = summarizeLearningOutcome(lo);
                     const text = lo.replace(/^(\([a-z0-9]+\)|\d+\.\d+)\s*/i, '');
-                    return `<button type="button" class="lo-pill" aria-pressed="${activeLos.includes(lo)}" data-lo="${escapeHtml(lo)}"><b>${escapeHtml(code)}</b> <span>${escapeHtml(text)}</span></button>`;
+                    return `<button type="button" class="lo-pill" aria-pressed="${activeLos.includes(lo)}" data-lo="${escapeHtml(lo)}"><b>${escapeHtml(code)}</b> <span>${activeClassSessionKey && / G2 /.test(activeClassSessionKey) ? g2Html(lo, text) : escapeHtml(text)}</span></button>`;
                 }).join('')}</div>`).join('') : '';
             pills.querySelectorAll('.lo-pill').forEach(b => { b.onclick = () => toggleLo(b.dataset.lo); });
             pills.scrollTop = scroll;
@@ -7247,6 +7269,10 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
       (timelines[line] = timelines[line] || []).push(timelineBox);
       const loCell = cell(line);
       loCell.setAttribute('data-label', 'Learning Outcomes');
+      if (key === 'sci') {
+        loCell.innerHTML = g2Html(line);
+        loCell.classList.toggle('g2-whole', isG2Optional(line));
+      }
       const expCell = cell('');
       expCell.setAttribute('data-label', 'Learning Experiences');
       input(expCell, id + ':exp', 'Learning experiences', experiences[line]);
