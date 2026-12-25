@@ -2834,6 +2834,34 @@ html.dark:where(.warm) #lesson-head { background: #273448
         body:not(.mobile-view-mode) .sow-table th, body:not(.mobile-view-mode) .sow-table td { padding: 10px; }
         body:not(.mobile-view-mode) .g2-key { font-size: 15px; }
     </style>
+    <style id="idea-theme">
+        /* Suggested learning experiences, waiting for a tick or a cross */
+        body.mobile-view-mode .sow-table textarea { line-height: 1.4; }
+        .idea { font-size: 15px; line-height: 1.45; color: #1e293b; }
+        .idea[data-state="waiting"] { margin-top: 6px; border: 1.5px dashed #64748b; border-radius: 12px; padding: 12px; background: #f8fafc; }
+        .idea p { margin: 0 0 6px; }
+        .idea h4 { margin: 0; font-size: 16px; font-weight: 700; }
+        .idea .idea-wait { font-size: 13px; font-weight: 600; color: #92400e; }
+        .idea .idea-who { color: #475569; }
+        .idea a, .idea-note button { color: #1d4ed8; font-weight: 600; text-decoration: underline; }
+        .idea .idea-note { margin: 4px 0 0; padding: 0 4px; color: #475569; }
+        .idea-note button { min-height: 32px; padding: 0 6px; }
+        .idea-pick { display: flex; gap: 10px; margin-top: 8px; }
+        .idea-pick button { width: 52px; height: 44px; border-radius: 10px; color: #ffffff; font-size: 20px; font-weight: 700; }
+        .idea-pick [data-do="yes"] { background: #15803d; }
+        .idea-pick [data-do="yes"]:hover { background: #166534; }
+        .idea-pick [data-do="no"] { background: #b91c1c; }
+        .idea-pick [data-do="no"]:hover { background: #991b1b; }
+        .idea button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+        .idea-count { display: inline-block; margin-left: 6px; border-radius: 999px; padding: 1px 10px; background: #fef3c7; color: #92400e; font-size: 13px; font-weight: 600; }
+        .idea-count:empty { display: none; }
+        html.dark .idea { color: #e2e8f0; }
+        html.dark .idea[data-state="waiting"] { border-color: #94a3b8; background: #262b34; }
+        html.dark .idea .idea-wait { color: #fcd34d; }
+        html.dark .idea .idea-who, html.dark .idea .idea-note { color: #cbd5e1; }
+        html.dark .idea a, html.dark .idea-note button { color: #93c5fd; }
+        html.dark .idea-count { background: #78350f; color: #fef3c7; }
+    </style>
     <style id="flip-clock-theme">
         /* The time now, as a flip clock under the calendar tile */
         #agenda-days { display: grid; grid-template-columns: auto auto auto; justify-content: start; }
@@ -7215,6 +7243,90 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
 (a) describe the use of aqueous sodium hydroxide and/or aqueous ammonia to identify the following aqueous cations through the formation of precipitates (if any) and their subsequent solubility: aluminium, ammonium (together with evolution of ammonia gas upon warming), calcium, copper(II), iron(II), iron(III) and zinc (formulae of complex ions are not required)
 (b) describe tests to identify the following anions: carbonate (by the addition of dilute acid and subsequent use of limewater); chloride (by reaction of an aqueous solution with nitric acid and aqueous silver nitrate); iodide (by reaction of an aqueous solution with nitric acid and aqueous silver nitrate); nitrate (by reduction with aluminium in aqueous sodium hydroxide to ammonia and subsequent use of damp red litmus paper) and sulfate (by reaction of an aqueous solution with nitric acid and aqueous barium nitrate)
 (c) describe tests to identify the following gases: ammonia (using damp red litmus paper); carbon dioxide (using limewater); chlorine (using damp litmus paper); hydrogen (using a burning splint); oxygen (using a glowing splint) and sulfur dioxide (using acidified potassium manganate(VII))`;
+  // Suggested learning experiences for the first topic of each subject: [title, who and how long, what to do, what is needed]
+  const ideas = {
+    sci: {
+      '1.1': ['Science photo hunt', 'Pairs, 15 min', 'Give pairs 5 minutes to take iPad photos of five things in the classroom that use science, such as the fan, a water bottle or a marker. They label the science in each photo and share it. As a class, name one place outside the lab where each idea is used.', 'iPads'],
+      '1.2': ['Runaway pepper', 'Groups of 4, 15 min', 'Sprinkle pepper on a plate of water. Touch the middle with a clean cotton bud, then with one dipped in dish soap, and watch the pepper rush away. Each student writes three “I wonder…” questions, and the group picks one to test by changing one thing.', 'Paper plates, water, ground pepper, dish soap, cotton buds'],
+      '1.3': ['Science around the world timeline', 'Groups of 4, 20 min', 'Each group gets six cards: paper-making (China), Ibn al-Haytham’s study of light (Middle East), wootz steel (India), Galileo’s telescope observations (Italy), Wu Lien-teh’s plague masks (born in Penang) and Tu Youyou’s malaria medicine (China). They look up the dates, put the cards in order and place them on a world map.', 'Printed cards, world map, iPads'],
+      '1.4': ['Can you trust your hands?', 'Groups of 4, 15 min', 'Put one hand in cool water and the other in warm water for 30 seconds, then both in room-temperature water. Each hand feels something different. Then measure all three bowls with a thermometer. Sort the results into qualitative (what we felt) and quantitative (what we measured).', 'Three bowls, water, thermometer. Keep the warm water below 40 °C.'],
+      '1.5': ['Mystery box', 'Groups of 4, 20 min', 'Seal an everyday object in a box. Groups may tilt, shake, listen to and weigh it, but not open it. They record the evidence, then write “We think it is… because…”. Share findings between groups and let them change their answer. Leave the box closed, because scientists often cannot look inside either.', 'Shoeboxes, tape, small objects, kitchen scale'],
+      '1.6': ['Footprint mystery', 'Groups of 4, 15 min', 'Show a drawing of two sets of animal footprints in three parts, one at a time. After each part, groups write what they see and what they think happened. Compare the stories: everyone had the same evidence but explained it differently.', 'Footprint drawing on slides, paper'],
+      '1.7': ['Paper helicopter test', 'Groups of 3, 35 min', 'Ask “Does wing length change how long it takes to fall?” Groups predict, make helicopters with three wing lengths, drop each one three times from the same height, then find the average and draw a graph. End with one sentence on what they found.', 'Paper, scissors, paper clips, rulers, iPad stopwatch. Drop from standing height, not from a chair.'],
+      '1.8': ['The 30-second challenge', 'Whole class, 10 min', 'Students close their eyes and raise a hand when they think 30 seconds have passed. Partners record the real time. The true value is 30 seconds, so the closest answer is the most accurate. Repeat once to see who improves.', 'iPad stopwatch'],
+      '1.9': ['Swing and repeat', 'Pairs, 15 min', 'Tie a metal washer to a string to make a pendulum. Time 10 swings, five times, and mark each result on a number line. Results close together are precise. Compare pairs, then ask: “Can results be close together but still wrong?”', 'String, washers or erasers, tape, iPad stopwatch'],
+      '1.10': ['The scale that lies', 'Class demo and pairs, 15 min', 'Switch on a digital kitchen scale with a small lump of plasticine already on it, then take the lump off. The empty scale now shows a negative reading. Ask students how to correct it. Pairs then move the zero error slider in a vernier caliper simulation and see what changes.', 'Digital kitchen scale, plasticine, iPads', 'https://iwant2study.moe.edu.sg/lookangejss/01_measurement/ejss_model_VernierCaliperV4/VernierCaliper/VernierCaliper.xhtml'],
+      '1.11': ['Three-angle photos', 'Groups of 3, 15 min', 'Pour coloured water into a measuring cylinder. Take iPad photos from above, at eye level and from below, and write down the reading in each. Discuss why they differ and which one is right, then draw where the eye should be.', 'Measuring cylinder, water, food colouring, iPads'],
+      '1.12': ['Two kinds of mistakes', 'Pairs, 20 min', 'First, everyone times the same 5-second clip. The results scatter, which is human error. Next, everyone measures a pencil with a paper ruler that has its first 1 cm cut off, reading from the cut end. Every answer is 1 cm too long, which is a consistent error. Plot both sets on the board and compare.', 'Printed paper rulers, scissors, pencils of the same length, short video, iPad stopwatch'],
+      '1.13': ['Spaghetti tower', 'Groups of 4, 25 min', 'Build the tallest tower that stands for 10 seconds using 20 sticks of spaghetti and some tape. Groups record every attempt honestly, including the ones that fall. Afterwards, they say where they showed creativity, perseverance, integrity or open-mindedness.', 'Dry spaghetti, masking tape, rulers'],
+      '1.14': ['Spot the danger', 'Groups of 4, 15 min', 'Set up a pretend unsafe lab table: an unlabelled bottle of coloured water, a drink beside a beaker, a bag on the floor and unused goggles. Groups photograph it, mark each danger on the iPad and turn each one into a safety rule.', 'Beaker, goggles, coloured water, empty drink cup, school bag, iPads. No real chemicals.'],
+      '1.15': ['Good and bad wheel', 'Groups of 4, 20 min', 'Give each group one technology: plastic bags, air-conditioning, smartphones or AI. On large paper, they write benefits on one side and harms on the other, then add who is affected. Groups walk around and add one point to every other poster.', 'A3 paper, markers, sticky notes'],
+      '1.16': ['Four corners debate', 'Whole class, 20 min', 'Label the corners Strongly agree, Agree, Disagree and Strongly disagree. Read out a statement, such as “Schools should use face recognition to take attendance.” Students move, discuss with their corner and give one reason. They may switch corners if they are convinced.', 'Four signs, three or four statements'],
+      '1.17': ['Can science fix it yet?', 'Groups of 4, 20 min', 'Give groups cards on dengue, plastic waste, earthquakes, cancer and climate change. For each one, they write what science can do now, what it cannot do yet, and whether the problem is the science, the cost or people’s habits. For example, scientists cannot yet predict exactly when an earthquake will happen.', 'Printed cards, iPads for a quick search'],
+      '1.18': ['Classroom energy and waste check', 'Pairs, 20 min', 'Pairs check the classroom for lights, fans and chargers left on, and count recyclable items in the bin by looking only. They suggest one change the class can keep for a week, and vote for the best one. Check again a week later.', 'Checklist, pencils']
+    },
+    chem: {
+      '(a)': ['Be the particles', 'Whole class then pairs, 25 min', 'In a taped square, students act as particles in a solid, a liquid and a gas while you call out “heating” or “cooling”. Pairs then heat and cool particles in the simulation, draw the three states, and add arrows for melting, boiling, condensing and freezing, showing where energy is taken in or given out.', 'Masking tape, iPads', 'https://phet.colorado.edu/en/simulations/states-of-matter-basics'],
+      '(b)': ['Moving without stirring', 'Groups of 4, 20 min', 'Liquids: add one drop of food colouring to still water and film a time-lapse. Gases: put a few drops of vanilla essence in a balloon, blow it up with a pump, tie it and smell the outside. Groups explain each result using moving particles.', 'Clear cups, food colouring, vanilla essence, balloons, balloon pump, iPads. Check for latex allergies.'],
+      '(c)': ['Smell map and tea bag', 'Whole class then pairs, 20 min', 'Peel an orange at the front of the room with the fans off. Students raise a hand when they smell it, and you mark the times on a seating plan. Pairs then watch a tea bag in still water without stirring. They explain both in terms of particles spreading from high to low concentration.', 'Orange, tea bags, clear cups, water, seating plan, stopwatch'],
+      '(d)': ['Diffusion race', 'Groups of 4, 25 min', 'Add a drop of food colouring to cold water and to warm water at the same time, and compare how fast the colour spreads. Then use the simulation to change only the mass of the particles, keeping the temperature the same. Groups finish two sentences: “Higher temperature means…” and “Larger molecular mass means…”.', 'Clear cups, food colouring, ice water, warm water from a flask (about 50 °C), iPads', 'https://phet.colorado.edu/en/simulations/diffusion']
+    },
+    phy: {
+      '(a)': ['Hands against rulers', 'Pairs, 10 min', 'Each student measures the desk in hand spans, then compares with a partner. The numbers differ, so they measure again with a ruler. Then show labels with the unit missing, such as “Bag: 5” or “Run: 2.4”, and ask why a number alone is not enough.', 'Rulers, a few labels on slides'],
+      '(b)': ['Six quantity stations', 'Groups of 4, 25 min', 'Groups visit six stations: a packet of sugar (mass), string (length), a stopwatch (time), a phone charger label showing amps (current), a cup of water with a thermometer (temperature) and 18 g of water (1 mole). At each one, they write the quantity, its SI unit and its symbol, and change °C to K.', 'Sugar, string, stopwatch, unplugged charger, thermometer, kitchen scale, cups, water'],
+      '(c)': ['Prefix hunt', 'Pairs, 15 min', 'Students look for prefixes on food packets, medicine or vitamin boxes and iPad settings, such as mg, ml, µg, kJ, GB and GHz. They write each one as a power of ten and change it to the base unit. The pair with the most different prefixes wins.', 'Clean food packets, empty vitamin boxes, iPads'],
+      '(d)': ['Powers of ten washing line', 'Groups of 4, 20 min', 'Hang a string across the room, marked from 10⁻¹⁰ m to 10⁷ m. Groups peg up cards for an atom, a virus, a red blood cell, the thickness of a hair, a person, Bukit Timah Hill, the width of Singapore and the Earth. Check the order with the Scale of the Universe simulation.', 'String, pegs, printed cards, iPads', 'https://scaleofuniverse.com/en'],
+      '(e)': ['Pick the right tool', 'Groups of 4, 30 min', 'Set up five jobs: the thickness of a wire, the diameter of a coin, the length of a desk, the volume of a small stone and the time for 10 swings. Groups must choose an instrument and explain why its range and smallest division suit the job before they measure.', 'Micrometer screw gauge, calipers, metre rule, measuring cylinder, stopwatch, wire, coins, stones, string'],
+      '(f)': ['Find the sticky note', 'Pairs, 15 min', 'Hide a sticky note. First tell a student only “Walk five steps”, then “Walk five steps towards the door”. Discuss why direction matters. Pairs then sort cards into scalars (distance, speed, mass, time, energy) and vectors (displacement, velocity, acceleration, force).', 'Sticky notes, printed cards']
+    }
+  };
+
+  // An idea waits in its outcome's Learning Experiences until it is ticked, which adds it to the box, or crossed
+  const ideaText = ([title, who, steps, need, link]) => `${title} (${who})\n${steps}\nMaterials: ${need}${link ? '\nSimulation: ' + link : ''}`;
+  const ideaCards = [];
+  const fitRows = t => { t.rows = Math.max(2, t.value.split('\n').reduce((n, x) => n + Math.ceil(x.length / 30 || 1), 0)); };
+  function addIdea(cell, id, idea, topicButton, box) {
+    const key = 'sow:idea:' + id.slice(4);
+    const card = document.createElement('div');
+    card.className = 'idea';
+    cell.appendChild(card);
+    const get = () => { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } };
+    const put = v => { try { v ? localStorage.setItem(key, v) : localStorage.removeItem(key); } catch (e) {} };
+    const setBox = v => { box.value = v; fitRows(box); box.oninput(); };
+    let justAdded = false;
+    const draw = () => {
+      const state = get(), [title, who, steps, need, link] = idea;
+      card.dataset.state = state || 'waiting';
+      card.innerHTML = state === 'yes' ? (justAdded ? '<p class="idea-note">Added <button type="button" data-do="undo">Undo</button></p>' : '')
+        : state === 'no' ? '<p class="idea-note">Idea not used <button type="button" data-do="undo">Show again</button></p>'
+        : `<p class="idea-wait">Waiting for your approval</p><h4>${escapeHtml(title)}</h4><p class="idea-who">${escapeHtml(who)}</p><p>${escapeHtml(steps)}</p><p><b>Materials:</b> ${escapeHtml(need)}</p>${link ? `<p><a href="${link}" target="_blank" rel="noopener">Open the simulation</a></p>` : ''}
+          <div class="idea-pick"><button type="button" data-do="yes" aria-label="Approve: ${escapeHtml(title)}">&#10003;</button><button type="button" data-do="no" aria-label="Reject: ${escapeHtml(title)}">&#10005;</button></div>`;
+    };
+    card.onclick = e => {
+      const what = (e.target.closest('[data-do]') || { dataset: {} }).dataset.do;
+      if (!what) return;
+      const text = ideaText(idea);
+      if (what === 'yes') { justAdded = true; put('yes'); setBox(box.value.trim() ? box.value.trimEnd() + '\n\n' + text : text); }
+      if (what === 'no') put('no');
+      if (what === 'undo') {
+        if (get() === 'yes') setBox(box.value.replace(text, () => '').trimEnd());
+        justAdded = false; put('');
+      }
+      drawIdeas();
+    };
+    ideaCards.push({ draw, get, topicButton });
+  }
+  function drawIdeas() {
+    ideaCards.forEach(c => c.draw());
+    new Set(ideaCards.map(c => c.topicButton)).forEach(b => {
+      const left = ideaCards.filter(c => c.topicButton === b && !c.get()).length;
+      let count = b.querySelector('.idea-count');
+      if (!count) { count = document.createElement('span'); count.className = 'idea-count'; b.append(' ', count); }
+      count.textContent = left ? `${left} to approve` : '';
+    });
+  }
+  window.drawSowIdeas = drawIdeas;
+
   function buildSow(subject, key, lines, experiences) {
   const table = document.getElementById('sow-' + key);
   const body = table.createTBody();
@@ -7233,13 +7345,13 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
     try { saved = localStorage.getItem(key); } catch (e) {}
     t.defaultValue = starting || '';
     t.value = saved === null ? starting || '' : saved;
-    if (t.value) t.rows = Math.max(2, t.value.split('\n').reduce((n, x) => n + Math.ceil(x.length / 30 || 1), 0));
+    if (t.value) fitRows(t);
     t.oninput = () => { try { localStorage.setItem(key, t.value); } catch (e) {} };
     cell.appendChild(t);
     return t;
   }
 
-  let topic = '', sub = '', topicNo = 0;
+  let topic = '', sub = '', topicNo = 0, topicButton = null;
   lines.forEach(line => {
     const tr = body.insertRow();
     const cell = (text, cls) => { const td = tr.insertCell(); td.textContent = text; td.className = 'border border-slate-200 p-2 align-top ' + (cls || ''); return td; };
@@ -7279,6 +7391,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         Promise.all(rows.map(r => r.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-14px)' }], { duration: 170, easing: 'ease-in' }).finished)).then(shut, () => {});
       };
       topicCell.appendChild(fold);
+      topicButton = fold;
     } else if (line[0] === '>') {
       sub = line.slice(1); tr.className = 'bg-slate-50';
       const subMatch = sub.match(/^(\d+\.\d+)/);
@@ -7315,7 +7428,9 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
       }
       const expCell = cell('');
       expCell.setAttribute('data-label', 'Learning Experiences');
-      input(expCell, id + ':exp', 'Learning experiences', experiences[line]);
+      const expBox = input(expCell, id + ':exp', 'Learning experiences', experiences[line]);
+      const idea = topicNo === 1 && ideas[key][numbered ? numbered[0] : line.slice(0, 3)];
+      if (idea) addIdea(expCell, id, idea, topicButton, expBox);
       const cfuCell = cell('');
       cfuCell.setAttribute('data-label', 'Check for Understanding');
       input(cfuCell, id + ':cfu', 'Check for understanding');
@@ -7328,6 +7443,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
   buildSow('Sec 1 G2/G3 Lower Secondary Science', 'sci', science, {});
   buildSow('Sec 3 G3 Chemistry', 'chem', data.split('\n'), {});
   buildSow('Sec 3 G3 Science (Physics)', 'phy', physics, physicsExperiences);
+  drawIdeas();
   window.SOW_LO_CODES = Object.assign(window.SOW_LO_CODES || {}, loCodeMap);
 
   window.syncSowTimeline = function () {
@@ -7403,6 +7519,7 @@ window.addEventListener('load', showSow);
         renderSummary();
         drawCca();
         window.syncSowTimeline();
+        window.drawSowIdeas();
         readLabs();
         drawLabs();
         checkLesson();
