@@ -2846,6 +2846,16 @@ html.dark:where(.warm) #lesson-head { background: #273448
         .idea a, .idea-note button { color: #1d4ed8; font-weight: 600; text-decoration: underline; }
         .idea .idea-note { margin: 4px 0 0; padding: 0 4px; color: #475569; }
         .idea-note button { min-height: 32px; padding: 0 6px; }
+        .combo-row td { border: 1px solid #e2e8f0; padding: 14px !important; }
+        .combo-row h3 { margin: 0 0 6px; font-size: 17px; font-weight: 700; color: #0f172a; }
+        .combo-row td > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+        .combo-row .idea[data-state="waiting"] { margin-top: 0; }
+        .idea .idea-codes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+        .idea-codes span { border-radius: 6px; padding: 1px 8px; background: #dbeafe; color: #1e3a8a; font-size: 14px; font-weight: 700; }
+        body.mobile-view-mode .combo-row td > div { grid-template-columns: 1fr; }
+        html.dark .combo-row td { border-color: #475569; }
+        html.dark .combo-row h3 { color: #f1f5f9; }
+        html.dark .idea-codes span { background: #1e3a8a; color: #dbeafe; }
         .idea-pick { display: flex; gap: 10px; margin-top: 8px; }
         .idea-pick button { width: 52px; height: 44px; border-radius: 10px; color: #ffffff; font-size: 20px; font-weight: 700; }
         .idea-pick [data-do="yes"] { background: #15803d; }
@@ -7280,46 +7290,77 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
       '(f)': ['Find the sticky note', 'Pairs, 15 min', 'Hide a sticky note. First tell a student only “Walk five steps”, then “Walk five steps towards the door”. Discuss why direction matters. Pairs then sort cards into scalars (distance, speed, mass, time, energy) and vectors (displacement, velocity, acceleration, force).', 'Sticky notes, printed cards']
     }
   };
+  // Activities that cover several outcomes of the first topic at once: [outcomes, title, who and how long, what to do, what is needed, link]
+  const combos = {
+    sci: [
+      [['1.8', '1.9', '1.10', '1.11', '1.12'], 'Measurement circuit', 'Groups of 4, 45 min', 'Groups visit four stations, 8 minutes each. (1) Measure the long side of an A4 sheet and compare with the true value, 29.7 cm: accuracy. (2) Time 10 swings of a pendulum five times: precision. (3) Read a kitchen scale that was switched on with plasticine on it, after the plasticine is removed: zero error. (4) Photograph the water level in a measuring cylinder from three angles: parallax error. To end, sort the errors into unpredictable and consistent.', 'A4 paper, rulers, string, washers, kitchen scale, plasticine, measuring cylinder, coloured water, iPads'],
+      [['1.2', '1.7', '1.13', '1.14'], 'Paper helicopter investigation', 'Groups of 3, 45 min', 'Drop one paper helicopter and let students write “I wonder…” questions. Groups choose one thing to change, such as wing length, and agree on two safety rules. They predict, test each design three times, record every result honestly and draw a graph. To end, they say which attitude helped them most, such as perseverance or open-mindedness.', 'Paper, scissors, paper clips, rulers, iPad stopwatch. Drop from standing height, not from a chair.'],
+      [['1.4', '1.5', '1.6'], 'Mystery box detectives', 'Groups of 4, 35 min', 'Each group gets a sealed box with an everyday object. They shake, tilt and listen to it (qualitative), then weigh and measure it (quantitative). They write “We think it is… because…”. Groups swap boxes and compare answers: the same evidence can lead to different explanations. Let them change their answer when they get new evidence.', 'Shoeboxes, tape, small objects, kitchen scale, rulers'],
+      [['1.1', '1.3'], 'The story behind an everyday object', 'Pairs, 30 min', 'Pairs photograph an object they use every day, such as paper, spectacles, soap or a phone. They find out what science it uses and who helped to develop it, then add it to a class timeline and world map. Discuss how many countries and centuries are on the map.', 'iPads, sticky notes, world map'],
+      [['1.15', '1.16', '1.17', '1.18'], 'Technology on trial', 'Groups of 5, 45 min', 'Each group gets one technology: plastic bags, air-conditioning, smartphones or AI. Two students argue for it, two argue against it and one is the judge. They must cover benefits, harms, one ethical question and one problem it still cannot solve. The judge ends with one rule for using it responsibly.', 'Role cards, paper, iPads for a quick search']
+    ],
+    chem: [
+      [['(b)', '(c)', '(d)'], 'Diffusion investigation', 'Groups of 4, 45 min', 'Peel an orange at the front and mark on a seating plan when each student smells it: particles moving in a gas. Next, add a drop of food colouring to cold water and to warm water without stirring, and film both: particles moving in a liquid, and the effect of temperature. Last, use the simulation to change only the particle mass. Groups explain all three results using particles.', 'Orange, clear cups, food colouring, ice water, warm water from a flask (about 50 °C), iPads', 'https://phet.colorado.edu/en/simulations/diffusion'],
+      [['(a)', '(c)'], 'Stop-motion particles', 'Groups of 4, 45 min', 'Groups use beads or coins as particles to make a short stop-motion film on the iPad: ice melts, the water evaporates, and the particles spread through the room. They add labels for how the particles are arranged and move, and where energy is taken in. Groups watch each other’s films and spot one thing to correct.', 'Beads or coins, dark paper, iPads']
+    ],
+    phy: [
+      [['(a)', '(b)', '(c)', '(e)'], 'Measurement circuit', 'Groups of 4, 45 min', 'Groups visit six stations: a coin’s diameter, the mass of a sugar packet, the time for 10 swings, the temperature of water, the current on a charger label, and 18 g of water (1 mole). At each one they choose the instrument and explain why its range suits the job, write the value with its unit, name the SI unit, and rewrite the value using a different prefix where it makes sense, such as mm to m.', 'Calipers, kitchen scale, stopwatch, string, washers, thermometer, unplugged charger, sugar, coins, cups, water'],
+      [['(d)', '(f)'], 'Powers of ten treasure hunt', 'Groups of 4, 35 min', 'Hide picture cards of an atom, a virus, a hair, a person, Bukit Timah Hill and the Earth. The first clue gives only a distance, such as “Go 3 m”, so groups get stuck. The next clues add a direction, such as “3 m towards the door”: scalar and vector. Groups then peg their cards in order of size on a powers of ten line.', 'Printed cards, clue slips, string, pegs, metre rule']
+    ]
+  };
 
   // An idea waits in its outcome's Learning Experiences until it is ticked, which adds it to the box, or crossed
   const ideaText = ([title, who, steps, need, link]) => `${title} (${who})\n${steps}\nMaterials: ${need}${link ? '\nSimulation: ' + link : ''}`;
   const ideaCards = [];
   const fitRows = t => { t.rows = Math.max(2, t.value.split('\n').reduce((n, x) => n + Math.ceil(x.length / 30 || 1), 0)); };
-  function addIdea(cell, id, idea, topicButton, box) {
-    const key = 'sow:idea:' + id.slice(4);
+  const ideaBoxes = {}; // the Learning Experiences box of each outcome that has ideas
+  const outcomeName = (key, code) => ({ chem: '2', phy: '1' }[key] || '') + code;
+  function addIdea(cell, subjectKey, codes, name, idea, topicButton) {
+    const key = `sow:idea:${subjectKey}:${name}`, combined = codes.length > 1;
     const card = document.createElement('div');
     card.className = 'idea';
     cell.appendChild(card);
     const get = () => { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } };
     const put = v => { try { v ? localStorage.setItem(key, v) : localStorage.removeItem(key); } catch (e) {} };
-    const setBox = v => { box.value = v; fitRows(box); box.oninput(); };
+    const setBox = (box, v) => { box.value = v; fitRows(box); box.oninput(); };
+    const [title, who, steps, need, link] = idea, names = codes.map(c => outcomeName(subjectKey, c));
+    // A combined activity is written out in full at its first outcome; the others point to it
+    const texts = codes.map((c, i) => i === 0 ? ideaText(idea) + (combined ? '\nCovers: ' + names.join(', ') : '') : `Covered by “${title}” (see ${names[0]})`);
+    const boxOf = c => ideaBoxes[subjectKey + c];
     let justAdded = false;
+    // Once a combined activity is approved, the single ideas for its outcomes step aside
+    const coveredBy = () => combined || get() ? null : ideaCards.find(c => c.combined && c.subjectKey === subjectKey && c.codes.includes(codes[0]) && c.get() === 'yes');
+    const waiting = () => (!get() || get() === 'show') && !coveredBy();
     const draw = () => {
-      const state = get(), [title, who, steps, need, link] = idea;
-      card.dataset.state = state || 'waiting';
-      card.innerHTML = state === 'yes' ? (justAdded ? '<p class="idea-note">Added <button type="button" data-do="undo">Undo</button></p>' : '')
-        : state === 'no' ? '<p class="idea-note">Idea not used <button type="button" data-do="undo">Show again</button></p>'
-        : `<p class="idea-wait">Waiting for your approval</p><h4>${escapeHtml(title)}</h4><p class="idea-who">${escapeHtml(who)}</p><p>${escapeHtml(steps)}</p><p><b>Materials:</b> ${escapeHtml(need)}</p>${link ? `<p><a href="${link}" target="_blank" rel="noopener">Open the simulation</a></p>` : ''}
+      const state = get(), cover = coveredBy();
+      card.dataset.state = waiting() ? 'waiting' : state || 'covered';
+      const note = (text, button) => `<p class="idea-note">${escapeHtml(text)} <button type="button" data-do="undo">${button}</button></p>`;
+      card.innerHTML = cover ? '<p class="idea-note"><button type="button" data-do="show">Show the single idea too</button></p>'
+        : state === 'yes' ? (combined ? note(`Approved: ${title} (${names.join(', ')})`, 'Undo') : justAdded ? note('Added', 'Undo') : '')
+        : state === 'no' ? note(combined ? `Not used: ${title}` : 'Idea not used', 'Show again')
+        : `<p class="idea-wait">Waiting for your approval</p><h4>${escapeHtml(title)}</h4><p class="idea-who">${escapeHtml(who)}</p>${combined ? `<p class="idea-codes" aria-label="Outcomes covered">${names.map(n => `<span>${n}</span>`).join('')}</p>` : ''}<p>${escapeHtml(steps)}</p><p><b>Materials:</b> ${escapeHtml(need)}</p>${link ? `<p><a href="${link}" target="_blank" rel="noopener">Open the simulation</a></p>` : ''}
           <div class="idea-pick"><button type="button" data-do="yes" aria-label="Approve: ${escapeHtml(title)}">&#10003;</button><button type="button" data-do="no" aria-label="Reject: ${escapeHtml(title)}">&#10005;</button></div>`;
     };
     card.onclick = e => {
       const what = (e.target.closest('[data-do]') || { dataset: {} }).dataset.do;
       if (!what) return;
-      const text = ideaText(idea);
-      if (what === 'yes') { justAdded = true; put('yes'); setBox(box.value.trim() ? box.value.trimEnd() + '\n\n' + text : text); }
-      if (what === 'no') put('no');
+      if (what === 'yes') {
+        justAdded = true; put('yes');
+        codes.forEach((c, i) => { const box = boxOf(c); setBox(box, box.value.trim() ? box.value.trimEnd() + '\n\n' + texts[i] : texts[i]); });
+      }
+      if (what === 'no' || what === 'show') put(what);
       if (what === 'undo') {
-        if (get() === 'yes') setBox(box.value.replace(text, () => '').trimEnd());
+        if (get() === 'yes') codes.forEach((c, i) => { const box = boxOf(c); setBox(box, box.value.replace(texts[i], () => '').replace(/\n{3,}/g, '\n\n').trim()); });
         justAdded = false; put('');
       }
       drawIdeas();
     };
-    ideaCards.push({ draw, get, topicButton });
+    ideaCards.push({ draw, get, waiting, topicButton, combined, subjectKey, codes });
   }
   function drawIdeas() {
     ideaCards.forEach(c => c.draw());
     new Set(ideaCards.map(c => c.topicButton)).forEach(b => {
-      const left = ideaCards.filter(c => c.topicButton === b && !c.get()).length;
+      const left = ideaCards.filter(c => c.topicButton === b && c.waiting()).length;
       let count = b.querySelector('.idea-count');
       if (!count) { count = document.createElement('span'); count.className = 'idea-count'; b.append(' ', count); }
       count.textContent = left ? `${left} to approve` : '';
@@ -7392,6 +7433,14 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
       };
       topicCell.appendChild(fold);
       topicButton = fold;
+      if (no === 1) {
+        const all = body.insertRow().insertCell();
+        all.parentNode.dataset.topic = no;
+        all.parentNode.className = 'combo-row';
+        all.colSpan = 4;
+        all.innerHTML = '<h3>One activity, several outcomes</h3><div></div>';
+        combos[key].forEach(([codes, ...idea], i) => addIdea(all.lastChild, key, codes, 'combo' + (i + 1), idea, topicButton));
+      }
     } else if (line[0] === '>') {
       sub = line.slice(1); tr.className = 'bg-slate-50';
       const subMatch = sub.match(/^(\d+\.\d+)/);
@@ -7429,8 +7478,11 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
       const expCell = cell('');
       expCell.setAttribute('data-label', 'Learning Experiences');
       const expBox = input(expCell, id + ':exp', 'Learning experiences', experiences[line]);
-      const idea = topicNo === 1 && ideas[key][numbered ? numbered[0] : line.slice(0, 3)];
-      if (idea) addIdea(expCell, id, idea, topicButton, expBox);
+      const code = numbered ? numbered[0] : line.slice(0, 3), idea = topicNo === 1 && ideas[key][code];
+      if (idea) {
+        ideaBoxes[key + code] = expBox;
+        addIdea(expCell, key, [code], id.slice(('sow:' + key + ':').length), idea, topicButton);
+      }
       const cfuCell = cell('');
       cfuCell.setAttribute('data-label', 'Check for Understanding');
       input(cfuCell, id + ':cfu', 'Check for understanding');
