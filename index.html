@@ -845,7 +845,6 @@
         #hw-template-box > textarea { margin-top: 6px; }
         #hw-template-box { display: none; } /* homework is copied in a fixed layout */
         .sow-topic { width: 100%; text-align: left; font-weight: inherit; color: inherit; }
-        body:not(.mobile-view-mode) .sow-topic { pointer-events: none; }
 
         /* Areas */
         #area-nav { display: flex; gap: 4px; }
@@ -2818,6 +2817,18 @@ html.dark:where(.warm) #lesson-head { background: #273448
         html.dark .lo-tag[data-tag="CI"] { background: #1e3a8a; color: #dbeafe; }
         html.dark .lo-tag[data-tag="POS"] { background: #14532d; color: #dcfce7; }
         html.dark .lo-tag[data-tag="VEA"] { background: #581c87; color: #f3e8ff; }
+        /* Topics drop down on a computer too */
+        body:not(.mobile-view-mode) .sow-table tr[data-topic]:not(.topic-open) { display: none; }
+        body:not(.mobile-view-mode) .sow-table tr.sow-topic-row > td:last-child { padding: 0; }
+        body:not(.mobile-view-mode) .sow-topic { position: relative; min-height: 48px; padding: 10px 44px 10px 10px; cursor: pointer; }
+        body:not(.mobile-view-mode) .sow-topic:hover { background: #dbeafe; }
+        body:not(.mobile-view-mode) .sow-topic::after { content: ""; position: absolute; top: 50%; right: 20px; width: 9px; height: 9px; margin-top: -7px; border: solid #1d4ed8; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+        body:not(.mobile-view-mode) .sow-topic[aria-expanded="true"]::after { margin-top: -2px; transform: rotate(225deg); }
+        body:not(.mobile-view-mode) .sow-topic:focus-visible { outline: 2px solid #1d4ed8; outline-offset: -2px; }
+        .sow-topic::after { transition: transform .2s ease; }
+        html.dark body:not(.mobile-view-mode) .sow-topic:hover { background: #33415c; }
+        html.dark body:not(.mobile-view-mode) .sow-topic::after { border-color: #a5b4fc; }
+        @media (prefers-reduced-motion: reduce) { .sow-topic::after { transition: none; } }
         /* Easier to read on a computer */
         body:not(.mobile-view-mode) .sow-table { font-size: 16px; line-height: 1.45; }
         body:not(.mobile-view-mode) .sow-table th, body:not(.mobile-view-mode) .sow-table td { padding: 10px; }
@@ -7243,7 +7254,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
       cell('');
       const topicCell = cell('', 'font-bold text-indigo-900');
       topicCell.colSpan = 3;
-      // On a phone each topic folds open and shut
+      // Each topic folds open and shut
       const fold = document.createElement('button');
       fold.type = 'button';
       fold.className = 'sow-topic';
@@ -7253,7 +7264,19 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
       fold.onclick = () => {
         const open = fold.getAttribute('aria-expanded') !== 'true';
         fold.setAttribute('aria-expanded', String(open));
-        body.querySelectorAll(`[data-topic="${no}"]`).forEach(r => r.classList.toggle('topic-open', open));
+        const rows = [...body.querySelectorAll(`[data-topic="${no}"]`)];
+        rows.forEach(r => r.getAnimations().forEach(a => a.cancel()));
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (open) {
+          rows.forEach((r, i) => {
+            r.classList.add('topic-open');
+            if (!still) r.animate([{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: Math.min(i, 8) * 35, easing: 'ease-out', fill: 'backwards' });
+          });
+          return;
+        }
+        const shut = () => { if (fold.getAttribute('aria-expanded') === 'false') rows.forEach(r => r.classList.remove('topic-open')); };
+        if (still || !rows.length) return shut();
+        Promise.all(rows.map(r => r.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-14px)' }], { duration: 170, easing: 'ease-in' }).finished)).then(shut, () => {});
       };
       topicCell.appendChild(fold);
     } else if (line[0] === '>') {
