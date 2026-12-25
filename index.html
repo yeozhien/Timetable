@@ -2803,7 +2803,7 @@ html.dark:where(.warm) #lesson-head { background: #273448
         .g2-opt { border-radius: 4px; padding: 1px 3px; background: #ffedd5; color: #9a3412; font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
         .sow-table td.g2-whole { background: #ffedd5; }
         .sow-table td.g2-whole .g2-opt { padding: 0; background: none; }
-        .g2-key { margin: 0; padding: 10px 12px; font-size: 13px; color: #334155; }
+        .g2-key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 10px 12px; list-style: none; font-size: 13px; color: #334155; }
         body.mobile-view-mode .g2-key { padding: 0 4px 10px; }
         body.mobile-view-mode .sow-table td.g2-whole { margin: -4px -6px 4px; border-radius: 10px; padding: 6px 8px; }
         .lo-pill[aria-pressed="true"] .g2-opt { padding: 0; background: none; color: inherit; text-decoration: underline; }
@@ -3338,7 +3338,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 <div id="labs-head"><h3 id="labs-title">Lab Sessions</h3><button type="button" id="labs-add">+ Add session</button></div>
                 <div id="labs-list"></div>
             </section>
-            <div data-sow-table="Sec 1 G2/G3 Lower Secondary Science" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><p class="g2-key"><span class="g2-opt">Orange</span> = optional for G2</p><table id="sow-sci" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
+            <div data-sow-table="Sec 1 G2/G3 Lower Secondary Science" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><ul class="g2-key" aria-label="Legend"><li><span class="g2-opt">Orange</span> Optional for G2</li><li><b>[CI]</b> Core Ideas</li><li><b>[POS]</b> Practices of Science</li><li><b>[VEA]</b> Values, Ethics and Attitudes</li></ul><table id="sow-sci" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
             <div data-sow-table="Sec 3 G3 Chemistry" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table id="sow-chem" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
             <div data-sow-table="Sec 3 G3 Science (Physics)" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table id="sow-phy" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
         </section>
@@ -4779,10 +4779,14 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         }
 
         // In the Sec 1/2 Science scheme of work, an asterisk marks what is optional for G2: at the front, the
-        // whole outcome; in the middle, only the words after it. Some say (G2 optional) at the end instead.
+        // whole outcome; in the middle, only the words after it. Some say (G2 optional) at the end instead,
+        // which is kept in the text because saved lessons refer to it, but never shown.
         const isG2Optional = lo => /^(\d+\.\d+\s+)?\*/.test(lo) || /\(G2 optional\)\s*$/.test(lo);
+        const loShown = text => text.replace(/\s*\(G2 optional\)\s*$/, '');
+        // The words of an outcome, without its number
+        const loWords = lo => loShown(lo.replace(/^(\([a-z0-9]+\)|\d+\.\d+)\s*/i, ''));
         function g2Html(lo, text = lo) {
-            const html = escapeHtml(text);
+            const html = escapeHtml(loShown(text));
             if (isG2Optional(lo)) return `<span class="g2-opt">${html}</span>`;
             return html.replace(/\*(using the microscope safely and correctly|reverse osmosis|\w+)/g, '<span class="g2-opt">$&</span>');
         }
@@ -5152,7 +5156,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const said = (text, label) => `<td data-label="${label}">${text ? `<div class="sum-text">${escapeHtml(text)}</div>` : '<span class="sum-none">–</span>'}</td>`;
             const outcome = lo => {
                 const code = summarizeLearningOutcome(lo);
-                return code === lo ? `<li>${escapeHtml(lo)}</li>` : `<li><b>${escapeHtml(code)}</b> ${escapeHtml(lo.replace(/^(\([a-z0-9]+\)|\d+\.\d+)\s*/i, ''))}</li>`;
+                return code === lo ? `<li>${escapeHtml(loShown(lo))}</li>` : `<li><b>${escapeHtml(code)}</b> ${escapeHtml(loWords(lo))}</li>`;
             };
             const row = (n, i, g) => {
                 const x = summaryRows[n];
@@ -6414,7 +6418,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const los = (saved.lo || []).map((lo, i) => {
                 const code = escapeHtml(summarizeLearningOutcome(lo));
                 const tick = over ? `<button type="button" class="taught-btn" data-taught="${i}" aria-pressed="${(saved.taught || []).includes(lo)}" aria-label="${code} taught"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>` : '';
-                return `<li class="lo-row"><span><b>${code}</b> ${escapeHtml(lo.replace(/^(\([a-z0-9]+\)|\d+\.\d+)\s*/i, ''))}</span>${tick}</li>`;
+                return `<li class="lo-row"><span><b>${code}</b> ${escapeHtml(loWords(lo))}</span>${tick}</li>`;
             });
             const plain = text => toEntries(text).map(t => `<li>${escapeHtml(t)}</li>`);
             // Once the lesson is over, a learning experience opens its reflection
@@ -6533,7 +6537,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             // Everything chosen, from any topic; tap one to remove it
             const chosen = document.getElementById('class-lo-chosen');
             chosen.innerHTML = activeLos.map((lo, i) =>
-                `<button type="button" data-i="${i}" class="rounded-full bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-700" aria-label="Remove ${escapeHtml(lo)}">${escapeHtml(summarizeLearningOutcome(lo))} ×</button>`).join('');
+                `<button type="button" data-i="${i}" class="rounded-full bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-700" aria-label="Remove ${escapeHtml(loShown(lo))}">${escapeHtml(summarizeLearningOutcome(lo))} ×</button>`).join('');
             chosen.classList.toggle('mb-2', activeLos.length > 0);
             chosen.querySelectorAll('button').forEach(b => { b.onclick = () => toggleLo(activeLos[Number(b.dataset.i)]); });
 
@@ -6543,7 +6547,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 ${p.label ? `<div class="mt-2 mb-1.5 text-sm font-bold text-indigo-900">${escapeHtml(p.label)}</div>` : ''}
                 <div class="flex flex-wrap gap-2 pr-1">${p.items.map(lo => {
                     const code = summarizeLearningOutcome(lo);
-                    const text = lo.replace(/^(\([a-z0-9]+\)|\d+\.\d+)\s*/i, '');
+                    const text = loWords(lo);
                     return `<button type="button" class="lo-pill" aria-pressed="${activeLos.includes(lo)}" data-lo="${escapeHtml(lo)}"><b>${escapeHtml(code)}</b> <span>${activeClassSessionKey && / G2 /.test(activeClassSessionKey) ? g2Html(lo, text) : escapeHtml(text)}</span></button>`;
                 }).join('')}</div>`).join('') : '';
             pills.querySelectorAll('.lo-pill').forEach(b => { b.onclick = () => toggleLo(b.dataset.lo); });
@@ -6688,7 +6692,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             lessonEl('when').textContent = [cls.timeLabel, room].filter(Boolean).join(' • ');
             const part = (title, items, tag = 'ul') => `<section><h4>${title}</h4>${items.length ? `<${tag}>${items.map(x => `<li>${x}</li>`).join('')}</${tag.slice(0, 2)}>` : '<p>None planned</p>'}</section>`;
             const plain = text => toEntries(text).map(escapeHtml);
-            const outcomes = (data.lo || []).map(lo => `<b>${escapeHtml(summarizeLearningOutcome(lo))}</b> ${escapeHtml(lo.replace(/^(\([a-z0-9]+\)|\d+\.\d+)\s*/i, ''))}`);
+            const outcomes = (data.lo || []).map(lo => `<b>${escapeHtml(summarizeLearningOutcome(lo))}</b> ${escapeHtml(loWords(lo))}`);
             const homework = toEntries(data.hw).map((t, i) => {
                 const due = (data.hwDue || [])[i], questions = (data.hwQs || [])[i];
                 return `<b>${escapeHtml(t)}</b>${questions ? `<span>${escapeHtml(questions)}</span>` : ''}${due ? `<span class="lesson-due">Due ${dueText(due)}</span>` : ''}`;
