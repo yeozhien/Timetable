@@ -2810,6 +2810,18 @@ html.dark:where(.warm) #lesson-head { background: #273448
         html.dark .g2-opt, html.dark .sow-table td.g2-whole { background: #5a2e12; color: #fed7aa; }
         html.dark .sow-table td.g2-whole .g2-opt, html.dark .lo-pill[aria-pressed="true"] .g2-opt { background: none; }
         html.dark .g2-key { color: #cbd5e1; }
+        /* What each outcome is about, in the legend's colours */
+        .lo-tag { border-radius: 5px; padding: 1px 5px; font-weight: 700; white-space: nowrap; }
+        .lo-tag[data-tag="CI"] { background: #dbeafe; color: #1e40af; }
+        .lo-tag[data-tag="POS"] { background: #bbf7d0; color: #14532d; }
+        .lo-tag[data-tag="VEA"] { background: #e9d5ff; color: #6b21a8; }
+        html.dark .lo-tag[data-tag="CI"] { background: #1e3a8a; color: #dbeafe; }
+        html.dark .lo-tag[data-tag="POS"] { background: #14532d; color: #dcfce7; }
+        html.dark .lo-tag[data-tag="VEA"] { background: #581c87; color: #f3e8ff; }
+        /* Easier to read on a computer */
+        body:not(.mobile-view-mode) .sow-table { font-size: 16px; line-height: 1.45; }
+        body:not(.mobile-view-mode) .sow-table th, body:not(.mobile-view-mode) .sow-table td { padding: 10px; }
+        body:not(.mobile-view-mode) .g2-key { font-size: 15px; }
     </style>
     <style id="flip-clock-theme">
         /* The time now, as a flip clock under the calendar tile */
@@ -3338,7 +3350,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 <div id="labs-head"><h3 id="labs-title">Lab Sessions</h3><button type="button" id="labs-add">+ Add session</button></div>
                 <div id="labs-list"></div>
             </section>
-            <div data-sow-table="Sec 1 G2/G3 Lower Secondary Science" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><ul class="g2-key" aria-label="Legend"><li><span class="g2-opt">Orange</span> Optional for G2</li><li><b>[CI]</b> Core Ideas</li><li><b>[POS]</b> Practices of Science</li><li><b>[VEA]</b> Values, Ethics and Attitudes</li></ul><table id="sow-sci" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
+            <div data-sow-table="Sec 1 G2/G3 Lower Secondary Science" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><ul class="g2-key" aria-label="Legend"><li><span class="g2-opt">Orange</span> Optional for G2</li><li><span class="lo-tag" data-tag="CI">[CI]</span> Core Ideas</li><li><span class="lo-tag" data-tag="POS">[POS]</span> Practices of Science</li><li><span class="lo-tag" data-tag="VEA">[VEA]</span> Values, Ethics and Attitudes</li></ul><table id="sow-sci" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
             <div data-sow-table="Sec 3 G3 Chemistry" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table id="sow-chem" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
             <div data-sow-table="Sec 3 G3 Science (Physics)" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table id="sow-phy" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
         </section>
@@ -4785,8 +4797,9 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         const loShown = text => text.replace(/\s*\(G2 optional\)\s*$/, '');
         // The words of an outcome, without its number
         const loWords = lo => loShown(lo.replace(/^(\([a-z0-9]+\)|\d+\.\d+)\s*/i, ''));
+        const tagHtml = text => escapeHtml(loShown(text)).replace(/\[(CI|POS|VEA)\]/g, '<span class="lo-tag" data-tag="$1">[$1]</span>');
         function g2Html(lo, text = lo) {
-            const html = escapeHtml(loShown(text));
+            const html = tagHtml(text);
             if (isG2Optional(lo)) return `<span class="g2-opt">${html}</span>`;
             return html.replace(/\*(using the microscope safely and correctly|reverse osmosis|\w+)/g, '<span class="g2-opt">$&</span>');
         }
@@ -6548,7 +6561,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 <div class="flex flex-wrap gap-2 pr-1">${p.items.map(lo => {
                     const code = summarizeLearningOutcome(lo);
                     const text = loWords(lo);
-                    return `<button type="button" class="lo-pill" aria-pressed="${activeLos.includes(lo)}" data-lo="${escapeHtml(lo)}"><b>${escapeHtml(code)}</b> <span>${activeClassSessionKey && / G2 /.test(activeClassSessionKey) ? g2Html(lo, text) : escapeHtml(text)}</span></button>`;
+                    return `<button type="button" class="lo-pill" aria-pressed="${activeLos.includes(lo)}" data-lo="${escapeHtml(lo)}"><b>${escapeHtml(code)}</b> <span>${activeClassSessionKey && / G2 /.test(activeClassSessionKey) ? g2Html(lo, text) : tagHtml(text)}</span></button>`;
                 }).join('')}</div>`).join('') : '';
             pills.querySelectorAll('.lo-pill').forEach(b => { b.onclick = () => toggleLo(b.dataset.lo); });
             pills.scrollTop = scroll;
