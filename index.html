@@ -3194,6 +3194,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
     body:not(.mobile-view-mode) header:has(#lesson-btn:not(.hidden)) :is(#sub-nav, #area-nav, #cca-nav) button { padding-left: 5px; padding-right: 5px; }
     body:not(.mobile-view-mode) header:has(#lesson-btn:not(.hidden)) h1 { font-size: 13px; }
 }
+#tt-menu [hidden], #tt-menu #tt-remind-say:empty { display: none; }
+#tt-menu #tt-remind-say { padding: 0 6px; }
 </style>
 </head>
 <body class="text-slate-800 font-sans antialiased selection:bg-fuchsia-100 selection:text-fuchsia-900 min-h-screen flex flex-col">
@@ -3223,6 +3225,9 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
     <div id="tt-menu" hidden>
         <strong id="tt-email"></strong>
         <p id="tt-status" role="status">Starting…</p>
+        <button type="button" id="tt-remind-btn">Turn on notifications here</button>
+        <button type="button" id="tt-remind-test" hidden>Send a test notification</button>
+        <p id="tt-remind-say" role="status"></p>
         <button type="button" id="tt-backup">Download a backup</button>
         <button type="button" id="tt-again">Bring in data again</button>
         <button type="button" id="tt-signout">Sign out on this device</button>
@@ -7235,6 +7240,25 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 return { from: today(), to, busy, online, status: mine() || {}, extra };
             };
             window.drawMum = draw;
+
+            // Phone notifications: [when, words] for everything with a set time in the next 60 days, 15 minutes before it starts
+            window.remindItems = () => {
+                const d = getToday(), out = [], hm = m => String(Math.floor(m / 60)).padStart(2, '0') + String(m % 60).padStart(2, '0');
+                const add = (iso, name, place, from, to) => out.push([new Date(new Date(`${iso}T00:00:00+08:00`).getTime() + (from - 15) * 60000).toISOString(), [name, place, to ? `${hm(from)}-${hm(to)}` : hm(from)].filter(Boolean).join(', ')]);
+                for (let i = 0; i < 60; i++) {
+                    const day = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), iso = toISODate(day), week = WEEKS_2027.find(w => w.days.some(x => toISODate(x) === iso));
+                    if (week) {
+                        const lessonDay = lessonDayIdx(day, day.getDay() - 1), start = x => x.from || 450 + 30 * x.startPeriodNum, end = x => x.to || 450 + 30 * (x.startPeriodNum + x.span);
+                        if (hasLessons(week) && !getDayHolidayStatus(day, week)) RECURRING_CLASSES.filter(c => c.dayIdx === lessonDay && !isLessonBlocked(iso, c))
+                            .forEach(c => add(iso, `${c.className} ${c.subject.replace(/^G\d /, '').replace(/^Science \((.+)\)$/, '$1')}`, lessonRoom(iso, c), start(c), end(c)));
+                        getSlotEntries(iso, week, lessonDay).forEach(x => add(iso, x.kind === 'relief' ? x.title : x.subject, x.room, start(x), end(x)));
+                    }
+                    // CCA when you are on duty or standby, and its meetings
+                    ccaEntries.filter(x => x.start === iso && x.from && (x.type === 'meeting' || onMyDuty(x) || onMyDuty({ duty: x.standby })))
+                        .forEach(x => add(iso, x.title, x.place, toMins(x.from), x.to && toMins(x.to)));
+                }
+                return out.filter(([at]) => new Date(at) > d).sort((a, b) => a[0].localeCompare(b[0]));
+            };
         })();
 
 
@@ -8096,6 +8120,7 @@ window.addEventListener('load', showSow);
         // ---- Mum's website: free and busy times only, sent once this device is up to date and only when they change ----
         let stale = false, told = null, telling = false;
         async function tellMum() {
+            tellRemind();
             if (!uid || !window.ttReady || stale || telling || dirty.size || !localStorage.getItem('mum-on')) return;
             const page = JSON.stringify(window.mumPage());
             if (page === told) return;
@@ -8171,6 +8196,108 @@ window.addEventListener('load', showSow);
             screen('');
             listen();
             addFromLink();
+            checkRemind();
+        }
+
+        // ---- Phone notifications: this list and one signed pass a day go to your own Supabase project, which does the sending ----
+        const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+        const remindSay = words => { $('tt-remind-say').textContent = words; };
+        const missing = e => /could not find|does not exist/i.test((e || {}).message || '');
+        const myDevice = () => real.getItem('ttremind:id');
+        let reminded = null, reminding = false;
+        async function remindKey() {
+            let k = null;
+            try { k = JSON.parse(localStorage.getItem('remind-key')); } catch (e) {}
+            if (k) return k;
+            const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+            k = { pub: b64(await crypto.subtle.exportKey('raw', pair.publicKey)), jwk: await crypto.subtle.exportKey('jwk', pair.privateKey) };
+            localStorage.setItem('remind-key', JSON.stringify(k));
+            return k;
+        }
+        async function tellRemind(now) {
+            if (!uid || !window.ttReady || stale || reminding || (dirty.size && !now) || !localStorage.getItem('remind-key')) return false;
+            const items = window.remindItems(), today = new Date(Date.now() + 288e5).toISOString().slice(0, 10), mark = JSON.stringify([today, items.filter(x => x[0] > new Date().toISOString())]);
+            if (!now && mark === reminded) return true;
+            reminding = true;
+            let ok = false;
+            try {
+                const { data, error } = await sb.rpc('remind_devices');
+                if (error) throw error;
+                if (data.length) {
+                    const { jwk } = await remindKey(), key = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']), enc = x => b64(new TextEncoder().encode(JSON.stringify(x))), keys = {};
+                    for (const service of new Set(data.map(d => d.service))) {
+                        keys[service] = {};
+                        for (let i = 0; i < 60; i++) {
+                            const day = new Date(Date.now() + 288e5 + i * 864e5).toISOString().slice(0, 10);
+                            const body = `${enc({ typ: 'JWT', alg: 'ES256' })}.${enc({ aud: service, exp: Date.parse(`${day}T23:59:59+08:00`) / 1000, sub: location.origin + location.pathname })}`;
+                            keys[service][day] = `${body}.${b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(body)))}`;
+                        }
+                    }
+                    const r = await sb.rpc('remind_save', { items, keys });
+                    if (r.error) throw r.error;
+                }
+                reminded = mark;
+                ok = true;
+            } catch (e) { clearTimeout(tellRemind.t); tellRemind.t = setTimeout(tellRemind, 60000); }
+            reminding = false;
+            return ok;
+        }
+        function drawRemind() {
+            const on = !!myDevice() && 'Notification' in window && Notification.permission === 'granted';
+            $('tt-remind-btn').textContent = on ? 'Turn off notifications here' : 'Turn on notifications here';
+            $('tt-remind-test').hidden = !on;
+            return on;
+        }
+        async function subscribe(k) {
+            const reg = await navigator.serviceWorker.ready;
+            let s = await reg.pushManager.getSubscription();
+            if (s && b64(s.options.applicationServerKey) !== k.pub) { await s.unsubscribe(); s = null; }
+            return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: unb64(k.pub) });
+        }
+        async function register(k) {
+            const s = await subscribe(k), id = myDevice() || crypto.randomUUID();
+            if (real.getItem('ttremind:at') === s.endpoint + k.pub) return;
+            const { error } = await sb.rpc('remind_on', { id, endpoint: s.endpoint, pub: k.pub });
+            if (error) throw error;
+            // Kept where the page's background part can read it
+            await (await caches.open('ttdevice')).put('device', new Response(JSON.stringify({ id, api: URL_ + '/rest/v1/rpc/remind_due', key: KEY })));
+            real.setItem('ttremind:id', id);
+            real.setItem('ttremind:at', s.endpoint + k.pub);
+        }
+        async function remindOff() {
+            const id = myDevice();
+            try {
+                if (id) await sb.rpc('remind_off', { id });
+                const s = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+                if (s) await s.unsubscribe();
+                await caches.delete('ttdevice');
+            } catch (e) {}
+            real.removeItem('ttremind:id');
+            real.removeItem('ttremind:at');
+        }
+        $('tt-remind-btn').onclick = async () => {
+            if (drawRemind()) { await remindOff(); drawRemind(); return remindSay('Notifications are off on this device.'); }
+            if (!('Notification' in window && 'PushManager' in window && 'serviceWorker' in navigator)) return remindSay(/iPhone|iPad/.test(navigator.userAgent) ? 'On iPhone, tap Share, then Add to Home Screen. Open it from there and try again.' : 'This browser cannot show notifications.');
+            if (!uid) return remindSay('Connect to the internet and sign in first.');
+            if (await Notification.requestPermission() !== 'granted') return remindSay('Notifications are blocked. Allow them for this site in your phone’s settings, then try again.');
+            remindSay('Turning on…');
+            try {
+                await register(await remindKey());
+                remindSay(await tellRemind(true) ? 'On. You will be told 15 minutes before each lesson, meeting or CCA.' : 'On, but the list is not sent yet. It will try again soon.');
+            } catch (e) { real.removeItem('ttremind:id'); real.removeItem('ttremind:at'); remindSay(missing(e) ? 'The one-time step for notifications in Supabase is not done yet.' : 'Not turned on: ' + (e.message || 'try again.')); }
+            drawRemind();
+        };
+        $('tt-remind-test').onclick = async () => {
+            remindSay('Sending…');
+            await tellRemind(true);
+            const { data, error } = await sb.rpc('remind_test', { id: myDevice() });
+            remindSay(!error && data >= 200 && data < 300 ? 'Sent. It should show in a few seconds.' : `Not sent (${error ? error.message : data}). Turn notifications off and on, then try again.`);
+        };
+        // Phones change their address now and then, so it is checked each time the page opens
+        async function checkRemind() {
+            if (!drawRemind()) return;
+            try { await register(await remindKey()); } catch (e) {}
         }
 
         // A link ending in #add=… brings in meetings, after you say yes. The part after # is never sent anywhere
@@ -8255,6 +8382,7 @@ window.addEventListener('load', showSow);
         $('tt-bring-cancel').onclick = () => screen('');
         $('tt-signout').onclick = async () => {
             if (!await flush()) { $('tt-status').textContent = 'Some changes are not saved to your account yet. Connect to the internet first, then sign out.'; return; }
+            if (myDevice()) await remindOff();
             await sb.auth.signOut({ scope: 'local' });
             wipe();
             location.reload();
