@@ -3194,6 +3194,9 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
     body:not(.mobile-view-mode) header:has(#lesson-btn:not(.hidden)) :is(#sub-nav, #area-nav, #cca-nav) button { padding-left: 5px; padding-right: 5px; }
     body:not(.mobile-view-mode) header:has(#lesson-btn:not(.hidden)) h1 { font-size: 13px; }
 }
+#mum-demo { margin: 16px 0; border-top: 1px solid #cbd5e1; padding-top: 14px; }
+html.dark #mum-demo { border-color: #475569; }
+#mum-site #mum-demo-time { display: block; width: 100%; height: 44px; margin-bottom: 8px; border: 0; padding: 0; background: none; accent-color: #1d4ed8; touch-action: none; }
 </style>
 </head>
 <body class="text-slate-800 font-sans antialiased selection:bg-fuchsia-100 selection:text-fuchsia-900 min-h-screen flex flex-col">
@@ -3262,7 +3265,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             <div class="row" style="margin-top:14px"><button class="save">Save words</button><button type="button" id="mum-back">Back to timetable</button></div>
             <p class="tip">Enter = save, Ctrl+Enter = new line. The buttons and status show in Chinese on Mum’s page.</p>
         </form>
-        <div id="mum-site"><h3>Mum’s website</h3><p id="mum-site-say" role="status"></p><div class="row" id="mum-links" hidden><button type="button" id="mum-copy">Copy link</button><a id="mum-open" target="_blank" rel="noopener">Open it</a></div><form id="mum-code-form"><label for="mum-code">Passcode (6 to 12 numbers)</label><div class="row"><input id="mum-code" inputmode="numeric" autocomplete="off" maxlength="12"><button id="mum-code-set">Create passcode</button></div></form></div>
+        <div id="mum-site"><h3>Mum’s website</h3><p id="mum-site-say" role="status"></p><div class="row" id="mum-links" hidden><button type="button" id="mum-copy">Copy link</button><a id="mum-open" target="_blank" rel="noopener">Open it</a></div><div id="mum-demo" hidden><h3>Demo on Mum’s app</h3><p>Open the app on her phone, then drag the time here. It shows Wed 27 Jan with a sample of everything. It ends when you press Stop, or 10 minutes after the last move.</p><div class="row"><button type="button" id="mum-demo-go">Start demo</button></div><div id="mum-demo-on" hidden><label for="mum-demo-time">Time: <output id="mum-demo-at" for="mum-demo-time"></output></label><input id="mum-demo-time" type="range" min="470" max="1140" step="5"><div class="row" id="mum-demo-stops"></div></div></div><form id="mum-code-form"><label for="mum-code">Passcode (6 to 12 numbers)</label><div class="row"><input id="mum-code" inputmode="numeric" autocomplete="off" maxlength="12"><button id="mum-code-set">Create passcode</button></div></form></div>
     </dialog>
     <dialog id="lunch-box" aria-labelledby="lunch-title">
         <button type="button" id="lunch-shut" aria-label="Close">&times;</button>
@@ -8097,7 +8100,7 @@ window.addEventListener('load', showSow);
         let stale = false, told = null, telling = false;
         async function tellMum() {
             if (!uid || !window.ttReady || stale || telling || dirty.size || !localStorage.getItem('mum-on')) return;
-            const page = JSON.stringify(window.mumPage());
+            const page = JSON.stringify(mumNow());
             if (page === told) return;
             telling = true;
             let r;
@@ -8105,11 +8108,47 @@ window.addEventListener('load', showSow);
             telling = false;
             if (r.error || r.data !== true) { clearTimeout(tellMum.t); tellMum.t = setTimeout(tellMum, 15000); return; }
             told = page;
-            if (JSON.stringify(window.mumPage()) !== page) tellMum();
+            if (JSON.stringify(mumNow()) !== page) tellMum();
         }
+
+        // ---- A demo on Mum's app: you drag the time, her app follows. It ends when stopped, or 10 minutes after the last move ----
+        let demo = null;
+        const DEMO_DAY = '2027-01-27', STOPS = [[495, 'Lesson'], [610, 'Free'], [725, 'Lunch'], [875, 'Meeting'], [905, 'Own words'], [935, 'CCA'], [1090, 'After 6']];
+        const mumNow = () => { if (demo && Date.now() > demo.until) stopDemo(); return demo ? { ...window.mumPage(), demo } : window.mumPage(); };
+        function showDemo(m) {
+            const tag = (text, until) => ({ text, day: DEMO_DAY, until }), real = window.mumPage().busy[DEMO_DAY] || [];
+            demo = {
+                m, day: DEMO_DAY, until: Date.now() + 600000,
+                // Your real lessons and CCA that day, with a made-up meeting, lunch and words so that everything can be shown
+                busy: [...real.filter(([a, b]) => b <= 870 || a >= 900), [870, 900, 2]].sort((a, b) => a[0] - b[0]),
+                status: m >= 900 && m < 930 ? { text: '在图书馆', kind: 'free', day: DEMO_DAY, until: 930 } : {},
+                extra: m >= 720 && m < 765 ? { lunch: tag('在吃午餐', 765), contact: tag('有空联络', 765) } : m >= 870 && m < 900 ? { contact: tag('没空联络', 900) } : {}
+            };
+            $('mum-demo-time').value = m;
+            $('mum-demo-at').textContent = `${Math.floor((m + 660) / 60) % 12 + 1}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'am' : 'pm'}`;
+            $('mum-demo-on').hidden = false;
+            $('mum-demo-go').textContent = 'Stop demo';
+            clearTimeout(showDemo.t);
+            showDemo.t = setTimeout(tellMum, 120);
+            clearTimeout(showDemo.end);
+            showDemo.end = setTimeout(stopDemo, 600000);
+        }
+        function stopDemo() {
+            if (!demo) return;
+            demo = null;
+            clearTimeout(showDemo.end);
+            $('mum-demo-on').hidden = true;
+            $('mum-demo-go').textContent = 'Start demo';
+            setTimeout(tellMum, 0);
+        }
+        $('mum-demo-go').onclick = () => demo ? stopDemo() : showDemo(495);
+        $('mum-demo-time').oninput = e => showDemo(Number(e.target.value));
+        $('mum-demo-stops').innerHTML = STOPS.map(([m, w]) => `<button type="button" data-m="${m}">${w}</button>`).join('');
+        $('mum-demo-stops').onclick = e => { if (e.target.dataset.m) showDemo(Number(e.target.dataset.m)); };
         const mumSay = words => { $('mum-site-say').textContent = words; };
         function mumReady(d) {
-            $('mum-links').hidden = !d.ready;
+            $('mum-links').hidden = $('mum-demo').hidden = !d.ready;
+            if (d.ready && !localStorage.getItem('mum-on')) localStorage.setItem('mum-on', '1');
             $('mum-code-set').textContent = d.ready ? 'Change passcode' : 'Create passcode';
             if (d.ready) $('mum-open').href = new URL('mum/#' + d.link, location.href.split('#')[0]).href;
             mumSay(d.ready ? 'Send Mum the link, and tell her the passcode separately.' : 'Choose a passcode to turn it on.');

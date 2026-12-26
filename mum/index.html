@@ -39,11 +39,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 #get{margin:28px 0 0;padding:16px;border-radius:16px;background:#e3f4e6;color:#0f3d25;font-weight:800;text-align:center}
 #get button{width:100%;min-height:56px;border:0;border-radius:14px;background:#1b7a43;color:#fff;font-size:21px;font-weight:900;cursor:pointer}
 main{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+#demo{padding:8px 16px;background:#1d2b25;color:#fff;font-weight:800;text-align:center}
 #top.none{background:#4b5a53}
 #line li.off.none{background:#e4e8e5;color:var(--ink);font-size:28px}
 </style>
 <form id="lock" hidden><img src="lamb-free.webp" alt=""><label id="ask" for="code">请输入密码</label><input id="code" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"><button id="go">打开</button><p id="say" role="alert"></p></form>
 <p id="old" role="status" hidden>没有网络，时间可能不是最新的。</p>
+<p id="demo" role="status" hidden>演示中，不是真实时间</p>
 <div class="page" id="main" hidden>
 <style>
 #top{padding:22px 20px 0;background:#1b7a43;color:#fff;transition:background .4s;overflow:hidden}
@@ -133,13 +135,22 @@ const API='https://emavwpfstxueporrhbct.supabase.co/rest/v1/rpc/',APIKEY='eyJhbG
 const $=i=>document.getElementById(i),START=480,END=1080;
 const LINK=(location.hash.match(/^#([0-9a-f-]{36})$/i)||[])[1]||(()=>{try{return localStorage.getItem('mumpage:last')}catch(e){}})();
 const store={get:()=>{try{return JSON.parse(localStorage.getItem('mumpage:'+LINK))||{}}catch(e){return {}}},set:v=>{try{localStorage.setItem('mumpage:'+LINK,JSON.stringify(v));localStorage.setItem('mumpage:last',LINK)}catch(e){}}};
-let mem=LINK?store.get():{},page=mem.page||null,name=mem.name||'';
+let mem=LINK?store.get():{},page=null,name=mem.name||'';
+// A demo sent by the owner: a pretend day and time shown in place of the real ones, until it is stopped or runs out
+let demo=null,demoAt=0;
+const inDemo=()=>!!demo&&Date.now()<demo.until;
+function use(p){
+  const d=p&&p.demo&&Date.now()<p.demo.until?p.demo:null;
+  if(JSON.stringify(d)!==JSON.stringify(demo)){demo=d;demoAt=performance.now()}
+  page=d?{...p,to:p.to<d.day?d.day:p.to,busy:{...p.busy,[d.day]:d.busy},online:p.online.filter(x=>x!==d.day),status:d.status,extra:d.extra}:p;
+}
+use(mem.page||null);
 
 // Public holidays in 2027; 补假 is the day off in lieu
 const holiday={"2027-01-01":"元旦","2027-02-08":"农历新年","2027-02-09":"农历新年补假","2027-03-10":"开斋节","2027-03-26":"耶稣受难日","2027-05-03":"劳动节补假","2027-05-17":"哈芝节","2027-05-20":"卫塞节","2027-08-09":"国庆日","2027-10-28":"屠妖节","2027-12-27":"圣诞节补假"};
 const NAME=['有空','上课','开会','课外活动'],NOW=['有空','在上课','在开会','在课外活动'],KIND=['','lesson','meeting','cca'];
 // The time is always Singapore's
-const sg=()=>{const d=new Date(Date.now()+288e5);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds())};
+const sg=()=>{if(inDemo()){const [y,m,d]=demo.day.split('-');return new Date(+y,m-1,+d,0,demo.m,Math.floor((performance.now()-demoAt)/1000))}const d=new Date(Date.now()+288e5);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds())};
 let today,days,pick=0;
 const iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
 const t=m=>`${(Math.floor(m/60)+11)%12+1}:${String(m%60).padStart(2,'0')}`,ap=m=>m%1440<720?'am':'pm',at=m=>`${t(m)} ${ap(m)}`;
@@ -191,7 +202,9 @@ function day(){
 $('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;pick=+b.dataset.i;for(const c of $('days').children)c.setAttribute('aria-pressed',c===b);day()};
 const all=()=>{$('who').textContent=`${name}现在`;status();day()};
 let minute;
+function redraw(){if(away(sg())){newDay();chips()}minute=null;$('demo').hidden=!inDemo();tick()}
 function tick(){
+  if(demo&&!inDemo()){use(mem.page);redraw();return}
   const s=seconds(),m=Math.floor(s/60),text=t(m).padStart(5,' ')+':'+String(s%60).padStart(2,'0');
   [...$('flip').querySelectorAll('i')].forEach((d,i)=>{
     const c=text[i].trim();if(d.textContent===c)return;
@@ -207,11 +220,12 @@ async function ask(fn,body){
   if(!r.ok)throw Error(r.status);return r.json();
 }
 function lock(words){$('lock').hidden=false;$('main').hidden=true;$('say').textContent=words||'';if(!LINK){$('ask').textContent='请贴上收到的链接';$('code').type='url';$('code').removeAttribute('maxlength');$('code').style.cssText='font-size:18px;letter-spacing:0'}else $('code').focus()}
-function open(){$('lock').hidden=true;$('main').hidden=false;newDay();chips();all()}
+function open(){$('lock').hidden=true;$('main').hidden=false;newDay();chips();redraw()}
 function take(r){
-  const next=JSON.stringify([r.page,r.name]),was=JSON.stringify([page,name]);
-  page=r.page;name=r.name;mem={...mem,page,name};store.set(mem);
-  if(next!==was&&!$('main').hidden)all();
+  const next=JSON.stringify([r.page,r.name]),was=JSON.stringify([mem.page,mem.name]);
+  name=r.name;mem={...mem,page:r.page,name};use(r.page);
+  if(next!==was)store.set(mem);
+  if(next!==was&&!$('main').hidden)redraw();
 }
 let looking=false;
 async function look(){
@@ -219,7 +233,7 @@ async function look(){
   looking=true;
   try{const r=await ask('mum_read',{link:LINK,key:mem.key});
     $('old').hidden=true;
-    if(r)take(r);else{mem={};page=null;store.set({});lock('密码换了，请输入新密码。')}
+    if(r)take(r);else{mem={};use(null);store.set({});lock('密码换了，请输入新密码。')}
   }catch(e){$('old').hidden=false}
   looking=false;
 }
@@ -248,7 +262,7 @@ addEventListener('appinstalled',()=>{$('get').hidden=true});
 
 newDay();
 if(LINK&&mem.key){open();look()}else lock();
-setInterval(look,15000);
+(function again(){setTimeout(async()=>{await look();again()},inDemo()?1200:10000)})();
 document.addEventListener('visibilitychange',look);addEventListener('online',look);addEventListener('focus',look);
 addEventListener('hashchange',()=>location.reload());
 (function beat(){if(!$('main').hidden)tick();setTimeout(beat,1003-Date.now()%1000)})();
