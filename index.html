@@ -7086,7 +7086,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                         if ((SPECIAL_DAYS[iso] || {}).type === 'hbl') return [[480, 1080, 2]];
                         const day = lessonDayIdx(date, dayIdx);
                         const block = (x, kind) => out.push([450 + 30 * x.startPeriodNum, 450 + 30 * (x.startPeriodNum + x.span), kind]);
-                        if (hasLessons(week)) RECURRING_CLASSES.filter(c => c.dayIdx === day && !isLessonBlocked(iso, c)).forEach(c => block(c, 1));
+                        if (hasLessons(week)) RECURRING_CLASSES.filter(c => c.dayIdx === day && c.subject !== 'Chapel' && !isLessonBlocked(iso, c)).forEach(c => block(c, 1)); // Chapel is not lesson time
                         getSlotEntries(iso, week, day).forEach(x => { if (x.kind === 'relief' || x.kind === 'meeting') block(x, x.kind === 'relief' ? 1 : 2); });
                     }
                 }
