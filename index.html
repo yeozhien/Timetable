@@ -8291,10 +8291,10 @@ window.addEventListener('load', showSow);
         $('tt-remind-test').onclick = async () => {
             remindSay('Sending…');
             await tellRemind(true);
-            // The test looks like one of your real ones, picked at random
+            // The test looks like your next meeting, or your next event if there is no meeting coming up
             try {
                 const box = await caches.open('ttdevice'), me = await (await box.match('device')).json(), all = window.remindItems();
-                await box.put('device', new Response(JSON.stringify({ ...me, sample: all.length ? all[Math.floor(Math.random() * all.length)][1] : '' })));
+                await box.put('device', new Response(JSON.stringify({ ...me, sample: (all.find(x => /meeting/i.test(x[1])) || all[0] || ['', ''])[1] })));
             } catch (e) {}
             const { data, error } = await sb.rpc('remind_test', { id: myDevice() });
             remindSay(!error && data >= 200 && data < 300 ? 'Sent. It should show in a few seconds.' : `Not sent (${error ? error.message : data}). Turn notifications off and on, then try again.`);
