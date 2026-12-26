@@ -22,7 +22,7 @@
     // Everything saved here sits under "tt:" so it never mixes with other pages on the same address
     (function () {
         const real = window.localStorage, P = 'tt:';
-        const LOCAL = /^(theme|view-mode|sow-subject|lesson-closed)$|^lswt-/; // choices that belong to this device
+        const LOCAL = /^(theme|view-mode|sow-subject|lesson-closed|ai-ideas)$|^lswt-/; // choices that belong to this device
         let ts = {};
         try { ts = JSON.parse(real.getItem('ttsync:ts')) || {}; } catch (e) {}
         const keepTs = () => { try { real.setItem('ttsync:ts', JSON.stringify(ts)); } catch (e) {} };
@@ -2835,39 +2835,41 @@ html.dark:where(.warm) #lesson-head { background: #273448
         body:not(.mobile-view-mode) .g2-key { font-size: 15px; }
     </style>
     <style id="idea-theme">
-        /* Suggested learning experiences, waiting for a tick or a cross */
+        /* Learning experiences suggested by AI, which can be shown or hidden */
         body.mobile-view-mode .sow-table textarea { line-height: 1.4; }
         .idea { font-size: 15px; line-height: 1.45; color: #1e293b; }
-        .idea[data-state="waiting"] { margin-top: 6px; border: 1.5px dashed #64748b; border-radius: 12px; padding: 12px; background: #f8fafc; }
+        .idea[data-state="shown"] { margin-top: 6px; border: 1.5px dashed #64748b; border-radius: 12px; padding: 12px; background: #f8fafc; }
         .idea p { margin: 0 0 6px; }
         .idea h4 { margin: 0; font-size: 16px; font-weight: 700; }
-        .idea .idea-wait { font-size: 13px; font-weight: 600; color: #92400e; }
         .idea .idea-who { color: #475569; }
         .idea a, .idea-note button { color: #1d4ed8; font-weight: 600; text-decoration: underline; }
         .idea .idea-note { margin: 4px 0 0; padding: 0 4px; color: #475569; }
         .idea-note button { min-height: 32px; padding: 0 6px; }
         .combo-row td { border: 1px solid #e2e8f0; padding: 14px !important; }
-        .combo-row h3 { margin: 0 0 6px; font-size: 17px; font-weight: 700; color: #0f172a; }
+        .combo-row h3 { margin: 0 0 8px; font-size: 17px; line-height: 1.4; font-weight: 700; color: #0f172a; }
         .combo-row td > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start; }
-        .combo-row .idea[data-state="waiting"] { margin-top: 0; }
+        .combo-row .idea[data-state="shown"] { margin-top: 0; }
         .idea .idea-codes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
         .idea-codes span { border-radius: 6px; padding: 1px 8px; background: #dbeafe; color: #1e3a8a; font-size: 14px; font-weight: 700; }
         body.mobile-view-mode .combo-row td > div { grid-template-columns: 1fr; }
         html.dark .combo-row td { border-color: #475569; }
         html.dark .combo-row h3 { color: #f1f5f9; }
         html.dark .idea-codes span { background: #1e3a8a; color: #dbeafe; }
-        .idea-pick { display: flex; gap: 10px; margin-top: 8px; }
-        .idea-pick button { width: 52px; height: 44px; border-radius: 10px; color: #ffffff; font-size: 20px; font-weight: 700; }
-        .idea-pick [data-do="yes"] { background: #15803d; }
-        .idea-pick [data-do="yes"]:hover { background: #166534; }
-        .idea-pick [data-do="no"] { background: #b91c1c; }
-        .idea-pick [data-do="no"]:hover { background: #991b1b; }
+        .idea .ai-tag, .combo-row .ai-tag { border-radius: 6px; padding: 1px 7px; background: #fef3c7; color: #92400e; font-size: 13px; font-weight: 700; white-space: nowrap; }
+        .ai-bar { padding: 10px 12px; }
+        body.mobile-view-mode .ai-bar { padding: 0 0 10px; }
+        .ai-bar button { min-height: 44px; border: 1.5px solid #1d4ed8; border-radius: 12px; padding: 0 16px; background: #ffffff; color: #1d4ed8; font-size: 15px; font-weight: 600; }
+        .ai-bar button:hover { background: #eff6ff; }
+        .ai-bar button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+        body.ai-hidden .idea, body.ai-hidden .idea-count, body.ai-hidden .combo-row { display: none !important; }
+        html.dark .idea .ai-tag, html.dark .combo-row .ai-tag { background: #78350f; color: #fef3c7; }
+        html.dark .ai-bar button { border-color: #93c5fd; background: #262b34; color: #bfdbfe; }
+        html.dark .ai-bar button:hover { background: #33415c; }
         .idea button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
         .idea-count { display: inline-block; margin-left: 6px; border-radius: 999px; padding: 1px 10px; background: #fef3c7; color: #92400e; font-size: 13px; font-weight: 600; }
         .idea-count:empty { display: none; }
         html.dark .idea { color: #e2e8f0; }
-        html.dark .idea[data-state="waiting"] { border-color: #94a3b8; background: #262b34; }
-        html.dark .idea .idea-wait { color: #fcd34d; }
+        html.dark .idea[data-state="shown"] { border-color: #94a3b8; background: #262b34; }
         html.dark .idea .idea-who, html.dark .idea .idea-note { color: #cbd5e1; }
         html.dark .idea a, html.dark .idea-note button { color: #93c5fd; }
         html.dark .idea-count { background: #78350f; color: #fef3c7; }
@@ -7309,7 +7311,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
     ]
   };
 
-  // An idea waits in its outcome's Learning Experiences until it is ticked, which adds it to the box, or crossed
+  // Each idea is shown under its outcome's Learning Experiences, marked as AI Suggested
   const ideaText = ([title, who, steps, need, link]) => `${title} (${who})\n${steps}\nMaterials: ${need}${link ? '\nSimulation: ' + link : ''}`;
   const ideaCards = [];
   const fitRows = t => { t.rows = Math.max(2, t.value.split('\n').reduce((n, x) => n + Math.ceil(x.length / 30 || 1), 0)); };
@@ -7327,46 +7329,59 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
     // A combined activity is written out in full at its first outcome; the others point to it
     const texts = codes.map((c, i) => i === 0 ? ideaText(idea) + (combined ? '\nCovers: ' + names.join(', ') : '') : `Covered by “${title}” (see ${names[0]})`);
     const boxOf = c => ideaBoxes[subjectKey + c];
-    let justAdded = false;
-    // Once a combined activity is approved, the single ideas for its outcomes step aside
-    const coveredBy = () => combined || get() ? null : ideaCards.find(c => c.combined && c.subjectKey === subjectKey && c.codes.includes(codes[0]) && c.get() === 'yes');
-    const waiting = () => (!get() || get() === 'show') && !coveredBy();
+    // Ideas used to need a tick, which copied them into the box, or a cross. Those choices still stand
+    const added = () => get() === 'yes' && boxOf(codes[0]).value.includes(title);
+    const coveredBy = () => combined || get() ? null : ideaCards.find(c => c.combined && c.subjectKey === subjectKey && c.codes.includes(codes[0]) && c.added());
+    const shown = () => !added() && get() !== 'no' && !coveredBy();
     const draw = () => {
-      const state = get(), cover = coveredBy();
-      card.dataset.state = waiting() ? 'waiting' : state || 'covered';
-      const note = (text, button) => `<p class="idea-note">${escapeHtml(text)} <button type="button" data-do="undo">${button}</button></p>`;
-      card.innerHTML = cover ? '<p class="idea-note"><button type="button" data-do="show">Show the single idea too</button></p>'
-        : state === 'yes' ? (combined ? note(`Approved: ${title} (${names.join(', ')})`, 'Undo') : justAdded ? note('Added', 'Undo') : '')
-        : state === 'no' ? note(combined ? `Not used: ${title}` : 'Idea not used', 'Show again')
-        : `<p class="idea-wait">Waiting for your approval</p><h4>${escapeHtml(title)}</h4><p class="idea-who">${escapeHtml(who)}</p>${combined ? `<p class="idea-codes" aria-label="Outcomes covered">${names.map(n => `<span>${n}</span>`).join('')}</p>` : ''}<p>${escapeHtml(steps)}</p><p><b>Materials:</b> ${escapeHtml(need)}</p>${link ? `<p><a href="${link}" target="_blank" rel="noopener">Open the simulation</a></p>` : ''}
-          <div class="idea-pick"><button type="button" data-do="yes" aria-label="Approve: ${escapeHtml(title)}">&#10003;</button><button type="button" data-do="no" aria-label="Reject: ${escapeHtml(title)}">&#10005;</button></div>`;
+      const isAdded = added(), cover = coveredBy(), tag = '<span class="ai-tag">AI Suggested</span>';
+      card.dataset.state = shown() ? 'shown' : 'noted';
+      const note = (text, what, button) => `<p class="idea-note">${tag} ${escapeHtml(text)} <button type="button" data-do="${what}">${button}</button></p>`;
+      card.innerHTML = cover ? note('In a combined activity.', 'show', 'Show the single idea too')
+        : isAdded ? note(combined ? `${title} is in your boxes for ${names.join(', ')}.` : `${title} is in this box.`, 'undo', 'Take it out')
+        : get() === 'no' ? note(`${title} is not used.`, 'undo', 'Show again')
+        : `<h4>${tag} ${escapeHtml(title)}</h4><p class="idea-who">${escapeHtml(who)}</p>${combined ? `<p class="idea-codes" aria-label="Outcomes covered">${names.map(n => `<span>${n}</span>`).join('')}</p>` : ''}<p>${escapeHtml(steps)}</p><p><b>Materials:</b> ${escapeHtml(need)}</p>${link ? `<p><a href="${link}" target="_blank" rel="noopener">Open the simulation</a></p>` : ''}`;
     };
     card.onclick = e => {
       const what = (e.target.closest('[data-do]') || { dataset: {} }).dataset.do;
       if (!what) return;
-      if (what === 'yes') {
-        justAdded = true; put('yes');
-        codes.forEach((c, i) => { const box = boxOf(c); setBox(box, box.value.trim() ? box.value.trimEnd() + '\n\n' + texts[i] : texts[i]); });
-      }
-      if (what === 'no' || what === 'show') put(what);
+      if (what === 'show') put('show');
       if (what === 'undo') {
-        if (get() === 'yes') codes.forEach((c, i) => { const box = boxOf(c); setBox(box, box.value.replace(texts[i], () => '').replace(/\n{3,}/g, '\n\n').trim()); });
-        justAdded = false; put('');
+        if (get() === 'yes') codes.forEach((c, i) => { const box = boxOf(c); if (box.value.includes(texts[i])) setBox(box, box.value.replace(texts[i], () => '').replace(/\n{3,}/g, '\n\n').trim()); });
+        put('');
       }
       drawIdeas();
     };
-    ideaCards.push({ draw, get, waiting, topicButton, combined, subjectKey, codes });
+    ideaCards.push({ draw, get, added, shown, topicButton, combined, subjectKey, codes });
   }
   function drawIdeas() {
     ideaCards.forEach(c => c.draw());
     new Set(ideaCards.map(c => c.topicButton)).forEach(b => {
-      const left = ideaCards.filter(c => c.topicButton === b && c.waiting()).length;
+      const left = ideaCards.filter(c => c.topicButton === b && c.shown()).length;
       let count = b.querySelector('.idea-count');
       if (!count) { count = document.createElement('span'); count.className = 'idea-count'; b.append(' ', count); }
-      count.textContent = left ? `${left} to approve` : '';
+      count.textContent = left ? `${left} AI ideas` : '';
     });
   }
   window.drawSowIdeas = drawIdeas;
+
+  // The button above each table shows or hides everything AI suggested, on this device
+  const aiHidden = () => { try { return localStorage.getItem('ai-ideas') === 'hidden'; } catch (e) { return false; } };
+  function drawAiButtons() {
+    const hidden = document.body.classList.toggle('ai-hidden', aiHidden());
+    document.querySelectorAll('.ai-bar button').forEach(b => { b.textContent = hidden ? 'Show AI suggested ideas' : 'Hide AI suggested ideas'; });
+  }
+  document.querySelectorAll('.sow-table').forEach(t => {
+    const bar = document.createElement('div');
+    bar.className = 'ai-bar';
+    bar.innerHTML = '<button type="button"></button>';
+    bar.firstChild.onclick = () => {
+      try { localStorage.setItem('ai-ideas', aiHidden() ? 'shown' : 'hidden'); } catch (e) {}
+      drawAiButtons();
+    };
+    t.before(bar);
+  });
+  drawAiButtons();
 
   function buildSow(subject, key, lines, experiences) {
   const table = document.getElementById('sow-' + key);
@@ -7438,7 +7453,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         all.parentNode.dataset.topic = no;
         all.parentNode.className = 'combo-row';
         all.colSpan = 4;
-        all.innerHTML = '<h3>One activity, several outcomes</h3><div></div>';
+        all.innerHTML = '<h3><span class="ai-tag">AI Suggested</span> One activity, several outcomes</h3><div></div>';
         combos[key].forEach(([codes, ...idea], i) => addIdea(all.lastChild, key, codes, 'combo' + (i + 1), idea, topicButton));
       }
     } else if (line[0] === '>') {
