@@ -21,7 +21,7 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     try { items = await (await fetch(me.api, { method: 'POST', headers: { apikey: me.key, 'content-type': 'application/json' }, body: JSON.stringify({ id: me.id }) })).json(); } catch (x) {}
     if (!Array.isArray(items)) return show('Something is coming up', 'Open your timetable to see it.', 'soon');
     const shown = me.shown || [], fresh = items.filter(([at, words]) => !shown.includes(at + words));
-    if (!fresh.length) return show('Notifications are working', 'You will be told 15 minutes before each event.', 'test');
+    if (!fresh.length) return show(me.sample || 'Notifications are working', me.sample ? 'Starts in 15 minutes (this is only a test)' : 'You will be told 15 minutes before each event.', 'test' + Date.now());
     for (const [at, words] of fresh) {
         const left = Math.round((Date.parse(at) + 900000 - Date.now()) / 60000);
         await show(words, left > 1 ? `Starts in ${left} minutes` : 'Starting now', at + words);
