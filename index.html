@@ -164,6 +164,16 @@
             line-height: 1.3;
             color: var(--dark);
         }
+        .tucked { display: block; width: 100%; min-height: 26px; margin-top: 4px; border: 1.5px solid #b45309; border-radius: 9px; padding: 2px 6px; overflow: hidden; background: #fef3c7; color: #451a03; font-size: 12px; line-height: 1.3; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+        .tucked:hover { background: #fde68a; }
+        .has-tucked > :first-child { height: auto; }
+        body.mobile-view-mode .tucked { flex: none; min-height: 32px; margin-top: 3px; font-size: 13px; }
+        body.mobile-view-mode #timetable-body td.has-tucked { display: flex !important; flex-direction: column; align-items: stretch; }
+        body.mobile-view-mode #timetable-body td.has-tucked > :first-child { flex: 1 1 0; min-height: 0 !important; width: 100%; padding-top: 0; padding-bottom: 0; overflow: hidden; }
+        html.dark .tucked, html.dark .tucked b { color: #fef3c7 !important; }
+        html.dark .tucked { border-color: #fbbf24 !important; background: #422006 !important; }
+        html.dark .tucked:hover { background: #57300b !important; }
+        body.mobile-view-mode .folder-narrow .folder-body time { display: block !important; }
         body:not(.mobile-view-mode) .folder[style] { margin-left: calc(var(--from) * 100%); width: calc((1 - var(--from) - var(--to)) * 100%); }
         .folder-tab {
             align-self: flex-start;
@@ -1774,6 +1784,10 @@ html.dark:where(.warm) #timetable-table td.washing > .wash-cover { background: #
 html.dark .relief-card { border-color: transparent
 }
 html.dark .folder { color: var(--dark)
+}
+html.dark .tucked { border-color: #b45309; border-radius: 9px; background: #574d24; color: #f9cfb9
+}
+html.dark .tucked:hover { background: #88762f
 }
 html.dark .folder-tab { border-radius: 8px 8px 0 0; background: var(--dark); color: #ffffff
 }
@@ -3595,7 +3609,20 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                         <input id="slot-place" type="text" autocomplete="off" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
                     </div>
                 </div>
-                <div class="mt-3">
+                <div id="slot-times" class="mt-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="slot-from" class="block text-xs font-semibold text-slate-700 mb-1">Starts</label>
+                            <input id="slot-from" type="time" class="block w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="slot-to" class="block text-xs font-semibold text-slate-700 mb-1">Ends</label>
+                            <input id="slot-to" type="time" class="block w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                        </div>
+                    </div>
+                    <p id="slot-clash" aria-live="polite" class="mt-2 text-xs font-semibold text-amber-900"></p>
+                </div>
+                <div id="slot-until" class="mt-3">
                     <label for="slot-end" class="block text-xs font-semibold text-slate-700 mb-1">Until</label>
                     <select id="slot-end" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"></select>
                 </div>
@@ -5156,7 +5183,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     }
 
                     const recurringCls = hasLessons(week) ? getRecurringClassAt(lessonDay, slot.periodNum) : null;
-                    const entry = recurringCls ? null : entries.find(x => slot.periodNum >= x.startPeriodNum && slot.periodNum < x.startPeriodNum + x.span);
+                    const entry = recurringCls ? null : entries.find(x => !x.tucked && slot.periodNum >= x.startPeriodNum && slot.periodNum < x.startPeriodNum + x.span);
                     if (entry) {
                         if (slot.periodNum !== entry.startPeriodNum) return;
                         td.colSpan = entry.span;
@@ -5164,12 +5191,12 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                         td.className = 'slot h-24 p-1 border-r border-slate-200 last:border-r-0 align-middle';
                         if (!entry.fixed) {
                             td.classList.add('cursor-pointer');
-                            td.onclick = () => openSlotModal(DAY_NAMES[dayIdx], dayDate, slot, week, lessonDay);
+                            td.onclick = () => openSlotModal(DAY_NAMES[dayIdx], dayDate, { ...slot, key: entry.key }, week, lessonDay);
                         }
                         if (entry.kind !== 'relief') {
                             const where = [entry.className, entry.room].filter(Boolean).join(' • ');
                             td.innerHTML = `
-                                <div class="folder folder-${entry.kind} ${entry.span === 1 ? 'folder-narrow' : ''}"${entry.from && entry.to ? ` style="--from:${(entry.from - 450 - 30 * entry.startPeriodNum) / entry.span / 30};--to:${1 - (entry.to - 450 - 30 * entry.startPeriodNum) / entry.span / 30}"` : ''}>
+                                <div class="folder folder-${entry.kind} ${entry.span === 1 ? 'folder-narrow' : ''}"${folderEdges(entry)}>
                                     <span class="folder-tab">${{ meeting: 'Meeting', others: 'Others', event: 'Event' }[entry.kind]}</span>
                                     <div class="folder-body">
                                         <strong>${escapeHtml(entry.subject)}</strong>
@@ -5217,6 +5244,17 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                         </div>
                     `;
                     tr.appendChild(td);
+                });
+                entries.filter(x => x.tucked).forEach(x => {
+                    const cells = [...tr.cells].filter(c => c.dataset.p), td = cells.find(c => x.startPeriodNum >= Number(c.dataset.p) && x.startPeriodNum < Number(c.dataset.p) + c.colSpan) || cells[cells.length - 1];
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'tucked';
+                    b.innerHTML = `<b>${x.timeLabel.replace(/\s/g, '')}</b> ${escapeHtml(x.subject)}`;
+                    b.title = [x.subject, x.room, x.timeLabel].filter(Boolean).join(', ');
+                    b.onclick = e => { e.stopPropagation(); openSlotModal(DAY_NAMES[dayIdx], dayDate, { periodNum: x.startPeriodNum, key: x.key }, week, lessonDay); };
+                    td.classList.add('has-tucked');
+                    td.appendChild(b);
                 });
                 if (hasLessons(week) && !kind) addRecess(tr, lessonDay);
                 [...tr.cells].forEach(c => { if (c.dataset.label) c.dataset.start = c.dataset.label.slice(0, 5); }); // used to tell the assembly cell apart
@@ -5656,7 +5694,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     return;
                 }
                 const x = items[Number(el.dataset.agendaItem)];
-                if (x.kind) openSlotModal(DAY_NAMES[dayIdx], today, { periodNum: x.startPeriodNum }, weekMatch, lessonDay);
+                if (x.kind) openSlotModal(DAY_NAMES[dayIdx], today, { periodNum: x.startPeriodNum, key: x.key }, weekMatch, lessonDay);
                 else openClassModal(DAY_NAMES[dayIdx], today, x, weekMatch);
             };
             // This runs as the clock moves, so only touch the page when something has changed
@@ -6129,8 +6167,32 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
 
         // Period 20 ends at 18:00; a week with an evening event runs to period 24 (20:00)
         function lastPeriod(week) {
-            const evening = week && week.days.some(d => (TIMED_EVENTS[toISODate(d)] || []).some(e => e.startPeriodNum + e.span > 21));
-            return evening ? 24 : 20;
+            if (!week) return 20;
+            if (!lastPeriods.has(week)) {
+                const evening = week.days.some(d => (TIMED_EVENTS[toISODate(d)] || []).some(e => e.startPeriodNum + e.span > 21)
+                    || slotsOn(toISODate(d)).some(x => slotTimes(x.p, x.e)[1] > 1080));
+                lastPeriods.set(week, evening ? 24 : 20);
+                Promise.resolve().then(() => lastPeriods.clear()); // worked out once for each drawing
+            }
+            return lastPeriods.get(week);
+        }
+        const lastPeriods = new Map();
+
+        // Several entries can start in one half hour: 5, then 5:2 and so on
+        const SLOT_MORE = ['', ':2', ':3', ':4'];
+        function slotsOn(iso) {
+            const out = [];
+            for (let p = 1; p <= 24; p++) SLOT_MORE.forEach(more => { const e = getSlotEntry(iso, p + more); if (e) out.push({ key: p + more, p, e }); });
+            return out;
+        }
+        // Start and end in minutes; relief lessons and older entries go by the period
+        const slotTimes = (p, e) => [e.from || 450 + 30 * p, e.to || 450 + 30 * (p + (e.span || 1))];
+        const slotPeriod = from => Math.max(1, Math.min(24, Math.floor((from - 450) / 30)));
+        // Where a box starts and ends inside its half hours, when it is long enough to show it
+        function folderEdges(x) {
+            if (!x.from || x.span < 2) return '';
+            const at = m => Math.max(0, Math.min(1, (m - 450 - 30 * x.startPeriodNum) / x.span / 30)), a = at(x.from), b = at(x.to);
+            return (a || b < 1) && (b - a) * x.span >= 1 ? ` style="--from:${a};--to:${1 - b}"` : '';
         }
         const periodStart = p => formatTime24Hr(480 + 30 * (p - 1));
 
@@ -6145,6 +6207,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         function setSlotEntry(iso, p, entry) {
             const key = slotKey(iso, p);
             slotEntries[key] = entry;
+            lastPeriods.clear();
             try {
                 if (entry) localStorage.setItem(key, JSON.stringify(entry));
                 else localStorage.removeItem(key);
@@ -6163,15 +6226,23 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
 
         // Saved entries for a date, in the same shape as the recurring lessons
         function getSlotEntries(iso, week, lessonDay) {
-            const out = [];
-            const last = lastPeriod(week);
-            for (let p = 1; p <= last; p++) {
-                const e = getSlotEntry(iso, p);
-                if (!e || (hasLessons(week) && getRecurringClassAt(lessonDay, p))) continue;
-                const span = Math.min(e.span || 1, freeSpan(iso, week, lessonDay, p));
+            const out = [], last = lastPeriod(week);
+            const lessonAt = p => hasLessons(week) && getRecurringClassAt(lessonDay, p);
+            const all = slotsOn(iso).map(x => { const [from, to] = slotTimes(x.p, x.e); return { ...x, from, to }; }).sort((a, b) => a.from - b.from || a.to - b.to);
+            let before = null;
+            for (const { key, p, e, from, to } of all) {
+                if (e.type === 'relief' && lessonAt(p)) continue;
+                // One that starts during a lesson or another entry is tucked into that box; otherwise it gets its own
+                const tucked = !!lessonAt(p) || !!timedEventAt(iso, p) || p > last || !!before && (from < before.to || p === before.startPeriodNum);
+                let span = 1;
+                const end = Math.min(last + 1, Math.ceil((to - 450) / 30));
+                while (p + span < end && !lessonAt(p + span) && !timedEventAt(iso, p + span)) span++;
+                if (!tucked && before && before.startPeriodNum + before.span > p) before.span = p - before.startPeriodNum;
                 const relief = e.type === 'relief';
                 out.push({
                     kind: e.type,
+                    key,
+                    tucked,
                     startPeriodNum: p,
                     span,
                     subject: relief ? (e.lesson || 'Relief') : e.title,
@@ -6179,11 +6250,12 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     room: relief ? e.room : e.place,
                     note: relief ? (e.teacher ? `Relief for ${e.teacher}` : (e.lesson ? 'Relief' : '')) : '',
                     title: relief ? `Relief: ${[e.cls, e.lesson].filter(Boolean).join(' ') || 'lesson'}${e.teacher ? ` (for ${e.teacher})` : ''}` : e.title,
-                    timeLabel: `${e.from ? formatTime24Hr(e.from) : periodStart(p)} – ${e.to ? formatTime24Hr(e.to) : periodStart(p + span)}`,
-                    from: e.from,
-                    to: e.to,
+                    timeLabel: `${formatTime24Hr(from)} – ${formatTime24Hr(to)}`,
+                    from,
+                    to,
                     colour: SLOT_COLOURS[e.type]
                 });
+                if (!tucked) before = out[out.length - 1];
             }
             (TIMED_EVENTS[iso] || []).forEach(e => out.push({
                 ...e,
@@ -6194,7 +6266,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 timeLabel: `${periodStart(e.startPeriodNum)} – ${periodStart(e.startPeriodNum + e.span)}`,
                 colour: TIMED_EVENT_COLOUR
             }));
-            return out.sort((a, b) => a.startPeriodNum - b.startPeriodNum);
+            const starts = x => x.from || 450 + 30 * x.startPeriodNum;
+            return out.sort((a, b) => starts(a) - starts(b));
         }
 
         // Recess by day (Mon to Fri): [level, period]
@@ -6224,23 +6297,30 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             slotEl('slot-details').classList.toggle('hidden', !type);
             slotEl('slot-relief-fields').classList.toggle('hidden', type !== 'relief');
             slotEl('slot-others-fields').classList.toggle('hidden', type !== 'meeting' && type !== 'others');
+            // Relief goes by the period; meetings and others by your own times
+            slotEl('slot-until').classList.toggle('hidden', type !== 'relief');
+            slotEl('slot-times').classList.toggle('hidden', type === 'relief');
+            slotEl('modal-slot-subtitle').textContent = type === 'relief' ? `From ${periodStart(activeSlot.p)} (period ${activeSlot.p})` : '';
+            showSlotClash();
             slotEl('slot-error').classList.add('hidden');
         }
 
         function openSlotModal(dayName, dateObj, slot, week, lessonDay) {
             const iso = toISODate(dateObj);
             const p = slot.periodNum;
-            const entry = getSlotEntry(iso, p);
-            activeSlot = { iso, p, type: null };
+            const key = slot.key || p, entry = getSlotEntry(iso, key), [from, to] = slotTimes(p, entry || {});
+            activeSlot = { iso, p, key, week, lessonDay, type: null };
 
             slotEl('modal-slot-title').textContent = `${dayName}, ${formatShortDate(dateObj)} ${dateObj.getFullYear()}`;
-            slotEl('modal-slot-subtitle').textContent = `From ${entry?.from ? formatTime24Hr(entry.from) : periodStart(p)} (period ${p})${entry?.to ? ` to ${formatTime24Hr(entry.to)}` : ''}`;
             slotEl('slot-lesson').value = entry?.lesson || '';
             slotEl('slot-class').value = entry?.cls || '';
             slotEl('slot-room').value = entry?.room || '';
             slotEl('slot-teacher').value = entry?.teacher || '';
             slotEl('slot-title').value = entry?.title || '';
             slotEl('slot-place').value = entry?.place || '';
+            slotEl('slot-from').value = formatTime24Hr(from);
+            slotEl('slot-to').value = formatTime24Hr(to);
+            activeSlot.from = from;
 
             const max = freeSpan(iso, week, lessonDay, p);
             slotEl('slot-end').innerHTML = Array.from({ length: max }, (_, i) =>
@@ -6256,7 +6336,29 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             modal.classList.add('flex');
         }
 
-        const slotNow = () => JSON.stringify([activeSlot.type, ...['slot-lesson', 'slot-class', 'slot-room', 'slot-teacher', 'slot-title', 'slot-place', 'slot-end'].map(id => slotEl(id).value.trim())]);
+        const slotNow = () => JSON.stringify([activeSlot.type, ...['slot-lesson', 'slot-class', 'slot-room', 'slot-teacher', 'slot-title', 'slot-place', 'slot-end', 'slot-from', 'slot-to'].map(id => slotEl(id).value.trim())]);
+
+        const slotMins = id => { const [h, m] = slotEl(id).value.split(':').map(Number); return slotEl(id).value ? h * 60 + m : null; };
+        // Says so when the times run into something else that day; it can still be saved
+        function showSlotClash() {
+            const { iso, key, week, lessonDay, type } = activeSlot, from = slotMins('slot-from'), to = slotMins('slot-to');
+            const say = (a, b, what) => a < to && b > from ? [`${what} (${formatTime24Hr(a)}–${formatTime24Hr(b)})`] : [];
+            const day = week.days.find(d => toISODate(d) === iso), off = day && getDayHolidayStatus(day, week);
+            const hits = type === 'relief' || from === null || to === null || to <= from ? [] : [
+                ...(hasLessons(week) && !off ? RECURRING_CLASSES.filter(c => c.dayIdx === lessonDay && !isLessonBlocked(iso, c)).flatMap(c => say(450 + 30 * c.startPeriodNum, 450 + 30 * (c.startPeriodNum + c.span), `${c.className} ${c.subject}`)) : []),
+                ...getSlotEntries(iso, week, lessonDay).filter(x => String(x.key) !== String(key)).flatMap(x => say(x.from || 450 + 30 * x.startPeriodNum, x.to || 450 + 30 * (x.startPeriodNum + x.span), x.subject))
+            ];
+            slotEl('slot-clash').textContent = hits.length ? `Same time as ${hits.join(', ')}` : '';
+        }
+        // Moving the start keeps the length
+        slotEl('slot-from').addEventListener('change', () => {
+            const from = slotMins('slot-from'), to = slotMins('slot-to');
+            if (from === null) return;
+            if (to !== null && to > activeSlot.from) slotEl('slot-to').value = formatTime24Hr(Math.min(1439, to + from - activeSlot.from));
+            activeSlot.from = from;
+            showSlotClash();
+        });
+        slotEl('slot-to').addEventListener('change', showSlotClash);
 
         function leaveSlotModal() {
             if (!autoSaves()) { closeSlotModal(); return; }
@@ -6288,26 +6390,35 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             e.preventDefault();
             if (!activeSlot || !activeSlot.type) return;
             const val = id => slotEl(id).value.trim();
-            const span = Number(slotEl('slot-end').value) || 1;
+            const from = slotMins('slot-from'), to = slotMins('slot-to'), relief = activeSlot.type === 'relief', p = relief ? activeSlot.p : slotPeriod(from || 480);
+            const span = relief ? Number(slotEl('slot-end').value) || 1 : Math.max(1, Math.min(25 - p, Math.ceil((to - 450) / 30) - p));
             const entry = activeSlot.type === 'relief'
                 ? { type: 'relief', lesson: val('slot-lesson'), cls: val('slot-class'), room: val('slot-room'), teacher: val('slot-teacher'), span }
-                : { type: activeSlot.type, title: val('slot-title'), place: val('slot-place'), span };
+                : { type: activeSlot.type, title: val('slot-title'), place: val('slot-place'), span, from, to };
             const missing = entry.type === 'relief'
                 ? (!entry.lesson && !entry.cls && 'Fill in the lesson or the class.')
-                : (!entry.title && 'Fill in the agenda.');
-            // Times such as 10:15 stay with the entry unless its end is changed
-            const was = getSlotEntry(activeSlot.iso, activeSlot.p);
-            if (was?.from && was.span === span) Object.assign(entry, { from: was.from, to: was.to });
+                : (!entry.title ? 'Fill in the agenda.' : from === null || to === null ? 'Fill in the start and end times.' : to <= from && 'The end has to be after the start.');
             if (missing) {
                 slotEl('slot-error').textContent = missing;
                 slotEl('slot-error').classList.remove('hidden');
                 return;
             }
-            setSlotEntry(activeSlot.iso, activeSlot.p, entry);
+            // A new start time may belong to another half hour
+            let key = activeSlot.key;
+            if (parseInt(key, 10) !== p) {
+                key = SLOT_MORE.map(more => p + more).find(k => !getSlotEntry(activeSlot.iso, k));
+                if (!key) {
+                    slotEl('slot-error').textContent = 'There are already four entries starting in that half hour.';
+                    slotEl('slot-error').classList.remove('hidden');
+                    return;
+                }
+                setSlotEntry(activeSlot.iso, activeSlot.key, null);
+            }
+            setSlotEntry(activeSlot.iso, key, entry);
             refreshAfterSlotChange();
         };
         slotEl('slot-delete').onclick = () => {
-            setSlotEntry(activeSlot.iso, activeSlot.p, null);
+            setSlotEntry(activeSlot.iso, activeSlot.key, null);
             refreshAfterSlotChange();
         };
         slotEl('slot-modal').addEventListener('mousedown', e => {
