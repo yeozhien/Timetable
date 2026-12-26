@@ -2835,12 +2835,22 @@ html.dark:where(.warm) #lesson-head { background: #273448
         body:not(.mobile-view-mode) .g2-key { font-size: 15px; }
     </style>
     <style id="idea-theme">
-        /* Learning experiences suggested by AI, which can be shown or hidden */
+        /* Learning experiences suggested by AI, each with its own show and hide button */
         body.mobile-view-mode .sow-table textarea { line-height: 1.4; }
         .idea { font-size: 15px; line-height: 1.45; color: #1e293b; }
         .idea[data-state="shown"] { margin-top: 6px; border: 1.5px dashed #64748b; border-radius: 12px; padding: 12px; background: #f8fafc; }
         .idea p { margin: 0 0 6px; }
         .idea h4 { margin: 0; font-size: 16px; font-weight: 700; }
+        .idea[data-state="hidden"] { margin-top: 6px; border-radius: 12px; padding: 4px 4px 4px 12px; background: #f1f5f9; }
+        .idea-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+        .idea[data-state="hidden"] .idea-top { align-items: center; }
+        .idea[data-state="hidden"] h4 { font-size: 15px; font-weight: 600; }
+        .idea-top button { flex: none; min-width: 60px; min-height: 36px; border: 1.5px solid #1d4ed8; border-radius: 10px; padding: 0 10px; background: #ffffff; color: #1d4ed8; font-size: 14px; font-weight: 700; }
+        .idea-top button:hover { background: #eff6ff; }
+        body.mobile-view-mode .idea-top button { min-height: 44px; }
+        html.dark .idea[data-state="hidden"] { background: #262b34; }
+        html.dark .idea-top button { border-color: #93c5fd; background: #1f2329; color: #bfdbfe; }
+        html.dark .idea-top button:hover { background: #33415c; }
         .idea .idea-who { color: #475569; }
         .idea a, .idea-note button { color: #1d4ed8; font-weight: 600; text-decoration: underline; }
         .idea .idea-note { margin: 4px 0 0; padding: 0 4px; color: #475569; }
@@ -2848,7 +2858,7 @@ html.dark:where(.warm) #lesson-head { background: #273448
         .combo-row td { border: 1px solid #e2e8f0; padding: 14px !important; }
         .combo-row h3 { margin: 0 0 8px; font-size: 17px; line-height: 1.4; font-weight: 700; color: #0f172a; }
         .combo-row td > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start; }
-        .combo-row .idea[data-state="shown"] { margin-top: 0; }
+        .combo-row .idea { margin-top: 0 !important; }
         .idea .idea-codes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
         .idea-codes span { border-radius: 6px; padding: 1px 8px; background: #dbeafe; color: #1e3a8a; font-size: 14px; font-weight: 700; }
         body.mobile-view-mode .combo-row td > div { grid-template-columns: 1fr; }
@@ -2856,15 +2866,7 @@ html.dark:where(.warm) #lesson-head { background: #273448
         html.dark .combo-row h3 { color: #f1f5f9; }
         html.dark .idea-codes span { background: #1e3a8a; color: #dbeafe; }
         .idea .ai-tag, .combo-row .ai-tag { border-radius: 6px; padding: 1px 7px; background: #fef3c7; color: #92400e; font-size: 13px; font-weight: 700; white-space: nowrap; }
-        .ai-bar { padding: 10px 12px; }
-        body.mobile-view-mode .ai-bar { padding: 0 0 10px; }
-        .ai-bar button { min-height: 44px; border: 1.5px solid #1d4ed8; border-radius: 12px; padding: 0 16px; background: #ffffff; color: #1d4ed8; font-size: 15px; font-weight: 600; }
-        .ai-bar button:hover { background: #eff6ff; }
-        .ai-bar button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
-        body.ai-hidden .idea, body.ai-hidden .idea-count, body.ai-hidden .combo-row { display: none !important; }
         html.dark .idea .ai-tag, html.dark .combo-row .ai-tag { background: #78350f; color: #fef3c7; }
-        html.dark .ai-bar button { border-color: #93c5fd; background: #262b34; color: #bfdbfe; }
-        html.dark .ai-bar button:hover { background: #33415c; }
         .idea button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
         .idea-count { display: inline-block; margin-left: 6px; border-radius: 999px; padding: 1px 10px; background: #fef3c7; color: #92400e; font-size: 13px; font-weight: 600; }
         .idea-count:empty { display: none; }
@@ -7368,53 +7370,37 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
     const shown = () => !added() && get() !== 'no' && !coveredBy();
     const draw = () => {
       const isAdded = added(), cover = coveredBy(), tag = '<span class="ai-tag">AI Suggested</span>';
-      card.dataset.state = shown() ? 'shown' : 'noted';
+      card.dataset.state = shown() ? 'shown' : get() === 'no' ? 'hidden' : 'noted';
       const note = (text, what, button) => `<p class="idea-note">${tag} ${escapeHtml(text)} <button type="button" data-do="${what}">${button}</button></p>`;
       card.innerHTML = cover ? note('In a combined activity.', 'show', 'Show the single idea too')
         : isAdded ? note(combined ? `${title} is in your boxes for ${names.join(', ')}.` : `${title} is in this box.`, 'undo', 'Take it out')
-        : get() === 'no' ? note(`${title} is not used.`, 'undo', 'Show again')
-        : `<h4>${tag} ${escapeHtml(title)}</h4><p class="idea-who">${escapeHtml(who)}</p>${combined ? `<p class="idea-codes" aria-label="Outcomes covered">${names.map(n => `<span>${n}</span>`).join('')}</p>` : ''}<p>${escapeHtml(steps)}</p><p><b>Materials:</b> ${escapeHtml(need)}</p>${link ? `<p><a href="${link}" target="_blank" rel="noopener">Open the simulation</a></p>` : ''}`;
+        : `<div class="idea-top"><h4>${tag} ${escapeHtml(title)}</h4><button type="button" data-do="${shown() ? 'hide' : 'show'}" aria-expanded="${shown()}" aria-label="${shown() ? 'Hide' : 'Show'} ${escapeHtml(title)}">${shown() ? 'Hide' : 'Show'}</button></div>` + (!shown() ? '' : `<p class="idea-who">${escapeHtml(who)}</p>${combined ? `<p class="idea-codes" aria-label="Outcomes covered">${names.map(n => `<span>${n}</span>`).join('')}</p>` : ''}<p>${escapeHtml(steps)}</p><p><b>Materials:</b> ${escapeHtml(need)}</p>${link ? `<p><a href="${link}" target="_blank" rel="noopener">Open the simulation</a></p>` : ''}`);
     };
     card.onclick = e => {
       const what = (e.target.closest('[data-do]') || { dataset: {} }).dataset.do;
       if (!what) return;
       if (what === 'show') put('show');
+      if (what === 'hide') put('no');
       if (what === 'undo') {
         if (get() === 'yes') codes.forEach((c, i) => { const box = boxOf(c); if (box.value.includes(texts[i])) setBox(box, box.value.replace(texts[i], () => '').replace(/\n{3,}/g, '\n\n').trim()); });
         put('');
       }
       drawIdeas();
+      const next = card.querySelector('[data-do]');
+      if (next) next.focus({ preventScroll: true });
     };
     ideaCards.push({ draw, get, added, shown, topicButton, combined, subjectKey, codes });
   }
   function drawIdeas() {
     ideaCards.forEach(c => c.draw());
     new Set(ideaCards.map(c => c.topicButton)).forEach(b => {
-      const left = ideaCards.filter(c => c.topicButton === b && c.shown()).length;
+      const left = ideaCards.filter(c => c.topicButton === b && !c.added()).length;
       let count = b.querySelector('.idea-count');
       if (!count) { count = document.createElement('span'); count.className = 'idea-count'; b.append(' ', count); }
       count.textContent = left ? `${left} AI ideas` : '';
     });
   }
   window.drawSowIdeas = drawIdeas;
-
-  // The button above each table shows or hides everything AI suggested, on this device
-  const aiHidden = () => { try { return localStorage.getItem('ai-ideas') === 'hidden'; } catch (e) { return false; } };
-  function drawAiButtons() {
-    const hidden = document.body.classList.toggle('ai-hidden', aiHidden());
-    document.querySelectorAll('.ai-bar button').forEach(b => { b.textContent = hidden ? 'Show AI suggested ideas' : 'Hide AI suggested ideas'; });
-  }
-  document.querySelectorAll('.sow-table').forEach(t => {
-    const bar = document.createElement('div');
-    bar.className = 'ai-bar';
-    bar.innerHTML = '<button type="button"></button>';
-    bar.firstChild.onclick = () => {
-      try { localStorage.setItem('ai-ideas', aiHidden() ? 'shown' : 'hidden'); } catch (e) {}
-      drawAiButtons();
-    };
-    t.before(bar);
-  });
-  drawAiButtons();
 
   function buildSow(subject, key, lines, experiences) {
   const table = document.getElementById('sow-' + key);
