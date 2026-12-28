@@ -1000,7 +1000,7 @@
         body.fit-screen #grid-card { flex: 1; border-radius: 20px; }
         body.fit-screen #timetable-grid-scroll { height: 100%; max-height: none; overflow: auto hidden; }
         /* 13 periods fill the width beside the day and assembly columns; later ones slide in from the right */
-        body.fit-screen #timetable-table { --first: 178px; min-width: 0; width: calc(var(--first) + (100% - var(--first)) * var(--periods) / 13); height: 100%; }
+        body.fit-screen #timetable-table { --first: 178px; min-width: 0; width: calc(var(--first) + (100% - var(--first)) * var(--periods) / 14); height: 100%; }
         body.fit-screen #timetable-header-row th { width: auto; padding: 5px 1px; }
         body.fit-screen #timetable-header-row th > div:nth-of-type(2) { white-space: normal; line-height: 1.2; }
         body.fit-screen #timetable-header-row th:first-child { width: 96px; }
@@ -1437,7 +1437,7 @@
         body.mobile-view-mode #sow-label, body.mobile-view-mode .sow-long { display: none; }
         body.mobile-view-mode .sow-short { display: inline; }
         body.mobile-view-mode #view-sow > div:first-child { padding: 0; }
-        body.mobile-view-mode #sow-subject-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; border-radius: 16px; }
+        body.mobile-view-mode #sow-subject-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: 16px; }
         body.mobile-view-mode .sow-subject-tab { min-height: 44px; border-radius: 12px; padding: 0 2px; font-size: 13px; }
         body.mobile-view-mode .sow-wrap { overflow: visible; border: 0; background: transparent; }
         body.mobile-view-mode .sow-table { display: block; min-width: 0; width: 100%; font-size: 14px; }
@@ -3554,7 +3554,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 <div id="sow-subject-tabs" class="flex flex-wrap items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/80" role="tablist" aria-label="SOW Subject Tabs">
                     <button type="button" onclick="selectSowSubject('Sec 1 G2/G3 Lower Secondary Science')" data-sow-subject="Sec 1 G2/G3 Lower Secondary Science" class="sow-subject-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-indigo-700 shadow-xs transition-all whitespace-nowrap"><span class="sow-long">Sec 1 G2/G3 Lower Secondary Science</span><span class="sow-short">Sec 1 Science</span></button>
                     <button type="button" onclick="selectSowSubject('Sec 3 G3 Chemistry')" data-sow-subject="Sec 3 G3 Chemistry" class="sow-subject-tab px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap"><span class="sow-long">Sec 3 G3 Chemistry</span><span class="sow-short">Sec 3 Chemistry</span></button>
-                    <button type="button" onclick="selectSowSubject('Sec 3 G3 Science (Physics)')" data-sow-subject="Sec 3 G3 Science (Physics)" class="sow-subject-tab px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap"><span class="sow-long">Sec 3 G3 Science (Physics)</span><span class="sow-short">Sec 3 Physics</span></button>
+                    <button type="button" onclick="selectSowSubject('Sec 3 G2 Science (Physics)')" data-sow-subject="Sec 3 G2 Science (Physics)" class="sow-subject-tab px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap"><span class="sow-long">Sec 3 G2 Science (Physics)</span><span class="sow-short">Sec 3 G2 Physics</span></button>
+                    <button type="button" onclick="selectSowSubject('Sec 3 G3 Science (Physics)')" data-sow-subject="Sec 3 G3 Science (Physics)" class="sow-subject-tab px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white/60 transition-all whitespace-nowrap"><span class="sow-long">Sec 3 G3 Science (Physics)</span><span class="sow-short">Sec 3 G3 Physics</span></button>
                 </div>
             </div>
             <!-- Practicals (Sec 3) or experiments (Sec 1) of the subject shown, filled in as the schedule comes -->
@@ -3564,6 +3565,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             </section>
             <div data-sow-table="Sec 1 G2/G3 Lower Secondary Science" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><ul class="g2-key" aria-label="Legend"><li><span class="g2-opt">Orange</span> Optional for G2</li><li><span class="lo-tag" data-tag="CI">[CI]</span> Core Ideas</li><li><span class="lo-tag" data-tag="POS">[POS]</span> Practices of Science</li><li><span class="lo-tag" data-tag="VEA">[VEA]</span> Values, Ethics and Attitudes</li></ul><table id="sow-sci" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
             <div data-sow-table="Sec 3 G3 Chemistry" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table id="sow-chem" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
+            <div data-sow-table="Sec 3 G2 Science (Physics)" class="sow-wrap hidden rounded-2xl border border-slate-200 bg-white"><p class="p-4 text-sm text-slate-700">No scheme of work for this subject yet</p><table id="sow-phy2" hidden></table></div>
             <div data-sow-table="Sec 3 G3 Science (Physics)" class="sow-wrap hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white"><table id="sow-phy" class="sow-table w-full min-w-[760px] table-fixed border-collapse text-xs"><thead class="bg-slate-100"><tr><th class="w-28 border border-slate-200 p-2 text-left">Est. Timeline</th><th class="w-2/5 border border-slate-200 p-2 text-left">Learning Outcomes</th><th class=" border border-slate-200 p-2 text-left">Learning Experiences</th><th class=" border border-slate-200 p-2 text-left">Check for Understanding</th></tr></thead></table></div>
         </section>
 
@@ -5014,6 +5016,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         const LESSON_COLOURS = {
             'G3 Chemistry': { card: 'bg-emerald-100 border-emerald-300 hover:bg-emerald-200', text: 'text-emerald-900' },
             'G3 Science (Physics)': { card: 'bg-sky-100 border-sky-300 hover:bg-sky-200', text: 'text-sky-900' },
+            'G2 Science (Physics)': { card: 'bg-sky-100 border-sky-300 hover:bg-sky-200', text: 'text-sky-900' },
             'G3 Science': { card: 'bg-rose-200 border-rose-400 hover:bg-rose-300', text: 'text-rose-950' },
             'G2 Science': { card: 'bg-orange-100 border-orange-300 hover:bg-orange-200', text: 'text-orange-900' }
         };
@@ -8067,6 +8070,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
   buildSow('Sec 1 G2/G3 Lower Secondary Science', 'sci', science, {});
   buildSow('Sec 3 G3 Chemistry', 'chem', data.split('\n'), {});
   buildSow('Sec 3 G3 Science (Physics)', 'phy', physics, physicsExperiences);
+  buildSow('Sec 3 G2 Science (Physics)', 'phy2', [], {});
   drawIdeas();
   window.SOW_LO_CODES = Object.assign(window.SOW_LO_CODES || {}, loCodeMap);
 
@@ -8375,6 +8379,7 @@ window.addEventListener('load', showSow);
             screen('');
             listen();
             addFromLink();
+            lessonsFromLink();
             checkRemind();
         }
 
@@ -8542,7 +8547,24 @@ window.addEventListener('load', showSow);
             renderTimetable();
             renderTodaysAgenda();
         }
-        window.addEventListener('hashchange', addFromLink);
+        // A link can also carry a changed weekly timetable; it is shown first, and replaces the lessons only
+        function lessonsFromLink() {
+            const m = location.hash.match(/^#lessons=([\w-]+)$/);
+            if (!m || !uid || !window.ttReady) return;
+            history.replaceState(null, '', location.pathname);
+            let list = [];
+            try { list = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); } catch (e) {}
+            const whole = (n, a, b) => Number.isInteger(n) && n >= a && n <= b, plain = v => typeof v === 'string' && v.length < 60 && /^[\w ()/.,+-]*$/.test(v);
+            if (!Array.isArray(list) || !list.length || list.length > 60 || !list.every(x => Array.isArray(x) && whole(x[0], 0, 4) && whole(x[1], 1, 20) && whole(x[2], 1, 10) && x.slice(3, 7).length === 4 && x.slice(3, 7).every(plain))) return;
+            const classes = list.map(([dayIdx, startPeriodNum, span, className, subject, room, sowSubject]) => ({ dayIdx, startPeriodNum, span, subject, className, room, title: `${className} ${subject}`, sowSubject, timeLabel: `${periodStart(startPeriodNum)} – ${periodStart(startPeriodNum + span)}` }));
+            const line = c => `${DAY_NAMES[c.dayIdx]} ${periodStart(c.startPeriodNum)}–${periodStart(c.startPeriodNum + c.span)}  ${c.title}${c.room ? ` (${c.room})` : ''}`;
+            const was = TT.classes.map(line), will = classes.map(line), out = was.filter(x => !will.includes(x)), come = will.filter(x => !was.includes(x));
+            if (!out.length && !come.length) return alert('Your lessons are up to date already.');
+            if (!confirm(`Change your weekly lessons?\n\nTaken out:\n${out.join('\n') || 'None'}\n\nPut in:\n${come.join('\n') || 'None'}`)) return;
+            localStorage.setItem('setup', JSON.stringify({ ...JSON.parse(localStorage.getItem('setup')), classes }));
+            flush().finally(() => location.reload());
+        }
+        window.addEventListener('hashchange', () => { addFromLink(); lessonsFromLink(); });
 
         function listen() {
             if (live) return;
