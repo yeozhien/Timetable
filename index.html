@@ -1098,6 +1098,12 @@
         body.mobile-view-mode :is(#sub-nav, #cca-nav) { width: 100%; border-radius: 16px; }
         body.mobile-view-mode :is(#sub-nav, #cca-nav) button { flex: 1 1 auto; justify-content: center; min-height: 40px; padding: 8px 6px; font-size: 14px; }
         body.mobile-view-mode :is(#sub-nav, #cca-nav) .tab-icon { display: none; }
+        body.mobile-view-mode #sub-nav { gap: 2px; }
+        body.mobile-view-mode #sub-nav button { padding: 8px 2px; font-size: 13px; }
+        @media (max-width: 1090px) {
+            body:not(.mobile-view-mode) #sub-nav { gap: 0; }
+            body:not(.mobile-view-mode) header #sub-nav.flex button { padding-left: 4px !important; padding-right: 4px !important; font-size: 12.5px; }
+        }
         body.mobile-view-mode #view-cca { grid-template-columns: minmax(0, 1fr); }
         body.mobile-view-mode #cca-calendar { padding: 10px 8px; }
         body.mobile-view-mode #cca-side, body.mobile-view-mode #cca-reminders { padding: 14px; }
@@ -1438,6 +1444,21 @@
         body.mobile-view-mode .sow-short { display: inline; }
         body.mobile-view-mode #view-sow > div:first-child { padding: 0; }
         body.mobile-view-mode #sow-subject-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: 16px; }
+        #links-menu { position: absolute; z-index: 60; width: 220px; border: 1px solid #cbd5e1; border-radius: 14px; background: #ffffff; padding: 6px; box-shadow: 0 12px 28px rgb(15 23 42 / .22); }
+        :where(html.warm) #links-menu {
+            border-color: #c6d1e0;
+}
+        #links-menu[hidden] { display: none; }
+        #links-menu a { display: flex; align-items: center; gap: 12px; min-height: 44px; border-radius: 9px; padding: 8px 12px; color: #0f172a; font-size: 14px; font-weight: 600; }
+        #links-menu a:hover, #links-menu a:focus-visible { background: #e0e7ff; }
+        :where(html.warm) #links-menu a:hover,:where(html.warm) #links-menu a:focus-visible {
+            background: #e5eefa;
+}
+        #links-menu svg { flex: none; width: 18px; height: 18px; color: #1e40af; }
+        :where(html.warm) #links-menu svg {
+            color: #153c7f;
+}
+        #tab-links[aria-expanded="true"] { background: #4672b5 !important; color: #ffffff !important; }
         #sow-label { min-height: 44px; margin: -4px 0 -4px -6px; padding: 0 6px; border-radius: 10px; }
         #sow-label:hover { background: rgb(148 163 184 / .18); }
         .sow-subject-tab[hidden] { display: none; }
@@ -2697,6 +2718,26 @@ html.dark body.mobile-view-mode #cca-upcoming { border-radius: 22px
 }
 html.dark body.mobile-view-mode #sow-subject-tabs { border-radius: 16px
 }
+html.dark #links-menu { border-color: #3e4967; border-radius: 14px; background: #171e33
+}
+html.dark:where(.warm) #links-menu { border-color: #4a515b; background: #1e2228
+}
+html.dark #links-menu a { border-radius: 9px; color: #dee2eb
+}
+html.dark:where(.warm) #links-menu a { color: #dee4eb
+}
+html.dark #links-menu a:hover, html.dark #links-menu a:focus-visible { background: #202a4e
+}
+html.dark:where(.warm) #links-menu a:hover,html.dark:where(.warm) #links-menu a:focus-visible { background: #2c333d
+}
+html.dark #links-menu svg { color: #a8b9f0
+}
+html.dark:where(.warm) #links-menu svg { color: #a8caf0
+}
+html.dark #tab-links[aria-expanded="true"] { background: #4672b5 !important; color: #ffffff !important
+}
+html.dark:where(.warm) #tab-links[aria-expanded="true"] { background: #62738c !important
+}
 html.dark #sow-label { border-radius: 10px
 }
 html.dark #sow-label:hover { background: rgb(66 83 129 / .18)
@@ -3367,6 +3408,10 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                         <i data-lucide="notebook-pen" class="tab-icon w-4 h-4"></i>
                         <span>Summary</span>
                     </button>
+                    <button type="button" id="tab-links" aria-haspopup="menu" aria-expanded="false" aria-controls="links-menu" class="flex items-center gap-2 px-2 sm:px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-600 hover:text-indigo-700 hover:bg-white/70 transition-all whitespace-nowrap">
+                        <i data-lucide="link" class="tab-icon w-4 h-4"></i>
+                        <span>Useful Links</span>
+                    </button>
                 </nav>
                 <nav id="cca-nav" aria-label="CCA tabs">
                     <button type="button" onclick="switchCcaTab('calendar')" data-cca-tab="calendar" aria-current="page"><i data-lucide="calendar-days" class="tab-icon w-4 h-4"></i><span>Calendar</span></button>
@@ -3403,7 +3448,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
 
             </div>
         </div>
-    </header>
+    <div id="links-menu" role="menu" aria-labelledby="tab-links" hidden><a role="menuitem" href="https://mail.google.com/mail/u/2/#inbox" target="_blank" rel="noopener noreferrer"><i data-lucide="mail" aria-hidden="true"></i><span>MOE Icon Email</span></a><a role="menuitem" href="https://www.learning.moe.edu.sg/" target="_blank" rel="noopener noreferrer"><i data-lucide="book-open" aria-hidden="true"></i><span>SLS</span></a><a role="menuitem" href="https://www.opal2.moe.edu.sg/app" target="_blank" rel="noopener noreferrer"><i data-lucide="graduation-cap" aria-hidden="true"></i><span>OPAL</span></a><a role="menuitem" href="https://drive.google.com/drive/u/2/starred" target="_blank" rel="noopener noreferrer"><i data-lucide="hard-drive" aria-hidden="true"></i><span>Google Drive</span></a></div>
+        </header>
 
     <!-- Main Content Area -->
     <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-4">
@@ -5479,6 +5525,29 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 }
             });
         }
+
+        // ---- Useful Links: a menu under its tab; each opens in a new tab ----
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('tab-links'), menu = document.getElementById('links-menu'), all = [...menu.querySelectorAll('a')];
+            const show = (on, back) => {
+                if (menu.hidden === !on) return;
+                menu.hidden = !on;
+                btn.setAttribute('aria-expanded', String(on));
+                if (!on) { if (back) btn.focus(); return; }
+                const head = menu.offsetParent, h = head.getBoundingClientRect(), b = btn.getBoundingClientRect(), zoom = h.width / head.offsetWidth || 1;
+                menu.style.top = `${(b.bottom - h.top) / zoom + 8}px`;
+                menu.style.left = `${Math.max(8, Math.min((b.left - h.left) / zoom, head.clientWidth - menu.offsetWidth - 8))}px`;
+            };
+            btn.onclick = () => { show(menu.hidden); if (!menu.hidden) all[0].focus({ preventScroll: true }); };
+            menu.addEventListener('click', e => { if (e.target.closest('a')) show(false); });
+            menu.addEventListener('keydown', e => {
+                const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+                if (step) { e.preventDefault(); all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus(); }
+            });
+            document.addEventListener('pointerdown', e => { if (!menu.contains(e.target) && !btn.contains(e.target)) show(false); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') show(false, true); });
+            window.addEventListener('resize', () => show(false));
+        });
 
         // ---- Summary: every reflection, by class, then by the learning outcomes tagged to the lesson ----
         let summaryRows = [];
