@@ -6179,7 +6179,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
 
         const clStem = t => (/^(SS|Hist|Geog|EL for)/.test(t) ? 'Hum' : /^(H?CL|ML)/.test(t) ? 'MTL' : t.replace(/ G\d.*$/, ''));
         // The timetable keeps the initials; an opened lesson spells its subject out. Any not listed stay as they are
-        const CL_FULL = { AM: 'Additional Mathematics', EM: 'Mathematics', Math: 'Mathematics', MTL: 'Mother Tongue', HCL: 'Higher Chinese Language', EL: 'English', SS: 'Social Studies', PE: 'Physical Education', CH: 'Combined Humanities', 'Comb SCHEM': 'Science (Chemistry)', 'Comb SPHY': 'Science (Physics)', NFS: 'Nutrition & Food Science', FCE: 'Food & Consumer Education', Sci: 'Science', Hum: 'Humanities' };
+        const CL_FULL = { AM: 'Additional Mathematics', EM: 'Mathematics', Math: 'Mathematics', MTL: 'Mother Tongue', HCL: 'Higher Chinese Language', EL: 'English', SS: 'Social Studies', PE: 'Physical Education', CH: 'Combined Humanities', 'Comb SCHEM': 'Science (Chemistry)', 'Comb SPHY': 'Science (Physics)', NFS: 'Nutrition & Food Science', FCE: 'Food & Consumer Education', Sci: 'Science', Hum: 'Humanities', CCE: 'Character & Citizenship Education', BIO: 'Biology', PHY: 'Physics', CHEM: 'Chemistry', Lit: 'Literature' };
         const clFull = t => t.split(' / ').map(x => { const [, s, level] = x.match(/^(.*?)( G\d.*)?$/); return CL_FULL[s] ? CL_FULL[s] + (level || '') : x; }).join(' / ');
         // Which group a teacher takes, with its level when the group's own name does not say it
         const clGroup = x => { const g = (x[0].match(/G\d(\/G\d)?/) || [''])[0]; return [x[3], g && !x[3].includes(g) ? (x[3] ? `(${g})` : g) : ''].filter(Boolean).join(' '); };
