@@ -1568,11 +1568,11 @@
             border-color: #c6d1e0;
 }
         .ct-more h3 { margin-bottom: 6px; font-weight: 500; } .ct-more h3 b { margin-left: 6px; font-weight: 700; }
-        .ct-more li { display: grid; grid-template-columns: 110px 1.4fr 1fr 1fr; gap: 10px; border-radius: 8px; padding: 5px 8px; }
+        .ct-more li, .ct-heads { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; border-radius: 8px; padding: 5px 8px; }
+        .ct-more .ct-one li { display: flex; flex-wrap: wrap; gap: 4px 48px; }
+        .ct-more li span { min-width: 0; overflow-wrap: anywhere; }
         body.mobile-view-mode .ct-more { margin: 0 0 4px; padding: 10px 6px; }
-        body.mobile-view-mode .ct-more li { grid-template-columns: 76px 1fr; gap: 0 10px; }
-        .ct-where { display: contents; }
-        body.mobile-view-mode .ct-where { display: flex; flex-wrap: wrap; grid-column: 2; gap: 0 12px; }
+        body.mobile-view-mode :is(.ct-more li, .ct-heads) { gap: 8px; } body.mobile-view-mode .ct-more .ct-one li { gap: 4px 24px; }
         .ct-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 14px; }
         .ct-days button { min-height: 44px; border: 1px solid #cbd5e1; border-radius: 10px; color: #0f172a; font-size: 14px; font-weight: 600; }
         :where(html.warm) .ct-days button {
@@ -3057,7 +3057,7 @@ html.dark .ct-more { border-color: #3e4967; border-radius: 14px; background: #17
 }
 html.dark:where(.warm) .ct-more { border-color: #4a515b; background: #1e2228; color: #dee4eb
 }
-html.dark .ct-more li { border-radius: 8px
+html.dark .ct-more li, html.dark .ct-heads { border-radius: 8px
 }
 html.dark .ct-days button { border-color: #3e4967; border-radius: 10px; color: #dee2eb
 }
@@ -6178,6 +6178,11 @@ html.dark #tt-drive-time { color-scheme: dark; }
         let clNow = '', clOpen = '', clDayPick = null; // the subtab showing, the lesson opened in a timetable, and the day picked on the phone
 
         const clStem = t => (/^(SS|Hist|Geog|EL for)/.test(t) ? 'Hum' : /^(H?CL|ML)/.test(t) ? 'MTL' : t.replace(/ G\d.*$/, ''));
+        // The timetable keeps the initials; an opened lesson spells its subject out. Any not listed stay as they are
+        const CL_FULL = { AM: 'Additional Mathematics', EM: 'Mathematics', Math: 'Mathematics', MTL: 'Mother Tongue', HCL: 'Higher Chinese Language', EL: 'English', SS: 'Social Studies', PE: 'Physical Education', CH: 'Combined Humanities', 'Comb SCHEM': 'Science (Chemistry)', 'Comb SPHY': 'Science (Physics)', NFS: 'Nutrition & Food Science', FCE: 'Food & Consumer Education', Sci: 'Science', Hum: 'Humanities' };
+        const clFull = t => t.split(' / ').map(x => { const [, s, level] = x.match(/^(.*?)( G\d.*)?$/); return CL_FULL[s] ? CL_FULL[s] + (level || '') : x; }).join(' / ');
+        // Which group a teacher takes, with its level when the group's own name does not say it
+        const clGroup = x => { const g = (x[0].match(/G\d(\/G\d)?/) || [''])[0]; return [x[3], g && !x[3].includes(g) ? (x[3] ? `(${g})` : g) : ''].filter(Boolean).join(' '); };
         function clTimesHtml(name) {
             const t = clTimes()[name], phone = document.body.classList.contains('mobile-view-mode'), today = getToday().getDay() - 1;
             const day = clDayPick ?? (today >= 0 && today < 5 ? today : 0), at = p => (p ? periodStart(p) : '07:40'), span = c => `${at(c[1])}–${at(c[1] + c[2])}`;
@@ -6190,7 +6195,12 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 if (g.length === 2) return g.map(x => `<span>${escapeHtml([x[0] === g[0][0] && x[0] === g[1][0] ? x[3] || x[0] : x[0], x[2]].join(' · '))}</span>`).join('');
                 return `<span>${g.length} groups</span>${mine ? `<span>${escapeHtml(mine[0])}</span>` : ''}`;
             };
-            const more = c => `<div class="ct-more"><h3>${DAY_NAMES[c[0]]} ${span(c)} <b>${escapeHtml(label(c[3]))}</b></h3><ul>${c[3].map(x => `<li class="${x[4] ? tint(c) : ''}"><b>${escapeHtml(x[0])}</b><span>${escapeHtml(x[1] || '–')}</span><span class="ct-where"><span>${escapeHtml(x[2])}</span><span>${escapeHtml(x[3])}</span></span></li>`).join('')}</ul></div>`;
+            const more = c => {
+                const g = c[3], row = x => `<li class="${x[4] ? tint(c) : ''}">`;
+                return `<div class="ct-more"><h3>${DAY_NAMES[c[0]]} ${span(c)} <b>${escapeHtml(clFull(label(g)))}</b></h3>` + (g.length === 1
+                    ? `<ul class="ct-one">${row(g[0])}<span><b>Teacher:</b> ${escapeHtml(g[0][1] || '–')}</span><span><b>Classroom:</b> ${escapeHtml(g[0][2] || '–')}</span></li></ul></div>`
+                    : `<div class="ct-heads"><b>Teacher:</b><b>Classroom:</b><b>Group:</b></div><ul>${g.map(x => `${row(x)}<span>${escapeHtml(x[1] || '–')}</span><span>${escapeHtml(x[2] || '–')}</span><span>${escapeHtml(clGroup(x))}</span></li>`).join('')}</ul></div>`);
+            };
             const key = c => `${c[0]}-${c[1]}`, cell = c => `<button type="button" class="ct-cell ${tint(c)}" data-lesson="${key(c)}" aria-expanded="${clOpen === key(c)}" ${tint(c) ? 'data-me' : ''}><b>${escapeHtml(label(c[3]))}</b>${lines(c[3])}</button>`;
             if (phone) return `<div class="ct-days" role="tablist" aria-label="Day">${DAY_NAMES.slice(0, 5).map((d, i) => `<button type="button" role="tab" data-day="${i}" aria-selected="${i === day}" aria-label="${d}">${d.slice(0, 3)}</button>`).join('')}</div>
                 <ul class="ct-list"><li><i>${at(0)}</i><div class="ct-rest">Assembly</div></li>${t.cells.filter(c => c[0] === day).map(c => `<li><i>${at(c[1])}<br>${at(c[1] + c[2])}</i>${c[3][0][0] === 'Recess' ? '<div class="ct-rest">Recess</div>' : cell(c)}</li>${clOpen === key(c) ? `<li>${more(c)}</li>` : ''}`).join('')}</ul>`;
