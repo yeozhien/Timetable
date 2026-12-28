@@ -3854,6 +3854,31 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
 }
 #tt-menu [hidden], #tt-menu #tt-remind-say:empty { display: none; }
 #tt-menu #tt-remind-say { padding: 0 6px; }
+
+#tt-drive { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; border: 0; border-radius: 20px; padding: 20px; overflow: auto; background: #ffffff; color: #0f172a; font-size: 16px; line-height: 1.5; }
+#tt-drive::backdrop { background: rgb(15 23 42 / .55); }
+#tt-drive [hidden] { display: none !important; }
+#tt-drive .dr-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#tt-drive h2 { font-size: 22px; font-weight: 800; }
+#tt-drive p { margin: 6px 0 12px; }
+#tt-drive ol { list-style: decimal; padding-left: 24px; } #tt-drive li { margin-bottom: 14px; padding-left: 4px; }
+#tt-drive .dr-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+#tt-drive button, #tt-drive .dr-row a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 12px; padding: 0 16px; background: #e2e8f0; color: #0f172a; font-weight: 700; text-decoration: none; }
+#tt-drive button:hover, #tt-drive .dr-row a:hover { background: #cbd5e1; }
+#tt-drive .dr-main { background: #1d4ed8; color: #ffffff; } #tt-drive .dr-main:hover { background: #1e40af; }
+#tt-drive button:disabled { opacity: .6; }
+#tt-drive #tt-drive-shut { padding: 0; font-size: 24px; }
+#tt-drive label { display: block; margin: 8px 0 4px; font-size: 14px; font-weight: 600; }
+#tt-drive input { display: block; width: 100%; min-height: 46px; border: 1px solid #64748b; border-radius: 12px; padding: 8px 12px; background: #ffffff; color: #0f172a; font-size: 16px; }
+#tt-drive .dr-error { color: #b91c1c; font-weight: 600; } #tt-drive .dr-error:empty { display: none; }
+#tt-drive :focus-visible { outline: 3px solid #60a5fa; outline-offset: 1px; }
+html.dark #tt-drive { background: #111827; color: #e5e7eb; }
+html.dark #tt-drive :is(button, .dr-row a) { background: #334155; color: #f1f5f9; } html.dark #tt-drive :is(button, .dr-row a):hover { background: #475569; }
+html.dark #tt-drive .dr-row button.dr-main { background: #1d4ed8; color: #ffffff; } html.dark #tt-drive .dr-row button.dr-main:hover { background: #1e40af; }
+html.dark #tt-drive input { border-color: #94a3b8; background: #1f2937; color: #f1f5f9; }
+html.dark #tt-drive .dr-error { color: #fca5a5; }
+/* The account button takes room on narrower computers, so the name and tabs sit a little tighter */
+@media (min-width: 1200px) and (max-width: 1439px) { body:not(.mobile-view-mode) #brand h1 { font-size: 15px; white-space: nowrap; } body:not(.mobile-view-mode) #brand { gap: 8px; } body:not(.mobile-view-mode) #sub-nav button { padding-left: 8px; padding-right: 8px; } body:not(.mobile-view-mode) #area-nav button { padding-left: 8px; padding-right: 8px; white-space: nowrap; } }
 </style>
 </head>
 <body class="text-slate-800 font-sans antialiased selection:bg-fuchsia-100 selection:text-fuchsia-900 min-h-screen flex flex-col">
@@ -3874,6 +3899,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             <p>In the timetable on Claude, press <b>Copy for website</b>, then paste it all here. You only do this once.</p>
             <label for="tt-bring-text">Your timetable data</label>
             <textarea id="tt-bring-text" rows="6" spellcheck="false" required></textarea>
+            <label for="tt-bring-file">Or choose a backup file</label>
+            <input id="tt-bring-file" type="file" accept=".txt,text/plain">
             <p id="tt-bring-error" class="tt-error" role="alert"></p>
             <button type="submit">Bring it in</button>
             <button type="button" id="tt-bring-cancel" class="tt-plain" hidden>Cancel</button>
@@ -3886,10 +3913,34 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         <button type="button" id="tt-remind-btn">Turn on notifications here</button>
         <button type="button" id="tt-remind-test" hidden>Send a test notification</button>
         <p id="tt-remind-say" role="status"></p>
+        <button type="button" id="tt-drive-btn">Google Drive backup</button>
         <button type="button" id="tt-backup">Download a backup</button>
         <button type="button" id="tt-again">Bring in data again</button>
         <button type="button" id="tt-signout">Sign out on this device</button>
     </div>
+    <dialog id="tt-drive" aria-labelledby="tt-drive-title">
+        <div class="dr-top"><h2 id="tt-drive-title">Google Drive backup</h2><button type="button" id="tt-drive-shut" aria-label="Close">&times;</button></div>
+        <p id="tt-drive-state" role="status"></p>
+        <div id="tt-drive-on" class="dr-row">
+            <button type="button" id="tt-drive-now" class="dr-main">Back up now</button>
+            <button type="button" id="tt-drive-redo">Set up again</button>
+            <button type="button" id="tt-drive-off">Turn off</button>
+        </div>
+        <form id="tt-drive-form">
+            <p>You do this once, on a computer. After that, a backup goes to your Drive each day you open this website, if anything has changed.</p>
+            <ol>
+                <li><b>Copy the script.</b> It is a short set of instructions that saves your backups. Treat it like a password and do not share it.<div class="dr-row"><button type="button" id="tt-drive-copy" class="dr-main">Copy script</button></div></li>
+                <li><b>Open Google Apps Script</b> with the Google account that should keep the backups.<div class="dr-row"><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Open Google Apps Script</a></div></li>
+                <li>Delete the words already in the box, <b>paste the script</b> and press Ctrl+S to save.</li>
+                <li>At the top right, choose <b>Deploy</b>, then <b>New deployment</b>. Click the gear beside “Select type” and choose <b>Web app</b>.</li>
+                <li>Set <b>Execute as</b> to <b>Me</b> and <b>Who has access</b> to <b>Anyone</b>, then press <b>Deploy</b>.</li>
+                <li>Press <b>Authorise access</b> and pick your account. Google may warn that the app is not verified, because the script is your own. Choose <b>Advanced</b>, then <b>Go to</b> your project, then <b>Allow</b>.</li>
+                <li>Copy the <b>Web app URL</b> and paste it here.<label for="tt-drive-url">Web app URL</label><input id="tt-drive-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" required></li>
+            </ol>
+            <p id="tt-drive-error" class="dr-error" role="alert"></p>
+            <div class="dr-row"><button type="submit" class="dr-main">Save and back up now</button></div>
+        </form>
+    </dialog>
     <script>
         // Choose the layout before anything is drawn, so a phone never flashes the web version
         (function () {
@@ -9724,6 +9775,7 @@ window.addEventListener('load', showSow);
             if (dirty.size) wait(50); else status('ok', 'Saved on all your devices');
             if (setup) { location.reload(); return true; }
             if (news) refresh(); else tellMum();
+            clearTimeout(driveDue.t); driveDue.t = setTimeout(driveDue, 3000);
             return true;
         }
 
@@ -10061,6 +10113,7 @@ window.addEventListener('load', showSow);
             localStorage.setItem('setup', JSON.stringify(d.setup));
             flush().finally(() => location.reload());
         }
+        $('tt-bring-file').onchange = async e => { const f = e.target.files[0]; if (f) $('tt-bring-text').value = await f.text(); };
         $('tt-bring').onsubmit = e => { e.preventDefault(); bringIn($('tt-bring-text').value, $('tt-bring-error')); };
 
         // ---- Account menu ----
@@ -10069,13 +10122,115 @@ window.addEventListener('load', showSow);
         document.addEventListener('click', e => { if (!e.target.closest('#tt-menu')) { menu.hidden = true; $('tt-account').setAttribute('aria-expanded', 'false'); } });
         document.addEventListener('keydown', e => { if (e.key === 'Escape') menu.hidden = true; });
         $('tt-backup').onclick = () => {
-            const data = Object.fromEntries(names().filter(k => k !== 'setup' && !LOCAL.test(k)).map(k => [k, localStorage.getItem(k)]));
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob(['TIMETABLE:' + JSON.stringify({ setup: JSON.parse(localStorage.getItem('setup')), data })], { type: 'text/plain' }));
+            a.href = URL.createObjectURL(new Blob([backupText()], { type: 'text/plain' }));
             a.download = `timetable-backup-${toISODate(new Date())}.txt`;
             a.click();
             setTimeout(() => URL.revokeObjectURL(a.href), 5000);
         };
+
+        // ---- Google Drive: a copy goes to a script in your own Drive, once a day and only when something changed ----
+        // The link and key live with your saved data, never in this page
+        const driveScript = key => `// Keeps copies of the timetable website in the Drive folder "Timetable backups"
+const KEY = '${key}';
+const KEEP = 60; // older copies go to the bin
+
+function doPost(e) {
+  const say = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  const lock = LockService.getScriptLock();
+  try {
+    const d = JSON.parse(e.postData.contents);
+    if (d.key !== KEY) return say({ ok: false, why: 'key' });
+    if (!/^\\d{4}-\\d\\d-\\d\\d( \\d{4})?$/.test(d.name) || typeof d.text !== 'string' || d.text.indexOf('TIMETABLE:') !== 0) return say({ ok: false, why: 'data' });
+    lock.waitLock(20000);
+    const folder = backupFolder(), name = 'timetable-backup-' + d.name + '.txt', same = folder.getFilesByName(name);
+    if (same.hasNext()) same.next().setContent(d.text); else folder.createFile(name, d.text, 'text/plain');
+    const all = [], files = folder.getFiles();
+    while (files.hasNext()) { const f = files.next(); if (/^timetable-backup-\\d{4}-/.test(f.getName())) all.push(f); }
+    all.sort((a, b) => (a.getName() < b.getName() ? 1 : -1)).slice(KEEP).forEach(f => f.setTrashed(true));
+    return say({ ok: true });
+  } catch (x) {
+    return say({ ok: false, why: String(x) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function backupFolder() {
+  const kept = PropertiesService.getScriptProperties(), id = kept.getProperty('folder');
+  if (id) try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) {}
+  const made = DriveApp.createFolder('Timetable backups');
+  kept.setProperty('folder', made.getId());
+  return made;
+}
+`;
+        const DRIVE_URL = /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/exec$/;
+        const backupText = () => 'TIMETABLE:' + JSON.stringify({ setup: JSON.parse(localStorage.getItem('setup')), data: Object.fromEntries(names().filter(k => k !== 'setup' && !LOCAL.test(k) && !/^drive-/.test(k)).sort().map(k => [k, localStorage.getItem(k)])) });
+        const sumOf = s => { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + s.length; };
+        const readDrive = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+        const driveOn = () => { const d = readDrive('drive-backup'); return d.key && DRIVE_URL.test(d.url || '') ? d : null; };
+        const pad2 = n => String(n).padStart(2, '0'), dayOf = t => { const d = new Date(t); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+        const whenOf = t => new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+        let driving = false, driveFailed = 0, driveWhy = '';
+        const DRIVE_WHY = { key: 'The script in your Drive has an older key. Choose Set up again and paste the new script.', away: 'Google did not answer. Check your connection, and that Who has access is set to Anyone.' };
+        async function driveSend(byHand, to) {
+            const d = to || driveOn();
+            if (!d || driving) return false;
+            const text = backupText(), sum = sumOf(text), now = new Date();
+            driving = true; drawDrive();
+            let r;
+            try {
+                const res = await fetch(d.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: d.key, name: dayOf(now) + (byHand ? ` ${pad2(now.getHours())}${pad2(now.getMinutes())}` : ''), text }) });
+                r = await res.json();
+            } catch (e) { r = { why: 'away' }; }
+            driving = false;
+            driveFailed = r.ok ? 0 : Date.now();
+            driveWhy = r.ok ? '' : DRIVE_WHY[r.why] || 'Google could not save the backup. Try again later.';
+            if (r.ok) localStorage.setItem('drive-last', JSON.stringify({ at: Date.now(), day: dayOf(now), sum }));
+            drawDrive();
+            return !!r.ok;
+        }
+        // Checked each time this device is up to date
+        function driveDue() {
+            const last = readDrive('drive-last');
+            drawDrive();
+            if (!driveOn() || !uid || !window.ttReady || dirty.size || driving || last.day === dayOf(Date.now()) || Date.now() - driveFailed < 1800000) return;
+            if (last.sum !== sumOf(backupText())) driveSend(false);
+        }
+        let driveSetup = false;
+        function drawDrive() {
+            const on = !!driveOn(), last = readDrive('drive-last');
+            $('tt-drive-btn').textContent = on ? (driveWhy ? 'Google Drive backup: needs a look' : 'Google Drive backup: on') : 'Google Drive backup';
+            $('tt-drive-state').textContent = driving ? 'Backing up…' : driveWhy && on ? driveWhy : on ? (last.at ? `On. Last backup: ${whenOf(last.at)}. Look in the Drive folder “Timetable backups”.` : 'On. No backup yet.') : 'Not set up yet.';
+            $('tt-drive-on').hidden = !on;
+            $('tt-drive-form').hidden = on && !driveSetup;
+            $('tt-drive-now').disabled = driving;
+            $('tt-drive-form').querySelector('[type="submit"]').disabled = driving;
+        }
+        $('tt-drive-btn').onclick = () => { menu.hidden = true; driveSetup = false; $('tt-drive-error').textContent = ''; $('tt-drive-url').value = ''; drawDrive(); $('tt-drive').showModal(); };
+        $('tt-drive-shut').onclick = () => $('tt-drive').close();
+        $('tt-drive').onclick = e => { if (e.target === $('tt-drive')) { const b = $('tt-drive').getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) $('tt-drive').close(); } };
+        $('tt-drive-now').onclick = () => driveSend(true);
+        $('tt-drive-redo').onclick = () => { driveSetup = true; drawDrive(); $('tt-drive-copy').focus(); };
+        $('tt-drive-off').onclick = () => { if (!confirm('Turn off the Google Drive backup? Copies already in your Drive stay there.')) return; localStorage.removeItem('drive-backup'); localStorage.removeItem('drive-last'); driveWhy = ''; drawDrive(); };
+        const driveKey = () => { const d = readDrive('drive-backup'); if (d.key) return d.key; const key = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('drive-backup', JSON.stringify({ key })); return key; };
+        $('tt-drive-copy').onclick = async () => {
+            const ok = await copyText(driveScript(driveKey()));
+            $('tt-drive-copy').textContent = ok === false ? 'Not copied, try again' : 'Copied';
+            setTimeout(() => { $('tt-drive-copy').textContent = 'Copy script'; }, 2500);
+        };
+        $('tt-drive-form').onsubmit = async e => {
+            e.preventDefault();
+            const say = $('tt-drive-error'), url = $('tt-drive-url').value.trim();
+            say.textContent = '';
+            if (!DRIVE_URL.test(url)) { say.textContent = 'That is not the Web app URL. It starts with https://script.google.com/ and ends with /exec.'; return; }
+            const d = { url, key: driveKey() };
+            if (!await driveSend(true, d)) { say.textContent = driveWhy; if (!driveOn()) driveWhy = ''; return; }
+            localStorage.setItem('drive-backup', JSON.stringify(d));
+            driveSetup = false;
+            drawDrive();
+        };
+        drawDrive();
         $('tt-again').onclick = () => { menu.hidden = true; $('tt-bring-cancel').hidden = false; screen('bring'); };
         $('tt-bring-cancel').onclick = () => screen('');
         $('tt-signout').onclick = async () => {
