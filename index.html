@@ -5948,7 +5948,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const taught = RECURRING_CLASSES.filter(c => c.sowSubject), form = [...new Set(RECURRING_CLASSES.map(c => c.className))].filter(n => n && !taught.some(c => c.className === n)).map(n => ({ className: n, title: n, form: true }));
             return [...new Map(taught.map(c => [c.title, c])).values(), ...form].sort((a, b) => a.className.localeCompare(b.className));
         };
-        const clParts = c => [...(c.form ? [['names', 'Names']] : [['homework', 'Homework'], ['assessment', 'Assessment']]), ...(clTimes()[c.className] ? [['times', 'Timetable']] : [])];
+        const clParts = c => [...(c.form ? [['names', 'Student List']] : [['homework', 'Homework'], ['assessment', 'Assessment']]), ...(clTimes()[c.className] ? [['times', 'Timetable']] : [])];
         let clNow = '', clOpen = '', clDayPick = null; // the subtab showing, the lesson opened in a timetable, and the day picked on the phone
 
         const clStem = t => (/^(SS|Hist|Geog|EL for)/.test(t) ? 'Hum' : /^(H?CL|ML)/.test(t) ? 'MTL' : t.replace(/ G\d.*$/, ''));
