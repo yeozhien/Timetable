@@ -22,7 +22,7 @@
     // Everything saved here sits under "tt:" so it never mixes with other pages on the same address
     (function () {
         const real = window.localStorage, P = 'tt:';
-        const LOCAL = /^(theme|view-mode|sow-subject|lesson-closed|ai-ideas|classes-tab)$|^lswt-/; // choices that belong to this device
+        const LOCAL = /^(theme|view-mode|sow-subject|lesson-closed|ai-ideas|classes-tab|classes-part)$|^lswt-/; // choices that belong to this device
         let ts = {};
         try { ts = JSON.parse(real.getItem('ttsync:ts')) || {}; } catch (e) {}
         const keepTs = () => { try { real.setItem('ttsync:ts', JSON.stringify(ts)); } catch (e) {} };
@@ -1532,6 +1532,29 @@
         .cl-table td:has([data-s="1"]) { background: #dcfce7; }
         .cl-table td:has([data-s="2"]) { background: #fef3c7; }
         .cl-table td:has([data-s="3"]) { background: #fee2e2; }
+        .cl-parts { display: flex; gap: 6px; margin-top: 12px; border-bottom: 1px solid #cbd5e1; }
+        :where(html.warm) .cl-parts {
+            border-bottom-color: #c6d1e0;
+}
+        .cl-parts button { min-height: 44px; border-bottom: 3px solid transparent; padding: 6px 14px; color: #334155; font-size: 15px; font-weight: 600; }
+        .cl-parts button:hover { background: #f1f5f9; }
+        :where(html.warm) .cl-parts button:hover {
+            background: #f0f4fa;
+}
+        .cl-parts button[aria-selected="true"] { border-bottom-color: #1e40af; color: #1e3a8a; font-weight: 700; }
+        :where(html.warm) .cl-parts button[aria-selected="true"] {
+            border-bottom-color: #2258b4;
+            color: #153c7f;
+}
+        body.mobile-view-mode .cl-parts button { flex: 1; }
+        .cl-score input { display: block; width: 100%; height: 44px; background: transparent; color: #0f172a; font-size: 16px; font-weight: 600; text-align: center; scroll-margin: 170px 0 60px 240px; }
+        .cl-score input:hover { background: #f1f5f9; }
+        :where(html.warm) .cl-score input:hover {
+            background: #f0f4fa;
+}
+        .cl-score input:focus { outline: 3px solid #2563eb; outline-offset: -3px; background: #eff6ff; }
+        .cl-score input[data-over] { background: #fee2e2; color: #7f1d1d; }
+        body.mobile-view-mode .cl-score input { scroll-margin-left: 150px; }
         #cl-panel { position: relative; }
         body.mobile-view-mode .cl-menu { scroll-margin-bottom: 84px; }
         .cl-menu { position: absolute; z-index: 20; width: 150px; border: 1px solid #cbd5e1; border-radius: 14px; background: #ffffff; padding: 6px; box-shadow: 0 12px 28px rgb(15 23 42 / .22); }
@@ -2939,6 +2962,36 @@ html.dark .cl-table td:has([data-s="1"]) { background: #215031
 html.dark .cl-table td:has([data-s="2"]) { background: #574d24
 }
 html.dark .cl-table td:has([data-s="3"]) { background: #4e2020
+}
+html.dark .cl-parts { border-bottom-color: #3e4967
+}
+html.dark:where(.warm) .cl-parts { border-bottom-color: #4a515b
+}
+html.dark .cl-parts button { border-bottom-color: transparent; color: #cad1df
+}
+html.dark:where(.warm) .cl-parts button { color: #cad4df
+}
+html.dark .cl-parts button:hover { background: #252e47
+}
+html.dark:where(.warm) .cl-parts button:hover { background: #2d323a
+}
+html.dark .cl-parts button[aria-selected="true"] { border-bottom-color: #1e40af; color: #b1c1ee
+}
+html.dark:where(.warm) .cl-parts button[aria-selected="true"] { border-bottom-color: #4a6284; color: #b1cdee
+}
+html.dark .cl-score input { background: transparent; color: #dee2eb
+}
+html.dark:where(.warm) .cl-score input { color: #dee4eb
+}
+html.dark .cl-score input:hover { background: #252e47
+}
+html.dark:where(.warm) .cl-score input:hover { background: #2d323a
+}
+html.dark .cl-score input:focus { outline-color: #2563eb; background: #1e3049
+}
+html.dark:where(.warm) .cl-score input:focus { outline-color: #6ca4e5; background: #292f39
+}
+html.dark .cl-score input[data-over] { background: #4e2020; color: #eeb4b4
 }
 html.dark .cl-menu { border-color: #3e4967; border-radius: 14px; background: #171e33
 }
@@ -5784,19 +5837,21 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         // ---- Classes: who has handed in what. Homework set in a lesson comes in as a column by itself ----
         const MARKS = { 1: ['✓', 'Handed in'], 2: ['Late', 'Late'], 3: ['✗', 'Not handed in'] };
         let clTitle = localStorage.getItem('classes-tab') || '', clForm = '', clEdit = '';
+        let clPart = localStorage.getItem('classes-part') === 'assessment' ? 'assessment' : 'homework';
         const clPast = {}; // what each class looked like before every change made since the page was opened
         const clClasses = () => [...new Map(RECURRING_CLASSES.filter(c => c.sowSubject).map(c => [c.title, c])).values()].sort((a, b) => a.className.localeCompare(b.className));
         function clRead() {
             let d = {};
             try { d = JSON.parse(localStorage.getItem('class-list:' + clTitle)) || {}; } catch (e) {}
-            return { students: d.students || [], tasks: d.tasks || [], marks: d.marks || {} };
+            return { ...d, students: d.students || [], tasks: d.tasks || [], marks: d.marks || {}, tests: d.tests || [], scores: d.scores || {} };
         }
         // Every change starts from what is saved now, as another device may have added to it
-        function clChange(edit) {
+        function clChange(edit, quiet) {
             const key = 'class-list:' + clTitle, d = clRead(), was = JSON.stringify(d);
             edit(d);
             try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) { alert('This could not be saved.'); return; }
-            if (JSON.stringify(d) !== was) (clPast[key] = clPast[key] || []).push(was);
+            if (JSON.stringify(d) !== was) (clPast[key] = clPast[key] || []).push([was, clPart]);
+            if (quiet) return;
             drawClasses();
         }
         const clId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -5807,13 +5862,23 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             ...d.tasks.map(t => ({ ...t, sort: t.due || t.added }))
         ].sort((a, b) => b.sort.localeCompare(a.sort));
 
+        // Assessments: marks are typed in; the average leaves out anything that is not a number, such as AB
+        const clNumber = v => (/^\d+(\.\d+)?$/.test(v || '') ? Number(v) : null);
+        const clTests = d => d.tests.slice().sort((a, b) => (b.date || b.added).localeCompare(a.date || a.added));
+        function clStats(d, t) {
+            const got = d.students.map(s => (d.scores[s.id] || {})[t.id]).filter(Boolean), nums = got.map(clNumber).filter(n => n !== null);
+            return `<span class="cl-sub" aria-label="${got.length} of ${d.students.length} filled in">${got.length}/${d.students.length}</span><span class="cl-sub">${nums.length ? `Average ${Math.round(nums.reduce((a, b) => a + b, 0) / nums.length * 10) / 10}` : 'No average yet'}</span>`;
+        }
+        const clOver = (v, t) => t.total && clNumber(v) !== null && clNumber(v) > t.total;
+
         function drawClasses(focus) {
             const all = clClasses(), panel = document.getElementById('cl-panel');
             if (!all.length) { panel.innerHTML = '<p>No classes in the timetable yet</p>'; return; }
             if (!all.some(c => c.title === clTitle)) clTitle = all[0].title;
             document.getElementById('cl-tabs').innerHTML = all.map(c => `<button type="button" role="tab" data-class="${escapeHtml(c.title)}" aria-selected="${c.title === clTitle}" title="${escapeHtml(c.title)}">${escapeHtml(c.className)}</button>`).join('');
-            const cls = all.find(c => c.title === clTitle), d = clRead(), cols = clColumns(d), old = panel.querySelector('.cl-wrap'), at = old && old.dataset.of === clTitle ? [old.scrollLeft, old.scrollTop] : [0, 0];
+            const cls = all.find(c => c.title === clTitle), d = clRead(), exam = clPart === 'assessment', cols = exam ? clTests(d) : clColumns(d), old = panel.querySelector('.cl-wrap'), at = old && old.dataset.of === clTitle + clPart ? [old.scrollLeft, old.scrollTop] : [0, 0];
             const task = clForm.startsWith('task:') ? d.tasks.find(t => 'task:' + t.id === clForm) : null;
+            const test = clForm.startsWith('test:') ? d.tests.find(t => 'test:' + t.id === clForm) : null;
             const names = clForm === 'names' || !d.students.length;
             const form = clForm === 'task' || task ? `
                 <form class="cl-form" data-form="task">
@@ -5821,6 +5886,12 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     <label class="short">Assigned<input name="added" type="date" value="${task ? escapeHtml(task.added) : toISODate(getToday())}"></label>
                     <label class="short">Due date<input name="due" type="date" value="${task ? escapeHtml(task.due || '') : ''}"></label>
                     <button class="cl-btn main">Save</button><button type="button" class="cl-btn" data-do="close">Cancel</button>${task ? '<button type="button" class="cl-btn bad" data-do="drop-task">Delete</button>' : ''}
+                </form>` : clForm === 'test' || test ? `
+                <form class="cl-form" data-form="test">
+                    <label>Assessment<input name="title" maxlength="80" autocomplete="off" value="${test ? escapeHtml(test.title) : ''}"></label>
+                    <label class="short">Date<input name="date" type="date" value="${test ? escapeHtml(test.date || '') : toISODate(getToday())}"></label>
+                    <label class="short">Total marks<input name="total" type="number" min="1" max="1000" step="any" inputmode="decimal" value="${test && test.total ? test.total : ''}"></label>
+                    <button class="cl-btn main">Save</button><button type="button" class="cl-btn" data-do="close">Cancel</button>${test ? '<button type="button" class="cl-btn bad" data-do="drop-test">Delete</button>' : ''}
                 </form>` : names ? `
                 <form class="cl-form" data-form="names">
                     <label>Student names, one on each line<textarea name="names" rows="5" autocomplete="off"></textarea></label>
@@ -5828,6 +5899,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     <p>You can paste a whole list. Enter adds the names, Ctrl + Enter starts a new line.</p>
                 </form>` : '';
             const head = cols.map(c => {
+                if (exam) return `<th scope="col"><button type="button" class="cl-title" data-test="${escapeHtml(c.id)}" aria-label="Edit ${escapeHtml(c.title)}">${escapeHtml(c.title)}</button>
+                    <span class="cl-sub">${c.date ? clDay(c.date) : 'No date'}</span><span class="cl-sub">${c.total ? `Out of ${c.total}` : 'No total marks'}</span><span data-stats="${escapeHtml(c.id)}">${clStats(d, c)}</span></th>`;
                 const got = d.students.map(s => (d.marks[s.id] || {})[c.id]), done = got.filter(v => v === 1 || v === 2).length;
                 return `<th scope="col">${c.from ? `<span class="cl-title">${escapeHtml(c.title)}</span>` : `<button type="button" class="cl-title" data-task="${escapeHtml(c.id)}" aria-label="Edit ${escapeHtml(c.title)}">${escapeHtml(c.title)}</button>`}
                     <span class="cl-sub">Assigned ${clDay(c.from || c.added)}</span><span class="cl-sub">${c.due ? `Due ${clDay(c.due)}` : 'No due date'}</span><span class="cl-sub" aria-label="${done} of ${d.students.length} handed in">${done}/${d.students.length}</span>
@@ -5836,16 +5909,18 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const rows = d.students.map((s, i) => `<tr><th scope="row" class="cl-name">${clEdit === s.id
                 ? `<form data-form="rename"><input name="name" maxlength="80" autocomplete="off" aria-label="Name" value="${escapeHtml(s.name)}"><button class="cl-btn main">Save</button><button type="button" class="cl-btn bad" data-do="drop-name">Remove</button></form>`
                 : `<button type="button" data-name="${s.id}" aria-label="Edit ${escapeHtml(s.name)}"><i>${i + 1}</i><span>${escapeHtml(s.name)}</span></button>`}</th>${cols.map(c => {
+                    if (exam) { const v = (d.scores[s.id] || {})[c.id] || ''; return `<td class="cl-score"><input data-score="${s.id}" data-col="${escapeHtml(c.id)}" value="${escapeHtml(v)}" maxlength="8" inputmode="decimal" autocomplete="off" ${clOver(v, c) ? 'data-over title="More than the total marks"' : ''} aria-label="${escapeHtml(s.name)}, ${escapeHtml(c.title)}"></td>`; }
                     const v = (d.marks[s.id] || {})[c.id] || 0;
                     return `<td><button type="button" class="cl-mark" data-s="${v}" data-mark="${s.id}" data-col="${escapeHtml(c.id)}" aria-label="${escapeHtml(s.name)}, ${escapeHtml(c.title)}: ${v ? MARKS[v][1] : 'Not marked'}">${v ? MARKS[v][0] : '–'}</button></td>`;
                 }).join('')}</tr>`).join('');
             panel.innerHTML = `
                 <div class="cl-head"><h2>${escapeHtml(cls.title)}<small>${d.students.length} ${d.students.length === 1 ? 'student' : 'students'}</small></h2>
-                    <button type="button" class="cl-btn" data-do="undo" ${(clPast['class-list:' + clTitle] || []).length ? '' : 'disabled'}>Undo</button>${d.students.length ? '<button type="button" class="cl-btn" data-do="names">+ Add students</button>' : ''}<button type="button" class="cl-btn main" data-do="task">+ Add assignment</button></div>
+                    <button type="button" class="cl-btn" data-do="undo" ${(clPast['class-list:' + clTitle] || []).length ? '' : 'disabled'}>Undo</button>${d.students.length ? '<button type="button" class="cl-btn" data-do="names">+ Add students</button>' : ''}<button type="button" class="cl-btn main" data-do="${exam ? 'test' : 'task'}">${exam ? '+ Add assessment' : '+ Add assignment'}</button></div>
+                <div class="cl-parts" role="tablist" aria-label="${escapeHtml(cls.className)}">${[['homework', 'Homework'], ['assessment', 'Assessment']].map(([k, t]) => `<button type="button" role="tab" data-part="${k}" aria-selected="${clPart === k}">${t}</button>`).join('')}</div>
                 ${form}
-                ${d.students.length && cols.length ? `<div class="cl-key"><span>Click a box to change it:</span>${[1, 2, 3].map(v => `<span><b class="cl-dot" data-s="${v}">${MARKS[v][0]}</b>${v === 2 ? 'Handed in late' : MARKS[v][1]}</span>`).join('')}</div>` : ''}
-                ${d.students.length || cols.length ? `<div class="cl-wrap" data-of="${escapeHtml(clTitle)}"><table class="cl-table"><thead><tr><th scope="col" class="cl-name">Name</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : ''}
-                ${d.students.length && !cols.length ? '<p class="mt-3 text-sm text-slate-700">No assignments yet. Homework you set in a lesson shows here by itself.</p>' : ''}`;
+                ${exam && d.students.length && cols.length ? '<p class="cl-key">Type a mark, then press Enter for the next student. AB for absent.</p>' : d.students.length && cols.length ? `<div class="cl-key"><span>Click a box to change it:</span>${[1, 2, 3].map(v => `<span><b class="cl-dot" data-s="${v}">${MARKS[v][0]}</b>${v === 2 ? 'Handed in late' : MARKS[v][1]}</span>`).join('')}</div>` : ''}
+                ${d.students.length || cols.length ? `<div class="cl-wrap" data-of="${escapeHtml(clTitle + clPart)}"><table class="cl-table"><thead><tr><th scope="col" class="cl-name">Name</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+                ${d.students.length && !cols.length ? `<p class="mt-3 text-sm text-slate-700">${exam ? 'No assessments yet' : 'No assignments yet. Homework you set in a lesson shows here by itself.'}</p>` : ''}`;
             const box = panel.querySelector('.cl-wrap');
             if (box) [box.scrollLeft, box.scrollTop] = at;
             const to = focus && panel.querySelector(focus);
@@ -5863,6 +5938,28 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 drawClasses();
                 document.querySelector('#cl-tabs [aria-selected="true"]').focus();
             };
+            // Marks save as each box is left, without redrawing, so the next box keeps its place
+            panel.addEventListener('input', e => { if (e.target.dataset.score) panel.querySelector('[data-do=undo]').disabled = false; });
+            panel.addEventListener('change', e => {
+                const x = e.target.dataset, v = x.score && e.target.value.trim().toUpperCase();
+                if (!x.score) return;
+                e.target.value = v;
+                clChange(d => { const m = d.scores[x.score] = d.scores[x.score] || {}; if (v) m[x.col] = v; else delete m[x.col]; }, true);
+                const d = clRead(), t = d.tests.find(y => y.id === x.col);
+                if (!t) return drawClasses();
+                e.target.toggleAttribute('data-over', !!clOver(v, t));
+                e.target.title = clOver(v, t) ? 'More than the total marks' : '';
+                [...panel.querySelectorAll('[data-stats]')].find(y => y.dataset.stats === x.col).innerHTML = clStats(d, t);
+            });
+            panel.addEventListener('focusin', e => { if (e.target.dataset.score) e.target.select(); });
+            panel.addEventListener('keydown', e => {
+                const step = { Enter: 1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+                if (!e.target.dataset.score || !step || e.isComposing) return;
+                e.preventDefault();
+                const all = [...panel.querySelectorAll('[data-score]')].filter(y => y.dataset.col === e.target.dataset.col), to = all[all.indexOf(e.target) + step];
+                if (to) { to.focus({ preventScroll: true }); to.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else e.target.blur();
+            });
+
             // "Apply" on a column opens its choices; it sits outside the scrolling table so it is never cut off
             let menuFrom = null, menuAt = null;
             function shutMenu(back) { const m = panel.querySelector('.cl-menu'); if (!m) return; m.remove(); if (back && menuFrom) menuFrom.focus({ preventScroll: true }); }
@@ -5906,17 +6003,21 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     if (again) again.focus({ preventScroll: true });
                 }
                 else if (x.task) { clForm = 'task:' + x.task; clEdit = ''; drawClasses('[name=title]'); }
+                else if (x.part) { clPart = x.part; clForm = clEdit = ''; try { localStorage.setItem('classes-part', clPart); } catch (y) {} drawClasses(`[data-part=${clPart}]`); }
+                else if (x.test) { clForm = 'test:' + x.test; clEdit = ''; drawClasses('[name=title]'); }
+                else if (x.do === 'test') { clForm = 'test'; clEdit = ''; drawClasses('[name=title]'); }
+                else if (x.do === 'drop-test') { const id = clForm.slice(5); clForm = ''; clChange(d => { d.tests = d.tests.filter(y => y.id !== id); Object.values(d.scores).forEach(m => delete m[id]); }); }
                 else if (x.name) { clEdit = x.name; clForm = ''; drawClasses('[name=name]'); }
                 else if (x.do === 'task') { clForm = 'task'; clEdit = ''; drawClasses('[name=title]'); }
                 else if (x.do === 'names') { clForm = 'names'; clEdit = ''; drawClasses('[name=names]'); }
                 else if (x.do === 'close') { clForm = ''; drawClasses(); }
                 else if (x.do === 'undo') {
                     const key = 'class-list:' + clTitle, was = (clPast[key] || []).pop();
-                    if (was) try { localStorage.setItem(key, was); } catch (y) {}
+                    if (was) { try { localStorage.setItem(key, was[0]); localStorage.setItem('classes-part', was[1]); } catch (y) {} clPart = was[1]; } // shows the subtab it was made in
                     clForm = clEdit = '';
                     drawClasses('[data-do=undo]:not(:disabled)');
                 }
-                else if (x.do === 'drop-name') { const id = clEdit; clEdit = ''; clChange(d => { d.students = d.students.filter(s => s.id !== id); delete d.marks[id]; }); }
+                else if (x.do === 'drop-name') { const id = clEdit; clEdit = ''; clChange(d => { d.students = d.students.filter(s => s.id !== id); delete d.marks[id]; delete d.scores[id]; }); }
                 else if (x.do === 'drop-task') { const id = clForm.slice(5); clForm = ''; clChange(d => { d.tasks = d.tasks.filter(y => y.id !== id); Object.values(d.marks).forEach(m => delete m[id]); }); }
             };
             panel.onsubmit = e => {
@@ -5932,6 +6033,11 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     if (!name) return f.elements.name.focus();
                     clEdit = '';
                     clChange(d => { const s = d.students.find(y => y.id === id); if (s) s.name = name; });
+                } else if (kind === 'test') {
+                    const title = f.elements.title.value.trim(), date = f.elements.date.value, total = Number(f.elements.total.value) || 0, id = clForm.slice(5);
+                    if (!title) return f.elements.title.focus();
+                    clForm = '';
+                    clChange(d => { const t = id && d.tests.find(y => y.id === id); if (t) Object.assign(t, { title, date, total }); else d.tests.push({ id: clId(), title, date, total, added: toISODate(getToday()) }); });
                 } else {
                     const title = f.elements.title.value.trim(), due = f.elements.due.value, added = f.elements.added.value || toISODate(getToday()), id = clForm.slice(5);
                     if (!title) return f.elements.title.focus();
