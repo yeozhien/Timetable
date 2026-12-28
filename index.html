@@ -4337,6 +4337,10 @@ html.dark #tt-drive-time { color-scheme: dark; }
                         <label for="slot-place" class="block text-xs font-semibold text-slate-700 mb-1">Location</label>
                         <input id="slot-place" type="text" autocomplete="off" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
                     </div>
+                    <div id="slot-info-field">
+                        <label for="slot-info" class="block text-xs font-semibold text-slate-700 mb-1">Details</label>
+                        <textarea id="slot-info" rows="3" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"></textarea>
+                    </div>
                 </div>
                 <div id="slot-times" class="mt-3">
                     <div class="grid grid-cols-2 gap-3">
@@ -4488,9 +4492,9 @@ html.dark #tt-drive-time { color-scheme: dark; }
             </div>
             <div id="note-columns">
                 <div id="note-main">
-                    <label class="note-label" for="note-title">Heading</label>
+                    <label class="note-label" for="note-title">Title</label>
                     <input id="note-title" type="text" autocomplete="off">
-                    <label class="note-label" for="note-text">Text</label>
+                    <label class="note-label" for="note-text">Details</label>
                     <textarea id="note-text"></textarea>
                 </div>
                 <div role="group" aria-label="Due date">
@@ -5390,7 +5394,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             noteEl('form').onsubmit = e => {
                 e.preventDefault();
                 const text = noteEl('title').value.replace(/\s+/g, ' ').trim(), note = noteEl('text').value.trim();
-                noteEl('error').textContent = text ? '' : 'Type a heading first.';
+                noteEl('error').textContent = text ? '' : 'Type a title first.';
                 noteEl('error').classList.toggle('hidden', !!text);
                 if (!text) { noteEl('title').focus(); return; }
                 const { id, cca, dates } = activeNote, saved = reminders.find(r => r.id === id);
@@ -6715,6 +6719,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                         <span class="block text-xs text-slate-700">${escapeHtml([ccaTime(x).replace('–', ' – '), x.place].filter(Boolean).join(' • '))}</span>
                         ${x.duty ? `<span class="block text-xs text-slate-800"><span class="font-semibold">On duty:</span> ${escapeHtml(x.duty)}</span>` : ''}
                         ${x.standby ? `<span class="block text-xs text-slate-800"><span class="font-semibold">Standby:</span> ${escapeHtml(x.standby)}</span>` : ''}
+                        ${x.type === 'meeting' && x.notes ? `<span class="block mt-1 text-xs text-slate-800"><span class="font-semibold">Details:</span> ${escapeHtml(x.notes)}</span>` : ''}
                     </button>`;
             const noLessons = `<p class="text-sm text-slate-700">${agendaDay ? 'No lessons on this day.' : 'No lessons today.'}</p>${[['Meetings', strat], ['CCA', cca]].map(([title, list]) => list.length ? `<h3 class="mt-3 mb-1.5 text-sm font-bold text-slate-900">${title}</h3><div class="grid gap-2" style="max-width: 420px">${list.map(ccaCard).join('')}</div>` : '').join('')}`;
 
@@ -6752,7 +6757,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
             const card = x => {
                 const data = getClassSessionData(`classSession:${iso}:${x.title}`);
                 const line = (label, text) => text ? `<span class="block"><span class="font-semibold">${label}:</span> ${escapeHtml(text)}</span>` : '';
-                const details = line(labWord(x.sowSubject), practicalOf(data))
+                const details = line('Details', x.details)
+                    + line(labWord(x.sowSubject), practicalOf(data))
                     + line('Topic', data.topic)
                     + line('LO', (Array.isArray(data.lo) ? data.lo : []).map(summarizeLearningOutcome).join(', '))
                     + line('LE', toEntries(data.le).join('; '))
@@ -7160,6 +7166,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
         function chooseCcaType(type) {
             activeCca.type = type;
             ccaEl('types').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.type === type)));
+            document.querySelector('label[for="cca-notes"]').textContent = type === 'meeting' ? 'Details' : 'Notes';
         }
 
         function showCcaDates() {
@@ -7369,6 +7376,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     subject: relief ? (e.lesson || 'Relief') : e.title,
                     className: relief ? e.cls : '',
                     room: relief ? e.room : e.place,
+                    details: e.type === 'meeting' ? e.details : '',
                     note: relief ? (e.teacher ? `Relief for ${e.teacher}` : (e.lesson ? 'Relief' : '')) : '',
                     title: relief ? `Relief: ${[e.cls, e.lesson].filter(Boolean).join(' ') || 'lesson'}${e.teacher ? ` (for ${e.teacher})` : ''}` : e.title,
                     timeLabel: `${formatTime24Hr(from)} – ${formatTime24Hr(to)}`,
@@ -7418,6 +7426,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             slotEl('slot-details').classList.toggle('hidden', !type);
             slotEl('slot-relief-fields').classList.toggle('hidden', type !== 'relief');
             slotEl('slot-others-fields').classList.toggle('hidden', type !== 'meeting' && type !== 'others');
+            slotEl('slot-info-field').classList.toggle('hidden', type !== 'meeting');
             // Relief goes by the period; meetings and others by your own times
             slotEl('slot-until').classList.toggle('hidden', type !== 'relief');
             slotEl('slot-times').classList.toggle('hidden', type === 'relief');
@@ -7439,6 +7448,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             slotEl('slot-teacher').value = entry?.teacher || '';
             slotEl('slot-title').value = entry?.title || '';
             slotEl('slot-place').value = entry?.place || '';
+            slotEl('slot-info').value = entry?.details || '';
             slotEl('slot-from').value = formatTime24Hr(from);
             slotEl('slot-to').value = formatTime24Hr(to);
             activeSlot.from = from;
@@ -7457,7 +7467,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             modal.classList.add('flex');
         }
 
-        const slotNow = () => JSON.stringify([activeSlot.type, ...['slot-lesson', 'slot-class', 'slot-room', 'slot-teacher', 'slot-title', 'slot-place', 'slot-end', 'slot-from', 'slot-to'].map(id => slotEl(id).value.trim())]);
+        const slotNow = () => JSON.stringify([activeSlot.type, ...['slot-lesson', 'slot-class', 'slot-room', 'slot-teacher', 'slot-title', 'slot-place', 'slot-info', 'slot-end', 'slot-from', 'slot-to'].map(id => slotEl(id).value.trim())]);
 
         const slotMins = id => { const [h, m] = slotEl(id).value.split(':').map(Number); return slotEl(id).value ? h * 60 + m : null; };
         // Says so when the times run into something else that day; it can still be saved
@@ -7483,7 +7493,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
 
         function leaveSlotModal() {
             if (!autoSaves()) { closeSlotModal(); return; }
-            const blank = !activeSlot.type || (activeSlot.isNew && !['slot-lesson', 'slot-class', 'slot-room', 'slot-teacher', 'slot-title', 'slot-place'].some(id => slotEl(id).value.trim()));
+            const blank = !activeSlot.type || (activeSlot.isNew && !['slot-lesson', 'slot-class', 'slot-room', 'slot-teacher', 'slot-title', 'slot-place', 'slot-info'].some(id => slotEl(id).value.trim()));
             saveAndClose(slotEl('slot-form'), !blank && slotNow() !== activeSlot.before, closeSlotModal);
         }
 
@@ -7515,7 +7525,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             const span = relief ? Number(slotEl('slot-end').value) || 1 : Math.max(1, Math.min(25 - p, Math.ceil((to - 450) / 30) - p));
             const entry = activeSlot.type === 'relief'
                 ? { type: 'relief', lesson: val('slot-lesson'), cls: val('slot-class'), room: val('slot-room'), teacher: val('slot-teacher'), span }
-                : { type: activeSlot.type, title: val('slot-title'), place: val('slot-place'), span, from, to };
+                : { type: activeSlot.type, title: val('slot-title'), place: val('slot-place'), ...(activeSlot.type === 'meeting' && val('slot-info') && { details: val('slot-info') }), span, from, to };
             const missing = entry.type === 'relief'
                 ? (!entry.lesson && !entry.cls && 'Fill in the lesson or the class.')
                 : (!entry.title ? 'Fill in the agenda.' : from === null || to === null ? 'Fill in the start and end times.' : to <= from && 'The end has to be after the start.');
@@ -7586,7 +7596,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
         // A reminder's text takes Enter as a new line, and Ctrl+Enter too
         document.getElementById('note-text').addEventListener('keydown', addLine);
         // The larger boxes in the other pop-ups, on web: Enter goes on to the next box, and from the last one saves
-        [['cca-notes', 'cca-form'], ['reflect-improve', 'reflect-form'], ['reflect-well', '', 'reflect-improve']].forEach(([id, form, next]) => {
+        [['cca-notes', 'cca-form'], ['slot-info', 'slot-form'], ['reflect-improve', 'reflect-form'], ['reflect-well', '', 'reflect-improve']].forEach(([id, form, next]) => {
             document.getElementById(id).addEventListener('keydown', e => {
                 if (e.key !== 'Enter' || e.isComposing || !autoSaves() || addLine(e)) return;
                 e.preventDefault();
