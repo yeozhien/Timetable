@@ -17,16 +17,23 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => e.waitUntil((async () => {
     const box = await caches.open('ttdevice'), kept = await box.match('device'), me = kept ? await kept.json() : {};
     const show = (title, body, tag) => self.registration.showNotification(title, { body, tag, icon: 'icons/icon-192.png', badge: 'icons/badge.png', lang: 'en' });
+    (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(c => c.postMessage('push-arrived'));
     let items = null;
     try { items = await (await fetch(me.api, { method: 'POST', headers: { apikey: me.key, 'content-type': 'application/json' }, body: JSON.stringify({ id: me.id }) })).json(); } catch (x) {}
-    if (!Array.isArray(items)) return show('Something is coming up', 'Open your timetable to see it.', 'soon');
-    const shown = me.shown || [], fresh = items.filter(([at, words]) => !shown.includes(at + words));
-    if (!fresh.length) return show(me.sample || 'Notifications are working', me.sample ? 'Starts in 15 minutes (this is only a test)' : 'You will be told 15 minutes before each event.', 'test' + Date.now());
-    for (const [at, words] of fresh) {
-        const left = Math.round((Date.parse(at) + 900000 - Date.now()) / 60000);
-        await show(words, left > 1 ? `Starts in ${left} minutes` : 'Starting now', at + words);
+    // A test shows its sample, whatever else is due
+    if (Date.now() - (me.testAt || 0) < 120000) {
+        await box.put('device', new Response(JSON.stringify({ ...me, testAt: 0 })));
+        return show(me.sample || 'Notifications are working', me.sample ? 'Starts in 15 minutes (this is only a test)' : 'You will be told 15 minutes before each event.', 'test' + Date.now());
     }
-    await box.put('device', new Response(JSON.stringify({ ...me, shown: [...shown, ...fresh.map(([at, words]) => at + words)].slice(-30) })));
+    if (!Array.isArray(items)) return show('Something is coming up', 'Open your timetable to see it.', 'soon');
+    const shown = me.shown || [], fresh = items.filter(([at, words]) => !shown.includes(Date.parse(at) + words));
+    if (!items.length) return show('Notifications are working', 'You will be told 15 minutes before each event.', 'test');
+    // One the open page has shown already is only replaced, quietly
+    for (const [at, words] of fresh.length ? fresh : items) {
+        const left = Math.round((Date.parse(at) + 900000 - Date.now()) / 60000);
+        await show(words, left > 1 ? `Starts in ${left} minutes` : 'Starting now', Date.parse(at) + words);
+    }
+    await box.put('device', new Response(JSON.stringify({ ...me, shown: [...shown, ...fresh.map(([at, words]) => Date.parse(at) + words)].slice(-30) })));
 })()));
 self.addEventListener('notificationclick', e => {
     e.notification.close();

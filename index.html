@@ -8471,13 +8471,52 @@ window.addEventListener('load', showSow);
             remindSay('Sending…');
             await tellRemind(true);
             // The test looks like your next meeting, or your next event if there is no meeting coming up
-            try {
-                const box = await caches.open('ttdevice'), me = await (await box.match('device')).json(), all = window.remindItems();
-                await box.put('device', new Response(JSON.stringify({ ...me, sample: (all.find(x => /meeting/i.test(x[1])) || all[0] || ['', ''])[1] })));
-            } catch (e) {}
+            const all = window.remindItems(), sample = (all.find(x => /meeting/i.test(x[1])) || all[0] || ['', ''])[1];
+            await deviceNote({ sample, testAt: Date.now() });
+            const arrived = new Promise(done => {
+                const hear = e => { if (e.data === 'push-arrived') { navigator.serviceWorker.removeEventListener('message', hear); done(true); } };
+                navigator.serviceWorker.addEventListener('message', hear);
+                setTimeout(() => { navigator.serviceWorker.removeEventListener('message', hear); done(false); }, 15000);
+            });
             const { data, error } = await sb.rpc('remind_test', { id: myDevice() });
-            remindSay(!error && data >= 200 && data < 300 ? 'Sent. It should show in a few seconds.' : `Not sent (${error ? error.message : data}). Turn notifications off and on, then try again.`);
+            if (error || !(data >= 200 && data < 300)) return remindSay(`Not sent (${error ? error.message : data}). Turn notifications off and on, then try again.`);
+            remindSay('Sent. Waiting for it to arrive…');
+            if (await arrived) return remindSay('It arrived. If you saw no banner, this device is hiding it: check its notification settings and Do Not Disturb.');
+            await deviceNote({ testAt: 0 });
+            try { await showHere(sample || 'Notifications are working', 'Starts in 15 minutes (this is only a test)', 'test' + Date.now()); } catch (e) { return remindSay('It did not arrive, and this browser would not show one either: ' + e.message); }
+            remindSay('It did not reach this device, so its network or browser is probably blocking it. This page showed one itself instead. Keep the timetable open in a tab and it will do that for every event.');
         };
+        // What the background part knows about this device
+        async function deviceNote(more) {
+            const box = await caches.open('ttdevice'), kept = await box.match('device'), me = kept ? await kept.json() : {};
+            if (more) await box.put('device', new Response(JSON.stringify({ ...me, ...more })));
+            return me;
+        }
+        const showHere = async (title, body, tag) => (await navigator.serviceWorker.ready).showNotification(title, { body, tag, icon: 'icons/icon-192.png', badge: 'icons/badge.png', lang: 'en' });
+
+        // Backup for networks that block notifications: while the page is open, it shows any that has not come within a minute
+        let near = [], checking = false;
+        async function remindHere() {
+            if (checking || !uid || !window.ttReady || !myDevice() || !('Notification' in window) || Notification.permission !== 'granted') return;
+            checking = true;
+            try {
+                const now = Date.now(), late = x => now - Date.parse(x[0]);
+                // Kept from before their time came, as the list only holds those still ahead
+                near = [...near.filter(x => late(x) >= 0 && late(x) < 600000), ...window.remindItems().filter(x => late(x) < 0 && late(x) > -300000)];
+                const due = near.filter(x => late(x) >= 60000);
+                if (due.length) {
+                    const shown = (await deviceNote()).shown || [], fresh = due.filter(x => !shown.includes(new Date(x[0]).getTime() + x[1]));
+                    for (const [at, words] of fresh) {
+                        const left = Math.round((Date.parse(at) + 900000 - now) / 60000);
+                        await showHere(words, left > 1 ? `Starts in ${left} minutes` : 'Starting now', Date.parse(at) + words);
+                    }
+                    if (fresh.length) await deviceNote({ shown: [...shown, ...fresh.map(x => Date.parse(x[0]) + x[1])].slice(-30) });
+                }
+            } catch (e) {}
+            checking = false;
+        }
+        setInterval(remindHere, 20000);
+
         // Phones change their address now and then, so it is checked each time the page opens
         async function checkRemind() {
             if (!drawRemind()) return;
