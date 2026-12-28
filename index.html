@@ -1456,7 +1456,7 @@
         :where(html.warm) #cl-tabs button[aria-selected="true"] {
             background: #1a4a9e;
 }
-        body.mobile-view-mode #cl-tabs { display: grid; grid-template-columns: repeat(4, 1fr); align-self: stretch; }
+        body.mobile-view-mode #cl-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-self: stretch; }
         body.mobile-view-mode #cl-tabs button { min-width: 0; min-height: 44px; padding: 6px 4px; }
         .cl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
         .cl-head h2 { margin-right: auto; color: #1e3a8a; font-size: 18px; font-weight: 700; }
@@ -1532,6 +1532,60 @@
         .cl-table td:has([data-s="1"]) { background: #dcfce7; }
         .cl-table td:has([data-s="2"]) { background: #fef3c7; }
         .cl-table td:has([data-s="3"]) { background: #fee2e2; }
+        .ct-wrap { margin-top: 14px; overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 14px; }
+        :where(html.warm) .ct-wrap {
+            border-color: #c6d1e0;
+}
+        .ct-table { width: 100%; min-width: 1080px; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
+        .ct-table th, .ct-table td { height: 1px; border: 1px solid #cbd5e1; padding: 0; color: #0f172a; text-align: center; }
+        :where(html.warm) .ct-table th,:where(html.warm) .ct-table td {
+            border-color: #c6d1e0;
+}
+        .ct-table tr > :first-child { border-left: 0; } .ct-table tr > :last-child { border-right: 0; } .ct-table thead th { border-top: 0; } .ct-table tbody tr:last-child > * { border-bottom: 0; }
+        .ct-table th { background: #eff6ff; padding: 7px 2px; font-weight: 700; }
+        .ct-table th small { display: block; color: #334155; font-size: 12px; font-weight: 500; }
+        .ct-rest { background: #e2e8f0; color: #334155; font-weight: 600; }
+        .ct-table .ct-rest { font-size: 12px; overflow-wrap: anywhere; }
+        .ct-cell { display: flex; flex-direction: column; justify-content: center; width: 100%; height: 100%; min-height: 74px; padding: 6px 4px; color: #0f172a; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+        .ct-cell b { font-size: 14px; }
+        .ct-cell:hover, .ct-cell[aria-expanded="true"] { background: #e2e8f0; }
+        .ct-cell[data-me] { background: #dbeafe; color: #1e3a8a; }
+        :where(html.warm) .ct-cell[data-me] {
+            color: #153c7f;
+}
+        .ct-cell[data-me]:hover, .ct-cell[data-me][aria-expanded="true"] { background: #bfdbfe; }
+        .ct-more { margin-top: 12px; border: 1px solid #cbd5e1; border-radius: 14px; background: #ffffff; padding: 12px 14px; color: #0f172a; font-size: 14px; }
+        :where(html.warm) .ct-more {
+            border-color: #c6d1e0;
+}
+        .ct-more h3 { margin-bottom: 6px; font-weight: 500; } .ct-more h3 b { margin-left: 6px; font-weight: 700; }
+        .ct-more li { display: grid; grid-template-columns: 110px 1.4fr 1fr 1fr; gap: 10px; border-radius: 8px; padding: 5px 8px; }
+        .ct-more li[data-me] { background: #dbeafe; color: #1e3a8a; }
+        :where(html.warm) .ct-more li[data-me] {
+            color: #153c7f;
+}
+        body.mobile-view-mode .ct-more { margin: 0 0 4px; padding: 10px 6px; }
+        body.mobile-view-mode .ct-more li { grid-template-columns: 76px 1fr; gap: 0 10px; }
+        .ct-where { display: contents; }
+        body.mobile-view-mode .ct-where { display: flex; flex-wrap: wrap; grid-column: 2; gap: 0 12px; }
+        .ct-days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 14px; }
+        .ct-days button { min-height: 44px; border: 1px solid #cbd5e1; border-radius: 10px; color: #0f172a; font-size: 14px; font-weight: 600; }
+        :where(html.warm) .ct-days button {
+            border-color: #c6d1e0;
+}
+        .ct-days button[aria-selected="true"] { border-color: #1e40af; background: #1e40af; color: #ffffff; }
+        :where(html.warm) .ct-days button[aria-selected="true"] {
+            border-color: #2258b4;
+            background: #1a4a9e;
+}
+        .ct-list { display: grid; gap: 6px; margin-top: 12px; }
+        .ct-list > li:has(> i) { display: grid; grid-template-columns: 52px 1fr; align-items: center; }
+        .ct-list i { color: #334155; font-size: 14px; font-style: normal; font-weight: 600; line-height: 1.3; }
+        .ct-list .ct-cell { height: auto; min-height: 56px; border: 1px solid #cbd5e1; border-radius: 12px; padding: 8px 12px; text-align: left; }
+        :where(html.warm) .ct-list .ct-cell {
+            border-color: #c6d1e0;
+}
+        .ct-list .ct-rest { border-radius: 12px; padding: 10px 12px; font-size: 14px; }
         .cl-parts { display: flex; gap: 6px; margin-top: 12px; border-bottom: 1px solid #cbd5e1; }
         :where(html.warm) .cl-parts {
             border-bottom-color: #c6d1e0;
@@ -1546,7 +1600,8 @@
             border-bottom-color: #2258b4;
             color: #153c7f;
 }
-        body.mobile-view-mode .cl-parts button { flex: 1; }
+        body.mobile-view-mode .cl-parts { gap: 2px; }
+        body.mobile-view-mode .cl-parts button { flex: 1; padding: 6px 4px; }
         .cl-score input { display: block; width: 100%; height: 44px; background: transparent; color: #0f172a; font-size: 16px; font-weight: 600; text-align: center; scroll-margin: 170px 0 60px 240px; }
         .cl-score input:hover { background: #f1f5f9; }
         :where(html.warm) .cl-score input:hover {
@@ -2962,6 +3017,70 @@ html.dark .cl-table td:has([data-s="1"]) { background: #215031
 html.dark .cl-table td:has([data-s="2"]) { background: #574d24
 }
 html.dark .cl-table td:has([data-s="3"]) { background: #4e2020
+}
+html.dark .ct-wrap { border-color: #3e4967; border-radius: 14px
+}
+html.dark:where(.warm) .ct-wrap { border-color: #4a515b
+}
+html.dark .ct-table { border-collapse: collapse
+}
+html.dark .ct-table th, html.dark .ct-table td { border-color: #3e4967; color: #dee2eb
+}
+html.dark:where(.warm) .ct-table th,html.dark:where(.warm) .ct-table td { border-color: #4a515b; color: #dee4eb
+}
+html.dark .ct-table th { background: #1e3049
+}
+html.dark:where(.warm) .ct-table th { background: #292f39
+}
+html.dark .ct-table th small { color: #cad1df
+}
+html.dark:where(.warm) .ct-table th small { color: #cad4df
+}
+html.dark .ct-rest { background: #293450; color: #cad1df
+}
+html.dark:where(.warm) .ct-rest { background: #323841; color: #cad4df
+}
+html.dark .ct-cell { color: #dee2eb
+}
+html.dark:where(.warm) .ct-cell { color: #dee4eb
+}
+html.dark .ct-cell:hover, html.dark .ct-cell[aria-expanded="true"] { background: #293450
+}
+html.dark:where(.warm) .ct-cell:hover,html.dark:where(.warm) .ct-cell[aria-expanded="true"] { background: #323841
+}
+html.dark .ct-cell[data-me] { background: #213550; color: #b1c1ee
+}
+html.dark:where(.warm) .ct-cell[data-me] { background: #2d343f; color: #b1cdee
+}
+html.dark .ct-cell[data-me]:hover, html.dark .ct-cell[data-me][aria-expanded="true"] { background: #253c5a
+}
+html.dark .ct-more { border-color: #3e4967; border-radius: 14px; background: #171e33; color: #dee2eb
+}
+html.dark:where(.warm) .ct-more { border-color: #4a515b; background: #1e2228; color: #dee4eb
+}
+html.dark .ct-more li { border-radius: 8px
+}
+html.dark .ct-more li[data-me] { background: #213550; color: #b1c1ee
+}
+html.dark:where(.warm) .ct-more li[data-me] { background: #2d343f; color: #b1cdee
+}
+html.dark .ct-days button { border-color: #3e4967; border-radius: 10px; color: #dee2eb
+}
+html.dark:where(.warm) .ct-days button { border-color: #4a515b; color: #dee4eb
+}
+html.dark .ct-days button[aria-selected="true"] { border-color: #1e40af; background: #1e40af; color: #ffffff
+}
+html.dark:where(.warm) .ct-days button[aria-selected="true"] { border-color: #4a6284; background: #1e4d9f
+}
+html.dark .ct-list i { color: #cad1df
+}
+html.dark:where(.warm) .ct-list i { color: #cad4df
+}
+html.dark .ct-list .ct-cell { border-color: #3e4967; border-radius: 12px
+}
+html.dark:where(.warm) .ct-list .ct-cell { border-color: #4a515b
+}
+html.dark .ct-list .ct-rest { border-radius: 12px
 }
 html.dark .cl-parts { border-bottom-color: #3e4967
 }
@@ -5254,6 +5373,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             else document.getElementById('brand').append(...tabs); // beside the title
             document.getElementById('hw-template-box').open = !isMobile;
             if (labsReady) drawLabs();
+            if (document.getElementById('cl-tabs').children.length) drawClasses(); // the timetable there is a list on the phone
             drawNow();
         }
         window.setViewMode = setViewMode;
@@ -5839,7 +5959,42 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         let clTitle = localStorage.getItem('classes-tab') || '', clForm = '', clEdit = '';
         let clPart = localStorage.getItem('classes-part') === 'assessment' ? 'assessment' : 'homework';
         const clPast = {}; // what each class looked like before every change made since the page was opened
-        const clClasses = () => [...new Map(RECURRING_CLASSES.filter(c => c.sowSubject).map(c => [c.title, c])).values()].sort((a, b) => a.className.localeCompare(b.className));
+        const clTimes = () => { try { return JSON.parse(localStorage.getItem('class-times')) || window.CLASS_TIMES || {}; } catch (e) { return window.CLASS_TIMES || {}; } };
+        // Classes with a scheme of work, and the form class, which has only names and a timetable
+        const clClasses = () => {
+            const taught = RECURRING_CLASSES.filter(c => c.sowSubject), form = [...new Set(RECURRING_CLASSES.map(c => c.className))].filter(n => n && !taught.some(c => c.className === n)).map(n => ({ className: n, title: n, form: true }));
+            return [...new Map(taught.map(c => [c.title, c])).values(), ...form].sort((a, b) => a.className.localeCompare(b.className));
+        };
+        const clParts = c => [...(c.form ? [['names', 'Names']] : [['homework', 'Homework'], ['assessment', 'Assessment']]), ...(clTimes()[c.className] ? [['times', 'Timetable']] : [])];
+        let clNow = '', clOpen = '', clDayPick = null; // the subtab showing, the lesson opened in a timetable, and the day picked on the phone
+
+        const clStem = t => (/^(SS|Hist|Geog|EL for)/.test(t) ? 'Hum' : /^(H?CL|ML)/.test(t) ? 'MTL' : t.replace(/ G\d.*$/, ''));
+        function clTimesHtml(name) {
+            const t = clTimes()[name], phone = document.body.classList.contains('mobile-view-mode'), today = getToday().getDay() - 1;
+            const day = clDayPick ?? (today >= 0 && today < 5 ? today : 0), at = p => (p ? periodStart(p) : '07:40'), span = c => `${at(c[1])}–${at(c[1] + c[2])}`;
+            const label = g => (g.length === 1 ? g[0][0] : [...new Set(g.map(x => clStem(x[0])))].join(' / '));
+            const lines = g => {
+                const mine = g.find(x => x[4]);
+                if (g.length === 1) return [g[0][1], g[0][2]].filter(Boolean).map(x => `<span>${escapeHtml(x)}</span>`).join('');
+                if (g.length === 2) return g.map(x => `<span>${escapeHtml([x[0] === g[0][0] && x[0] === g[1][0] ? x[3] || x[0] : x[0], x[2]].join(' · '))}</span>`).join('');
+                return `<span>${g.length} groups</span>${mine ? `<span>Yours: ${escapeHtml(mine[0])}</span>` : ''}`;
+            };
+            const more = c => `<div class="ct-more"><h3>${DAY_NAMES[c[0]]} ${span(c)} <b>${escapeHtml(label(c[3]))}</b></h3><ul>${c[3].map(x => `<li ${x[4] ? 'data-me' : ''}><b>${escapeHtml(x[0])}</b><span>${escapeHtml(x[1] || '–')}</span><span class="ct-where"><span>${escapeHtml(x[2])}</span><span>${escapeHtml(x[3])}</span></span></li>`).join('')}</ul></div>`;
+            const key = c => `${c[0]}-${c[1]}`, cell = c => `<button type="button" class="ct-cell" data-lesson="${key(c)}" aria-expanded="${clOpen === key(c)}" ${c[3].some(x => x[4]) ? 'data-me' : ''}><b>${escapeHtml(label(c[3]))}</b>${lines(c[3])}</button>`;
+            if (phone) return `<div class="ct-days" role="tablist" aria-label="Day">${DAY_NAMES.slice(0, 5).map((d, i) => `<button type="button" role="tab" data-day="${i}" aria-selected="${i === day}" aria-label="${d}">${d.slice(0, 3)}</button>`).join('')}</div>
+                <ul class="ct-list"><li><i>${at(0)}</i><div class="ct-rest">Assembly</div></li>${t.cells.filter(c => c[0] === day).map(c => `<li><i>${at(c[1])}<br>${at(c[1] + c[2])}</i>${c[3][0][0] === 'Recess' ? '<div class="ct-rest">Recess</div>' : cell(c)}</li>${clOpen === key(c) ? `<li>${more(c)}</li>` : ''}`).join('')}</ul>`;
+            const last = Math.max(...t.cells.map(c => c[1] + c[2] - 1)), all = [...Array(last + 1).keys()];
+            const open = t.cells.find(c => clOpen === key(c));
+            return `<div class="ct-wrap"><table class="ct-table"><thead><tr><th scope="col">Day</th>${all.map(p => `<th scope="col">${p}<small>${at(p)}</small></th>`).join('')}</tr></thead><tbody>${DAY_NAMES.slice(0, 5).map((d, i) => {
+                let html = '<td class="ct-rest">Assembly</td>', p = 1;
+                t.cells.filter(c => c[0] === i).forEach(c => {
+                    if (c[1] > p) html += `<td colspan="${c[1] - p}"></td>`;
+                    html += c[3][0][0] === 'Recess' ? `<td class="ct-rest" colspan="${c[2]}">Recess</td>` : `<td colspan="${c[2]}">${cell(c)}</td>`;
+                    p = c[1] + c[2];
+                });
+                return `<tr><th scope="row">${d.slice(0, 3)}</th>${html}${p <= last ? `<td colspan="${last + 1 - p}"></td>` : ''}</tr>`;
+            }).join('')}</tbody></table></div>${open ? more(open) : '<p class="cl-key">Click a lesson to see its teachers and rooms. Yours are in blue.</p>'}`;
+        }
         function clRead() {
             let d = {};
             try { d = JSON.parse(localStorage.getItem('class-list:' + clTitle)) || {}; } catch (e) {}
@@ -5850,7 +6005,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const key = 'class-list:' + clTitle, d = clRead(), was = JSON.stringify(d);
             edit(d);
             try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) { alert('This could not be saved.'); return; }
-            if (JSON.stringify(d) !== was) (clPast[key] = clPast[key] || []).push([was, clPart]);
+            if (JSON.stringify(d) !== was) (clPast[key] = clPast[key] || []).push([was, clNow]);
             if (quiet) return;
             drawClasses();
         }
@@ -5876,7 +6031,16 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             if (!all.length) { panel.innerHTML = '<p>No classes in the timetable yet</p>'; return; }
             if (!all.some(c => c.title === clTitle)) clTitle = all[0].title;
             document.getElementById('cl-tabs').innerHTML = all.map(c => `<button type="button" role="tab" data-class="${escapeHtml(c.title)}" aria-selected="${c.title === clTitle}" title="${escapeHtml(c.title)}">${escapeHtml(c.className)}</button>`).join('');
-            const cls = all.find(c => c.title === clTitle), d = clRead(), exam = clPart === 'assessment', cols = exam ? clTests(d) : clColumns(d), old = panel.querySelector('.cl-wrap'), at = old && old.dataset.of === clTitle + clPart ? [old.scrollLeft, old.scrollTop] : [0, 0];
+            const cls = all.find(c => c.title === clTitle), parts = clParts(cls), d = clRead(), part = clNow = (parts.find(p => p[0] === clPart) || parts[0])[0], exam = part === 'assessment', cols = part === 'homework' ? clColumns(d) : exam ? clTests(d) : [], old = panel.querySelector('.cl-wrap'), at = old && old.dataset.of === clTitle + part ? [old.scrollLeft, old.scrollTop] : [0, 0];
+            const tabs = parts.map(([k, t]) => `<button type="button" role="tab" data-part="${k}" aria-selected="${part === k}">${t}</button>`).join('');
+            if (part === 'times') {
+                const t = clTimes()[cls.className];
+                panel.innerHTML = `<div class="cl-head"><h2>${escapeHtml(cls.title)}<small>Form room ${escapeHtml(t.room)} · ${escapeHtml(t.form)}</small></h2></div>
+                    <div class="cl-parts" role="tablist" aria-label="${escapeHtml(cls.className)}">${tabs}</div>${clTimesHtml(cls.className)}`;
+                const to = focus && panel.querySelector(focus);
+                if (to) to.focus({ preventScroll: true });
+                return;
+            }
             const task = clForm.startsWith('task:') ? d.tasks.find(t => 'task:' + t.id === clForm) : null;
             const test = clForm.startsWith('test:') ? d.tests.find(t => 'test:' + t.id === clForm) : null;
             const names = clForm === 'names' || !d.students.length;
@@ -5915,12 +6079,12 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 }).join('')}</tr>`).join('');
             panel.innerHTML = `
                 <div class="cl-head"><h2>${escapeHtml(cls.title)}<small>${d.students.length} ${d.students.length === 1 ? 'student' : 'students'}</small></h2>
-                    <button type="button" class="cl-btn" data-do="undo" ${(clPast['class-list:' + clTitle] || []).length ? '' : 'disabled'}>Undo</button>${d.students.length ? '<button type="button" class="cl-btn" data-do="names">+ Add students</button>' : ''}<button type="button" class="cl-btn main" data-do="${exam ? 'test' : 'task'}">${exam ? '+ Add assessment' : '+ Add assignment'}</button></div>
-                <div class="cl-parts" role="tablist" aria-label="${escapeHtml(cls.className)}">${[['homework', 'Homework'], ['assessment', 'Assessment']].map(([k, t]) => `<button type="button" role="tab" data-part="${k}" aria-selected="${clPart === k}">${t}</button>`).join('')}</div>
+                    <button type="button" class="cl-btn" data-do="undo" ${(clPast['class-list:' + clTitle] || []).length ? '' : 'disabled'}>Undo</button>${d.students.length ? '<button type="button" class="cl-btn" data-do="names">+ Add students</button>' : ''}${part === 'names' ? '' : `<button type="button" class="cl-btn main" data-do="${exam ? 'test' : 'task'}">${exam ? '+ Add assessment' : '+ Add assignment'}</button>`}</div>
+                <div class="cl-parts" role="tablist" aria-label="${escapeHtml(cls.className)}">${tabs}</div>
                 ${form}
                 ${exam && d.students.length && cols.length ? '<p class="cl-key">Type a mark, then press Enter for the next student. AB for absent.</p>' : d.students.length && cols.length ? `<div class="cl-key"><span>Click a box to change it:</span>${[1, 2, 3].map(v => `<span><b class="cl-dot" data-s="${v}">${MARKS[v][0]}</b>${v === 2 ? 'Handed in late' : MARKS[v][1]}</span>`).join('')}</div>` : ''}
-                ${d.students.length || cols.length ? `<div class="cl-wrap" data-of="${escapeHtml(clTitle + clPart)}"><table class="cl-table"><thead><tr><th scope="col" class="cl-name">Name</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : ''}
-                ${d.students.length && !cols.length ? `<p class="mt-3 text-sm text-slate-700">${exam ? 'No assessments yet' : 'No assignments yet. Homework you set in a lesson shows here by itself.'}</p>` : ''}`;
+                ${d.students.length || cols.length ? `<div class="cl-wrap" data-of="${escapeHtml(clTitle + part)}"><table class="cl-table"><thead><tr><th scope="col" class="cl-name">Name</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+                ${part !== 'names' && d.students.length && !cols.length ? `<p class="mt-3 text-sm text-slate-700">${exam ? 'No assessments yet' : 'No assignments yet. Homework you set in a lesson shows here by itself.'}</p>` : ''}`;
             const box = panel.querySelector('.cl-wrap');
             if (box) [box.scrollLeft, box.scrollTop] = at;
             const to = focus && panel.querySelector(focus);
@@ -5933,7 +6097,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             document.getElementById('cl-tabs').onclick = e => {
                 const b = e.target.closest('[data-class]');
                 if (!b) return;
-                clTitle = b.dataset.class; clForm = clEdit = '';
+                clTitle = b.dataset.class; clForm = clEdit = clOpen = '';
                 try { localStorage.setItem('classes-tab', clTitle); } catch (x) {}
                 drawClasses();
                 document.querySelector('#cl-tabs [aria-selected="true"]').focus();
@@ -6003,7 +6167,9 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     if (again) again.focus({ preventScroll: true });
                 }
                 else if (x.task) { clForm = 'task:' + x.task; clEdit = ''; drawClasses('[name=title]'); }
-                else if (x.part) { clPart = x.part; clForm = clEdit = ''; try { localStorage.setItem('classes-part', clPart); } catch (y) {} drawClasses(`[data-part=${clPart}]`); }
+                else if (x.lesson) { clOpen = clOpen === x.lesson ? '' : x.lesson; drawClasses(`[data-lesson="${x.lesson}"]`); }
+                else if (x.day) { clDayPick = Number(x.day); clOpen = ''; drawClasses(`[data-day="${x.day}"]`); }
+                else if (x.part) { clPart = x.part; clOpen = ''; clForm = clEdit = ''; try { localStorage.setItem('classes-part', clPart); } catch (y) {} drawClasses(`[data-part=${clPart}]`); }
                 else if (x.test) { clForm = 'test:' + x.test; clEdit = ''; drawClasses('[name=title]'); }
                 else if (x.do === 'test') { clForm = 'test'; clEdit = ''; drawClasses('[name=title]'); }
                 else if (x.do === 'drop-test') { const id = clForm.slice(5); clForm = ''; clChange(d => { d.tests = d.tests.filter(y => y.id !== id); Object.values(d.scores).forEach(m => delete m[id]); }); }
@@ -9188,6 +9354,7 @@ window.addEventListener('load', showSow);
             listen();
             addFromLink();
             lessonsFromLink();
+            timesFromLink();
             checkRemind();
         }
 
@@ -9372,7 +9539,23 @@ window.addEventListener('load', showSow);
             localStorage.setItem('setup', JSON.stringify({ ...JSON.parse(localStorage.getItem('setup')), classes }));
             flush().finally(() => location.reload());
         }
-        window.addEventListener('hashchange', () => { addFromLink(); lessonsFromLink(); });
+        // Whole-class timetables come the same way, squeezed small as they are long
+        async function timesFromLink() {
+            const m = location.hash.match(/^#classtimes=([\w-]+)$/);
+            if (!m || !uid || !window.ttReady) return;
+            history.replaceState(null, '', location.pathname);
+            let t = null;
+            try { t = await new Response(new Blob([Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).json(); } catch (e) { return alert('This link could not be read. Check that all of it was copied.'); }
+            const whole = (n, a, b) => Number.isInteger(n) && n >= a && n <= b, plain = v => typeof v === 'string' && v.length < 120;
+            const names = t && typeof t === 'object' ? Object.keys(t) : [];
+            if (!names.length || names.length > 12 || !names.every(n => /^\w{1,6}$/.test(n) && plain(t[n].form) && plain(t[n].room) && Array.isArray(t[n].cells) && t[n].cells.length && t[n].cells.length < 100
+                && t[n].cells.every(c => Array.isArray(c) && whole(c[0], 0, 4) && whole(c[1], 1, 20) && whole(c[2], 1, 10) && Array.isArray(c[3]) && c[3].length && c[3].every(g => Array.isArray(g) && g.slice(0, 4).length === 4 && g.slice(0, 4).every(plain))))) return;
+            if (!confirm(`Add the class timetables for ${names.join(', ')} to your Classes tab?`)) return;
+            localStorage.setItem('class-times', JSON.stringify(t));
+            drawClasses();
+            switchTab('classes');
+        }
+        window.addEventListener('hashchange', () => { addFromLink(); lessonsFromLink(); timesFromLink(); });
 
         function listen() {
             if (live) return;
