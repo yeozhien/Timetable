@@ -971,7 +971,13 @@
             grid-template: "agenda reminders" minmax(196px, 2fr) "week week" minmax(min-content, 3fr) / minmax(0, 2.4fr) minmax(0, 1fr);
             gap: 10px;
         }
-        body.fit-screen #todays-agenda { grid-area: agenda; display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 14px; }
+        body.fit-screen #todays-agenda { grid-area: agenda; display: grid; grid-template: auto minmax(0, 1fr) / 172px minmax(0, 1fr); gap: 0 14px; }
+        /* On a computer the day's name goes beside the date, where there is room for it; on a phone it stays under Today */
+        body.fit-screen #agenda-head { grid-row: 1 / 3; }
+        body.fit-screen #agenda-content { grid-column: 2; grid-row: 2; }
+        #agenda-day-name { display: none; }
+        body.fit-screen #agenda-day-name:not(.hidden) { display: block; grid-column: 2; grid-row: 1; margin: 0 0 6px; overflow: hidden; font-size: 20px; font-weight: 800; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
+        body.fit-screen #agenda-main-event { display: none; }
         body.fit-screen #reminders { grid-area: reminders; display: flex; flex-direction: column; }
         body.fit-screen #week-block { grid-area: week; gap: 8px; min-height: 0; }
         body.fit-screen #todays-agenda, body.fit-screen #reminders { min-height: 0; border-radius: 20px; padding: 12px 16px; }
@@ -3385,6 +3391,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     </div>
                     </div>
                 </div>
+                <p id="agenda-day-name" class="hidden"></p>
                 <div id="agenda-content" class="space-y-2 text-xs text-slate-600">
                     <!-- Populated via JS -->
                 </div>
@@ -5616,6 +5623,9 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const working = holiday && weekMatch && getSlotEntries(iso, weekMatch, lessonDayIdx(today, dayOfWeek - 1)).length;
             mainEl.textContent = working ? '' : holiday ? holiday.label : isMain ? special.name : '';
             mainEl.className = `${mainKind && !working ? '' : 'hidden'} text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight ${MAIN_EVENT_COLOURS[mainKind] || ''}`;
+            const nameEl = document.getElementById('agenda-day-name');
+            nameEl.textContent = mainEl.textContent;
+            nameEl.className = `${mainKind && !working ? '' : 'hidden'} ${MAIN_EVENT_COLOURS[mainKind] || ''}`;
 
             // CCA from the CCA calendar, on weekends and holidays too; timed entries leave once they are over
             const nowTime = formatTime24Hr(today.getHours() * 60 + today.getMinutes());
