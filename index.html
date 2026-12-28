@@ -1506,7 +1506,7 @@
         .cl-table .cl-name { position: sticky; left: 0; z-index: 1; width: 230px; min-width: 230px; max-width: 230px; padding: 0; color: #0f172a; font-weight: 600; text-align: left; }
         .cl-table thead .cl-name { z-index: 3; padding: 8px 12px; }
         body.mobile-view-mode .cl-table .cl-name { width: 140px; min-width: 140px; max-width: 140px; }
-        body.mobile-view-mode .cl-table thead th:not(.cl-name) { width: 112px; min-width: 112px; max-width: 112px; }
+        body.mobile-view-mode .cl-table thead th:not(.cl-name) { width: 126px; min-width: 126px; max-width: 126px; }
         .cl-name > button { display: flex; gap: 8px; width: 100%; min-height: 44px; align-items: center; padding: 6px 12px; text-align: left; overflow-wrap: anywhere; }
         .cl-name > button:hover { background: #eff6ff; }
         .cl-name i { flex: none; min-width: 18px; color: #475569; font-style: normal; font-weight: 500; }
@@ -1531,6 +1531,17 @@
         .cl-table td:has([data-s="1"]) { background: #dcfce7; }
         .cl-table td:has([data-s="2"]) { background: #fef3c7; }
         .cl-table td:has([data-s="3"]) { background: #fee2e2; }
+        #cl-panel { position: relative; }
+        .cl-menu { position: absolute; z-index: 20; width: 150px; border: 1px solid #cbd5e1; border-radius: 14px; background: #ffffff; padding: 6px; box-shadow: 0 12px 28px rgb(15 23 42 / .22); }
+        :where(html.warm) .cl-menu {
+            border-color: #c6d1e0;
+}
+        .cl-menu button { display: block; width: 100%; min-height: 44px; border-radius: 9px; padding: 8px 12px; color: #0f172a; font-size: 14px; font-weight: 600; text-align: left; }
+        .cl-menu button:hover, .cl-menu button:focus-visible { background: #e0e7ff; }
+        :where(html.warm) .cl-menu button:hover,:where(html.warm) .cl-menu button:focus-visible {
+            background: #e5eefa;
+}
+        .cl-menu button:disabled { background: none; color: #64748b; font-weight: 400; }
         .cl-dot { display: inline-block; margin-right: 5px; border-radius: 6px; padding: 1px 8px; font-weight: 700; }
         #cl-tabs button:focus-visible, #cl-panel button:focus-visible { outline: 3px solid #2563eb; outline-offset: -3px; }
         #links-menu { position: absolute; z-index: 60; width: 220px; border: 1px solid #cbd5e1; border-radius: 14px; background: #ffffff; padding: 6px; box-shadow: 0 12px 28px rgb(15 23 42 / .22); }
@@ -2926,6 +2937,22 @@ html.dark .cl-table td:has([data-s="1"]) { background: #215031
 html.dark .cl-table td:has([data-s="2"]) { background: #574d24
 }
 html.dark .cl-table td:has([data-s="3"]) { background: #4e2020
+}
+html.dark .cl-menu { border-color: #3e4967; border-radius: 14px; background: #171e33
+}
+html.dark:where(.warm) .cl-menu { border-color: #4a515b; background: #1e2228
+}
+html.dark .cl-menu button { border-radius: 9px; color: #dee2eb
+}
+html.dark:where(.warm) .cl-menu button { color: #dee4eb
+}
+html.dark .cl-menu button:hover, html.dark .cl-menu button:focus-visible { background: #202a4e
+}
+html.dark:where(.warm) .cl-menu button:hover,html.dark:where(.warm) .cl-menu button:focus-visible { background: #2c333d
+}
+html.dark .cl-menu button:disabled { background: none; color: #b0bbd0
+}
+html.dark:where(.warm) .cl-menu button:disabled { color: #b0bfd0
 }
 html.dark .cl-dot { border-radius: 6px
 }
@@ -5788,6 +5815,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const form = clForm === 'task' || task ? `
                 <form class="cl-form" data-form="task">
                     <label>Assignment<input name="title" maxlength="80" autocomplete="off" value="${task ? escapeHtml(task.title) : ''}"></label>
+                    <label class="short">Assigned<input name="added" type="date" value="${task ? escapeHtml(task.added) : toISODate(getToday())}"></label>
                     <label class="short">Due date<input name="due" type="date" value="${task ? escapeHtml(task.due || '') : ''}"></label>
                     <button class="cl-btn main">Save</button><button type="button" class="cl-btn" data-do="close">Cancel</button>${task ? '<button type="button" class="cl-btn bad" data-do="drop-task">Delete</button>' : ''}
                 </form>` : names ? `
@@ -5799,8 +5827,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const head = cols.map(c => {
                 const got = d.students.map(s => (d.marks[s.id] || {})[c.id]), done = got.filter(v => v === 1 || v === 2).length;
                 return `<th scope="col">${c.from ? `<span class="cl-title">${escapeHtml(c.title)}</span>` : `<button type="button" class="cl-title" data-task="${escapeHtml(c.id)}" aria-label="Edit ${escapeHtml(c.title)}">${escapeHtml(c.title)}</button>`}
-                    <span class="cl-sub">${c.due ? `Due ${clDay(c.due)}` : 'No due date'}</span><span class="cl-sub">${done} of ${d.students.length} in</span>
-                    ${got.some(v => !v) ? `<button type="button" class="cl-all" data-all="${escapeHtml(c.id)}" aria-label="Tick everyone left for ${escapeHtml(c.title)}">Tick rest</button>` : ''}</th>`;
+                    <span class="cl-sub">Assigned ${clDay(c.from || c.added)}</span><span class="cl-sub">${c.due ? `Due ${clDay(c.due)}` : 'No due date'}</span><span class="cl-sub" aria-label="${done} of ${d.students.length} handed in">${done}/${d.students.length}</span>
+                    ${d.students.length ? `<button type="button" class="cl-all" data-apply="${escapeHtml(c.id)}" aria-haspopup="menu" aria-label="Apply to everyone: ${escapeHtml(c.title)}">Apply</button>` : ''}</th>`;
             }).join('');
             const rows = d.students.map((s, i) => `<tr><th scope="row" class="cl-name">${clEdit === s.id
                 ? `<form data-form="rename"><input name="name" maxlength="80" autocomplete="off" aria-label="Name" value="${escapeHtml(s.name)}"><button class="cl-btn main">Save</button><button type="button" class="cl-btn bad" data-do="drop-name">Remove</button></form>`
@@ -5832,6 +5860,32 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 drawClasses();
                 document.querySelector('#cl-tabs [aria-selected="true"]').focus();
             };
+            // "Apply" on a column opens its choices; it sits outside the scrolling table so it is never cut off
+            let menuFrom = null, menuAt = null;
+            function shutMenu(back) { const m = panel.querySelector('.cl-menu'); if (!m) return; m.remove(); if (back && menuFrom) menuFrom.focus({ preventScroll: true }); }
+            function openMenu(b) {
+                shutMenu();
+                menuFrom = b;
+                menuAt = [b.closest('.cl-wrap').scrollLeft, b.closest('.cl-wrap').scrollTop];
+                const col = b.dataset.apply, d = clRead(), got = d.students.map(s => (d.marks[s.id] || {})[col] || 0), m = document.createElement('div');
+                m.className = 'cl-menu';
+                m.dataset.col = col;
+                m.setAttribute('role', 'menu');
+                m.innerHTML = [['all', 'Tick all', got.some(v => v !== 1)], ['rest', 'Tick rest', got.includes(0)], ['none', 'Untick all', got.some(v => v)]].map(([k, t, can]) => `<button type="button" role="menuitem" data-set="${k}" ${can ? '' : 'disabled'}>${t}</button>`).join('');
+                panel.append(m);
+                const p = panel.getBoundingClientRect(), q = b.getBoundingClientRect(), zoom = p.width / panel.offsetWidth || 1;
+                m.style.top = `${(q.bottom - p.top) / zoom + 6}px`;
+                m.style.left = `${Math.max(8, Math.min((q.left - p.left) / zoom, panel.clientWidth - m.offsetWidth - 8))}px`;
+                m.querySelector('button:not(:disabled)').focus({ preventScroll: true });
+            }
+            document.addEventListener('pointerdown', e => { if (!e.target.closest('.cl-menu, .cl-all')) shutMenu(); });
+            panel.addEventListener('scroll', e => { if (menuAt && Math.hypot(e.target.scrollLeft - menuAt[0], e.target.scrollTop - menuAt[1]) > 12) shutMenu(); }, true);
+            panel.addEventListener('keydown', e => {
+                const m = e.target.closest('.cl-menu'), step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+                if (!m) return;
+                if (e.key === 'Escape') { e.stopImmediatePropagation(); shutMenu(true); }
+                if (step) { e.preventDefault(); const all = [...m.querySelectorAll('button:not(:disabled)')]; all[(all.indexOf(e.target) + step + all.length) % all.length].focus(); }
+            });
             panel.onclick = e => {
                 const b = e.target.closest('button');
                 if (!b || b.type === 'submit') return;
@@ -5840,7 +5894,13 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     clChange(d => { const m = d.marks[x.mark] = d.marks[x.mark] || {}, v = ((m[x.col] || 0) + 1) % 4; if (v) m[x.col] = v; else delete m[x.col]; });
                     const again = [...panel.querySelectorAll('.cl-mark')].find(y => y.dataset.mark === x.mark && y.dataset.col === x.col);
                     if (again) again.focus({ preventScroll: true });
-                } else if (x.all) clChange(d => d.students.forEach(s => { const m = d.marks[s.id] = d.marks[s.id] || {}; if (!m[x.all]) m[x.all] = 1; }), 'Everyone left was ticked.');
+                } else if (x.apply) { const open = panel.querySelector('.cl-menu'); if (open && open.dataset.col === x.apply) shutMenu(true); else openMenu(b); }
+                else if (x.set) {
+                    const col = panel.querySelector('.cl-menu').dataset.col, [to, only, note] = { all: [1, () => true, 'Everyone ticked.'], rest: [1, v => !v, 'Everyone left was ticked.'], none: [0, () => true, 'Everyone unticked.'] }[x.set];
+                    clChange(d => d.students.forEach(s => { const m = d.marks[s.id] = d.marks[s.id] || {}; if (only(m[col])) { if (to) m[col] = to; else delete m[col]; } }), note);
+                    const again = [...panel.querySelectorAll('.cl-all')].find(y => y.dataset.apply === col);
+                    if (again) again.focus({ preventScroll: true });
+                }
                 else if (x.task) { clForm = 'task:' + x.task; clEdit = ''; drawClasses('[name=title]'); }
                 else if (x.name) { clEdit = x.name; clForm = ''; drawClasses('[name=name]'); }
                 else if (x.do === 'task') { clForm = 'task'; clEdit = ''; drawClasses('[name=title]'); }
@@ -5864,10 +5924,10 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     clEdit = '';
                     clChange(d => { const s = d.students.find(y => y.id === id); if (s) s.name = name; });
                 } else {
-                    const title = f.elements.title.value.trim(), due = f.elements.due.value, id = clForm.slice(5);
+                    const title = f.elements.title.value.trim(), due = f.elements.due.value, added = f.elements.added.value || toISODate(getToday()), id = clForm.slice(5);
                     if (!title) return f.elements.title.focus();
                     clForm = '';
-                    clChange(d => { const t = id && d.tasks.find(y => y.id === id); if (t) Object.assign(t, { title, due }); else d.tasks.push({ id: clId(), title, due, added: toISODate(getToday()) }); });
+                    clChange(d => { const t = id && d.tasks.find(y => y.id === id); if (t) Object.assign(t, { title, due, added }); else d.tasks.push({ id: clId(), title, due, added }); });
                 }
             };
             panel.addEventListener('keydown', e => {
