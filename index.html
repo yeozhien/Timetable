@@ -3931,7 +3931,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         <div id="skill-bar">
             <button type="button" id="skill-edit">Edit</button><button type="button" id="skill-verify" aria-pressed="false">Verify</button>
             <span id="skill-pic"><button type="button" id="skill-copy">Copy picture</button><button type="button" id="skill-down">Download</button></span>
-            <span id="skill-tools"><button type="button" id="skill-bold" aria-label="Bold" title="Bold"><b>B</b></button><button type="button" id="skill-undo" disabled>Undo</button><button type="button" id="skill-reset">Reset</button></span>
+            <span id="skill-tools"><button type="button" id="skill-undo" disabled>Undo</button><button type="button" id="skill-reset">Reset</button></span>
             <button type="button" id="skill-shut" aria-label="Close">&times;</button>
         </div>
         <p id="skill-say" role="status"></p>
@@ -8768,8 +8768,6 @@ window.SKILL_FONTS = {"title":"d09GMgABAAAAAF0UABAAAAAA2fwAAFyyAAEAAAAAAAAAAAAAA
   });
   let told = 0;
   function say(text) { const s = $('skill-say'); s.textContent = text; clearTimeout(told); told = setTimeout(() => { s.textContent = ''; }, 4000); }
-  $('skill-bold').onmousedown = e => e.preventDefault();
-  $('skill-bold').onclick = () => { const a = document.activeElement; if (a && a.matches('.sk-text')) document.execCommand('bold'); else say('Select some words first'); };
   $('skill-undo').onclick = () => { if (!past.length) return; page = JSON.parse(past.pop()); typing = null; $('skill-undo').disabled = !past.length; save(); drawForm(); };
   $('skill-reset').onclick = () => { remember(); page = ready(key, name); save(); drawForm(); say('Back to the original. Undo brings yours back'); };
 
