@@ -22,7 +22,7 @@
     // Everything saved here sits under "tt:" so it never mixes with other pages on the same address
     (function () {
         const real = window.localStorage, P = 'tt:';
-        const LOCAL = /^(theme|view-mode|sow-subject|lesson-closed|ai-ideas)$|^lswt-/; // choices that belong to this device
+        const LOCAL = /^(theme|view-mode|sow-subject|lesson-closed|ai-ideas|classes-tab)$|^lswt-/; // choices that belong to this device
         let ts = {};
         try { ts = JSON.parse(real.getItem('ttsync:ts')) || {}; } catch (e) {}
         const keepTs = () => { try { real.setItem('ttsync:ts', JSON.stringify(ts)); } catch (e) {} };
@@ -878,7 +878,7 @@
             outline: 2px solid #2258b4;
 }
         body:not(.area-cca) #cca-nav { display: none; }
-        body.area-cca #sub-nav, body.area-cca #view-timetable, body.area-cca #view-sow, body.area-cca #view-summary, body:not(.area-cca) #view-cca { display: none !important; }
+        body.area-cca #sub-nav, body.area-cca #view-timetable, body.area-cca #view-sow, body.area-cca #view-classes, body.area-cca #view-summary, body:not(.area-cca) #view-cca { display: none !important; }
 
         /* CCA calendar */
         #view-cca { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
@@ -1444,6 +1444,95 @@
         body.mobile-view-mode .sow-short { display: inline; }
         body.mobile-view-mode #view-sow > div:first-child { padding: 0; }
         body.mobile-view-mode #sow-subject-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; border-radius: 16px; }
+        .nav-short { display: none; }
+        body.mobile-view-mode .nav-long { display: none; }
+        body.mobile-view-mode .nav-short { display: inline; }
+        @media (max-width: 1500px) { #tab-sow .nav-long { display: none; } #tab-sow .nav-short { display: inline; } }
+        @media (max-width: 1120px) { #tab-links .nav-long { display: none; } #tab-links .nav-short { display: inline; } }
+        #cl-tabs { align-self: flex-start; }
+        #cl-tabs button { min-height: 40px; min-width: 64px; border-radius: 9px; padding: 6px 16px; color: #334155; font-size: 14px; font-weight: 600; }
+        #cl-tabs button:hover { background: #e2e8f0; }
+        #cl-tabs button[aria-selected="true"] { background: #1e40af; color: #ffffff; }
+        :where(html.warm) #cl-tabs button[aria-selected="true"] {
+            background: #1a4a9e;
+}
+        body.mobile-view-mode #cl-tabs { display: grid; grid-template-columns: repeat(4, 1fr); align-self: stretch; }
+        body.mobile-view-mode #cl-tabs button { min-width: 0; min-height: 44px; padding: 6px 4px; }
+        .cl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .cl-head h2 { margin-right: auto; color: #1e3a8a; font-size: 18px; font-weight: 700; }
+        :where(html.warm) .cl-head h2 {
+            color: #153c7f;
+}
+        .cl-head h2 small { display: block; color: #475569; font-size: 14px; font-weight: 500; }
+        .cl-btn { min-height: 40px; border: 1.5px solid #1e40af; border-radius: 12px; background: #ffffff; padding: 6px 14px; color: #1e40af; font-size: 14px; font-weight: 700; }
+        :where(html.warm) .cl-btn {
+            border-color: #2258b4;
+            color: #153c7f;
+}
+        .cl-btn:hover { background: #eff6ff; }
+        .cl-btn.main { background: #1e40af; color: #ffffff; }
+        :where(html.warm) .cl-btn.main {
+            background: #1a4a9e;
+}
+        .cl-btn.main:hover { background: #1e3a8a; }
+        :where(html.warm) .cl-btn.main:hover {
+            background: #142b52;
+}
+        .cl-btn.bad { border-color: #b91c1c; color: #b91c1c; }
+        body.mobile-view-mode .cl-btn { min-height: 44px; }
+        .cl-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 14px; border: 1px solid #cbd5e1; border-radius: 14px; background: #f8fafc; padding: 12px; }
+        :where(html.warm) .cl-form {
+            border-color: #c6d1e0;
+            background: #f8fafd;
+}
+        .cl-form label { flex: 1 1 220px; color: #1e293b; font-size: 14px; font-weight: 600; }
+        .cl-form label.short { flex: 0 1 170px; }
+        .cl-form input, .cl-form textarea, .cl-name input { display: block; width: 100%; min-height: 44px; margin-top: 4px; border: 1px solid #94a3b8; border-radius: 10px; background: #ffffff; padding: 9px 12px; color: #0f172a; font-size: 16px; font-weight: 400; }
+        .cl-form p { flex: 1 0 100%; color: #475569; font-size: 14px; }
+        .cl-note { display: flex; align-items: center; gap: 12px; margin-top: 12px; border-radius: 10px; background: #e2e8f0; padding: 6px 6px 6px 14px; color: #0f172a; font-size: 14px; }
+        .cl-note span { margin-right: auto; }
+        .cl-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; color: #334155; font-size: 14px; }
+        .cl-wrap { max-height: 70vh; margin-top: 10px; overflow: auto; border: 1px solid #cbd5e1; border-radius: 14px; }
+        :where(html.warm) .cl-wrap {
+            border-color: #c6d1e0;
+}
+        .cl-table { border-collapse: separate; border-spacing: 0; font-size: 14px; }
+        .cl-table th, .cl-table td { border-right: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; background: #ffffff; }
+        :where(html.warm) .cl-table th,:where(html.warm) .cl-table td {
+            border-right-color: #c6d1e0;
+            border-bottom-color: #c6d1e0;
+}
+        .cl-table thead th { position: sticky; top: 0; z-index: 2; width: 132px; min-width: 132px; max-width: 132px; background: #eff6ff; padding: 8px; color: #0f172a; text-align: left; vertical-align: top; }
+        .cl-table .cl-name { position: sticky; left: 0; z-index: 1; width: 230px; min-width: 230px; max-width: 230px; padding: 0; color: #0f172a; font-weight: 600; text-align: left; }
+        .cl-table thead .cl-name { z-index: 3; padding: 8px 12px; }
+        body.mobile-view-mode .cl-table .cl-name { width: 140px; min-width: 140px; max-width: 140px; }
+        body.mobile-view-mode .cl-table thead th:not(.cl-name) { width: 112px; min-width: 112px; max-width: 112px; }
+        .cl-name > button { display: flex; gap: 8px; width: 100%; min-height: 44px; align-items: center; padding: 6px 12px; text-align: left; overflow-wrap: anywhere; }
+        .cl-name > button:hover { background: #eff6ff; }
+        .cl-name i { flex: none; min-width: 18px; color: #475569; font-style: normal; font-weight: 500; }
+        .cl-name form { display: grid; gap: 6px; padding: 6px; }
+        .cl-title { display: block; width: 100%; font-weight: 700; text-align: left; overflow-wrap: anywhere; }
+        button.cl-title { text-decoration: underline; text-underline-offset: 3px; }
+        .cl-sub { display: block; margin-top: 2px; color: #334155; font-size: 13px; font-weight: 500; }
+        .cl-all { min-height: 32px; margin-top: 6px; border: 1px solid #1e40af; border-radius: 8px; background: #ffffff; padding: 2px 10px; color: #1e40af; font-size: 13px; font-weight: 700; }
+        :where(html.warm) .cl-all {
+            border-color: #2258b4;
+            color: #153c7f;
+}
+        .cl-all:hover { background: #dbeafe; }
+        .cl-mark { display: grid; place-items: center; width: 100%; min-height: 44px; color: #475569; font-size: 14px; font-weight: 700; }
+        .cl-mark:hover { background: #f1f5f9; }
+        :where(html.warm) .cl-mark:hover {
+            background: #f0f4fa;
+}
+        .cl-mark[data-s="1"], .cl-dot[data-s="1"] { background: #dcfce7; color: #14532d; }
+        .cl-mark[data-s="2"], .cl-dot[data-s="2"] { background: #fef3c7; color: #78350f; }
+        .cl-mark[data-s="3"], .cl-dot[data-s="3"] { background: #fee2e2; color: #7f1d1d; }
+        .cl-table td:has([data-s="1"]) { background: #dcfce7; }
+        .cl-table td:has([data-s="2"]) { background: #fef3c7; }
+        .cl-table td:has([data-s="3"]) { background: #fee2e2; }
+        .cl-dot { display: inline-block; margin-right: 5px; border-radius: 6px; padding: 1px 8px; font-weight: 700; }
+        #cl-tabs button:focus-visible, #cl-panel button:focus-visible { outline: 3px solid #2563eb; outline-offset: -3px; }
         #links-menu { position: absolute; z-index: 60; width: 220px; border: 1px solid #cbd5e1; border-radius: 14px; background: #ffffff; padding: 6px; box-shadow: 0 12px 28px rgb(15 23 42 / .22); }
         :where(html.warm) #links-menu {
             border-color: #c6d1e0;
@@ -2718,6 +2807,132 @@ html.dark body.mobile-view-mode #cca-upcoming { border-radius: 22px
 }
 html.dark body.mobile-view-mode #sow-subject-tabs { border-radius: 16px
 }
+html.dark #cl-tabs button { border-radius: 9px; color: #cad1df
+}
+html.dark:where(.warm) #cl-tabs button { color: #cad4df
+}
+html.dark #cl-tabs button:hover { background: #293450
+}
+html.dark:where(.warm) #cl-tabs button:hover { background: #323841
+}
+html.dark #cl-tabs button[aria-selected="true"] { background: #1e40af; color: #ffffff
+}
+html.dark:where(.warm) #cl-tabs button[aria-selected="true"] { background: #1e4d9f
+}
+html.dark .cl-head h2 { color: #b1c1ee
+}
+html.dark:where(.warm) .cl-head h2 { color: #b1cdee
+}
+html.dark .cl-head h2 small { color: #c0c8d9
+}
+html.dark:where(.warm) .cl-head h2 small { color: #c0ccd9
+}
+html.dark .cl-btn { border-color: #1e40af; border-radius: 12px; background: #171e33; color: #a8b9f0
+}
+html.dark:where(.warm) .cl-btn { border-color: #4a6284; background: #1e2228; color: #a8caf0
+}
+html.dark .cl-btn:hover { background: #1e3049
+}
+html.dark:where(.warm) .cl-btn:hover { background: #292f39
+}
+html.dark .cl-btn.main { background: #1e40af; color: #ffffff
+}
+html.dark:where(.warm) .cl-btn.main { background: #1e4d9f
+}
+html.dark .cl-btn.main:hover { background: #1e3a8a
+}
+html.dark:where(.warm) .cl-btn.main:hover { background: #3b4c64
+}
+html.dark .cl-btn.bad { border-color: #b91c1c; color: #f1a5a5
+}
+html.dark .cl-form { border-color: #3e4967; border-radius: 14px; background: #232c44
+}
+html.dark:where(.warm) .cl-form { border-color: #4a515b; background: #2b3037
+}
+html.dark .cl-form label { color: #d6dbe6
+}
+html.dark:where(.warm) .cl-form label { color: #d6dde6
+}
+html.dark .cl-form input, html.dark .cl-form textarea, html.dark .cl-name input { border-color: #4c5a7f; border-radius: 10px; background: #171e33; color: #dee2eb
+}
+html.dark:where(.warm) .cl-form input,html.dark:where(.warm) .cl-form textarea,html.dark:where(.warm) .cl-name input { border-color: #5b6470; background: #1e2228; color: #dee4eb
+}
+html.dark .cl-form p { color: #c0c8d9
+}
+html.dark:where(.warm) .cl-form p { color: #c0ccd9
+}
+html.dark .cl-note { border-radius: 10px; background: #293450; color: #dee2eb
+}
+html.dark:where(.warm) .cl-note { background: #323841; color: #dee4eb
+}
+html.dark .cl-key { color: #cad1df
+}
+html.dark:where(.warm) .cl-key { color: #cad4df
+}
+html.dark .cl-wrap { border-color: #3e4967; border-radius: 14px
+}
+html.dark:where(.warm) .cl-wrap { border-color: #4a515b
+}
+html.dark .cl-table { border-collapse: separate; border-spacing: 0
+}
+html.dark .cl-table th, html.dark .cl-table td { border-right-color: #3e4967; border-bottom-color: #3e4967; background: #171e33
+}
+html.dark:where(.warm) .cl-table th,html.dark:where(.warm) .cl-table td { border-right-color: #4a515b; border-bottom-color: #4a515b; background: #1e2228
+}
+html.dark .cl-table thead th { background: #1e3049; color: #dee2eb
+}
+html.dark:where(.warm) .cl-table thead th { background: #292f39; color: #dee4eb
+}
+html.dark .cl-table .cl-name { color: #dee2eb
+}
+html.dark:where(.warm) .cl-table .cl-name { color: #dee4eb
+}
+html.dark .cl-name > button:hover { background: #1e3049
+}
+html.dark:where(.warm) .cl-name > button:hover { background: #292f39
+}
+html.dark .cl-name i { color: #c0c8d9
+}
+html.dark:where(.warm) .cl-name i { color: #c0ccd9
+}
+html.dark .cl-sub { color: #cad1df
+}
+html.dark:where(.warm) .cl-sub { color: #cad4df
+}
+html.dark .cl-all { border-color: #1e40af; border-radius: 8px; background: #171e33; color: #a8b9f0
+}
+html.dark:where(.warm) .cl-all { border-color: #4a6284; background: #1e2228; color: #a8caf0
+}
+html.dark .cl-all:hover { background: #213550
+}
+html.dark:where(.warm) .cl-all:hover { background: #2d343f
+}
+html.dark .cl-mark { color: #c0c8d9
+}
+html.dark:where(.warm) .cl-mark { color: #c0ccd9
+}
+html.dark .cl-mark:hover { background: #252e47
+}
+html.dark:where(.warm) .cl-mark:hover { background: #2d323a
+}
+html.dark .cl-mark[data-s="1"], html.dark .cl-dot[data-s="1"] { background: #215031; color: #bdefd1
+}
+html.dark .cl-mark[data-s="2"], html.dark .cl-dot[data-s="2"] { background: #574d24; color: #f5c9b1
+}
+html.dark .cl-mark[data-s="3"], html.dark .cl-dot[data-s="3"] { background: #4e2020; color: #eeb4b4
+}
+html.dark .cl-table td:has([data-s="1"]) { background: #215031
+}
+html.dark .cl-table td:has([data-s="2"]) { background: #574d24
+}
+html.dark .cl-table td:has([data-s="3"]) { background: #4e2020
+}
+html.dark .cl-dot { border-radius: 6px
+}
+html.dark #cl-tabs button:focus-visible, html.dark #cl-panel button:focus-visible { outline-color: #2563eb
+}
+html.dark:where(.warm) #cl-tabs button:focus-visible,html.dark:where(.warm) #cl-panel button:focus-visible { outline-color: #6ca4e5
+}
 html.dark #links-menu { border-color: #3e4967; border-radius: 14px; background: #171e33
 }
 html.dark:where(.warm) #links-menu { border-color: #4a515b; background: #1e2228
@@ -3400,9 +3615,13 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                         <i data-lucide="calendar-days" class="tab-icon w-4 h-4"></i>
                         <span>Overview</span>
                     </button>
+                    <button onclick="switchTab('classes')" id="tab-classes" class="flex items-center gap-2 px-2 sm:px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-600 hover:text-indigo-700 hover:bg-white/70 transition-all whitespace-nowrap">
+                        <i data-lucide="users" class="tab-icon w-4 h-4"></i>
+                        <span>Classes</span>
+                    </button>
                     <button onclick="switchTab('sow')" id="tab-sow" class="flex items-center gap-2 px-2 sm:px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-600 hover:text-indigo-700 hover:bg-white/70 transition-all whitespace-nowrap">
                         <i data-lucide="book-open-check" class="tab-icon w-4 h-4"></i>
-                        <span>Scheme of Work</span>
+                        <span class="nav-long">Scheme of Work</span><span class="nav-short" aria-label="Scheme of Work">SOW</span>
                     </button>
                     <button onclick="switchTab('summary')" id="tab-summary" class="flex items-center gap-2 px-2 sm:px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-600 hover:text-indigo-700 hover:bg-white/70 transition-all whitespace-nowrap">
                         <i data-lucide="notebook-pen" class="tab-icon w-4 h-4"></i>
@@ -3410,7 +3629,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     </button>
                     <button type="button" id="tab-links" aria-haspopup="menu" aria-expanded="false" aria-controls="links-menu" class="flex items-center gap-2 px-2 sm:px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-600 hover:text-indigo-700 hover:bg-white/70 transition-all whitespace-nowrap">
                         <i data-lucide="link" class="tab-icon w-4 h-4"></i>
-                        <span>Useful Links</span>
+                        <span class="nav-long">Useful Links</span><span class="nav-short" aria-label="Useful Links">Links</span>
                     </button>
                 </nav>
                 <nav id="cca-nav" aria-label="CCA tabs">
@@ -3631,6 +3850,12 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         </section>
 
         <!-- VIEW 2: SCHEME OF WORK PLACEHOLDER -->
+        <!-- Classes: students down the side, assignments along the top -->
+        <section id="view-classes" class="hidden flex-col gap-4" aria-label="Classes">
+            <div id="cl-tabs" class="flex flex-wrap items-center gap-1 bg-slate-100/80 p-1 rounded-xl border border-slate-200/80" role="tablist" aria-label="Your classes"></div>
+            <div id="cl-panel" class="rounded-2xl border border-slate-200 bg-white p-4" role="tabpanel"></div>
+        </section>
+
         <section id="view-sow" class="hidden flex-col gap-4">
             <div id="sow-bar" class="relative flex flex-wrap items-center gap-3 px-1">
                 <button type="button" id="sow-label" aria-haspopup="menu" title="Right-click to show hidden subjects" class="text-sm font-semibold text-slate-700">Subject</button>
@@ -5508,7 +5733,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
 
         function switchTab(tabName) {
             if (tabName === 'summary') renderSummary();
-            const tabs = ['timetable', 'sow', 'summary'];
+            if (tabName === 'classes') drawClasses();
+            const tabs = ['timetable', 'classes', 'sow', 'summary'];
             tabs.forEach(t => {
                 const btn = document.getElementById(`tab-${t}`);
                 const view = document.getElementById(`view-${t}`);
@@ -5525,6 +5751,133 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 }
             });
         }
+
+        // ---- Classes: who has handed in what. Homework set in a lesson comes in as a column by itself ----
+        const MARKS = { 1: ['✓', 'Handed in'], 2: ['Late', 'Late'], 3: ['✗', 'Not handed in'] };
+        let clTitle = localStorage.getItem('classes-tab') || '', clForm = '', clEdit = '', clUndo = null;
+        const clClasses = () => [...new Map(RECURRING_CLASSES.filter(c => c.sowSubject).map(c => [c.title, c])).values()].sort((a, b) => a.className.localeCompare(b.className));
+        function clRead() {
+            let d = {};
+            try { d = JSON.parse(localStorage.getItem('class-list:' + clTitle)) || {}; } catch (e) {}
+            return { students: d.students || [], tasks: d.tasks || [], marks: d.marks || {} };
+        }
+        // Every change starts from what is saved now, as another device may have added to it
+        function clChange(edit, note) {
+            const key = 'class-list:' + clTitle, d = clRead(), was = JSON.stringify(d);
+            edit(d);
+            try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) { alert('This could not be saved.'); return; }
+            clUndo = note ? { key, was, note } : null;
+            drawClasses();
+        }
+        const clId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        const clDay = iso => formatShortDate(parseISO(iso));
+        // Latest first, so the newest is beside the names
+        const clColumns = d => [
+            ...collectHomework().filter(x => x.cls.title === clTitle).map(x => ({ id: 'hw:' + hwKey(x), title: x.text, due: x.due, sort: x.due || x.iso, from: x.iso })),
+            ...d.tasks.map(t => ({ ...t, sort: t.due || t.added }))
+        ].sort((a, b) => b.sort.localeCompare(a.sort));
+
+        function drawClasses(focus) {
+            const all = clClasses(), panel = document.getElementById('cl-panel');
+            if (!all.length) { panel.innerHTML = '<p>No classes in the timetable yet</p>'; return; }
+            if (!all.some(c => c.title === clTitle)) clTitle = all[0].title;
+            document.getElementById('cl-tabs').innerHTML = all.map(c => `<button type="button" role="tab" data-class="${escapeHtml(c.title)}" aria-selected="${c.title === clTitle}" title="${escapeHtml(c.title)}">${escapeHtml(c.className)}</button>`).join('');
+            const cls = all.find(c => c.title === clTitle), d = clRead(), cols = clColumns(d), old = panel.querySelector('.cl-wrap'), at = old && old.dataset.of === clTitle ? [old.scrollLeft, old.scrollTop] : [0, 0];
+            const task = clForm.startsWith('task:') ? d.tasks.find(t => 'task:' + t.id === clForm) : null;
+            const names = clForm === 'names' || !d.students.length;
+            const form = clForm === 'task' || task ? `
+                <form class="cl-form" data-form="task">
+                    <label>Assignment<input name="title" maxlength="80" autocomplete="off" value="${task ? escapeHtml(task.title) : ''}"></label>
+                    <label class="short">Due date<input name="due" type="date" value="${task ? escapeHtml(task.due || '') : ''}"></label>
+                    <button class="cl-btn main">Save</button><button type="button" class="cl-btn" data-do="close">Cancel</button>${task ? '<button type="button" class="cl-btn bad" data-do="drop-task">Delete</button>' : ''}
+                </form>` : names ? `
+                <form class="cl-form" data-form="names">
+                    <label>Student names, one on each line<textarea name="names" rows="5" autocomplete="off"></textarea></label>
+                    <button class="cl-btn main">Add names</button>${d.students.length ? '<button type="button" class="cl-btn" data-do="close">Cancel</button>' : ''}
+                    <p>You can paste a whole list. Enter adds the names, Ctrl + Enter starts a new line.</p>
+                </form>` : '';
+            const head = cols.map(c => {
+                const got = d.students.map(s => (d.marks[s.id] || {})[c.id]), done = got.filter(v => v === 1 || v === 2).length;
+                return `<th scope="col">${c.from ? `<span class="cl-title">${escapeHtml(c.title)}</span>` : `<button type="button" class="cl-title" data-task="${escapeHtml(c.id)}" aria-label="Edit ${escapeHtml(c.title)}">${escapeHtml(c.title)}</button>`}
+                    <span class="cl-sub">${c.due ? `Due ${clDay(c.due)}` : 'No due date'}</span><span class="cl-sub">${done} of ${d.students.length} in</span>
+                    ${got.some(v => !v) ? `<button type="button" class="cl-all" data-all="${escapeHtml(c.id)}" aria-label="Tick everyone left for ${escapeHtml(c.title)}">Tick rest</button>` : ''}</th>`;
+            }).join('');
+            const rows = d.students.map((s, i) => `<tr><th scope="row" class="cl-name">${clEdit === s.id
+                ? `<form data-form="rename"><input name="name" maxlength="80" autocomplete="off" aria-label="Name" value="${escapeHtml(s.name)}"><button class="cl-btn main">Save</button><button type="button" class="cl-btn bad" data-do="drop-name">Remove</button></form>`
+                : `<button type="button" data-name="${s.id}" aria-label="Edit ${escapeHtml(s.name)}"><i>${i + 1}</i><span>${escapeHtml(s.name)}</span></button>`}</th>${cols.map(c => {
+                    const v = (d.marks[s.id] || {})[c.id] || 0;
+                    return `<td><button type="button" class="cl-mark" data-s="${v}" data-mark="${s.id}" data-col="${escapeHtml(c.id)}" aria-label="${escapeHtml(s.name)}, ${escapeHtml(c.title)}: ${v ? MARKS[v][1] : 'Not marked'}">${v ? MARKS[v][0] : '–'}</button></td>`;
+                }).join('')}</tr>`).join('');
+            panel.innerHTML = `
+                <div class="cl-head"><h2>${escapeHtml(cls.title)}<small>${d.students.length} ${d.students.length === 1 ? 'student' : 'students'}</small></h2>
+                    ${d.students.length ? '<button type="button" class="cl-btn" data-do="names">+ Add students</button>' : ''}<button type="button" class="cl-btn main" data-do="task">+ Add assignment</button></div>
+                ${form}${clUndo ? `<div class="cl-note" role="status"><span>${escapeHtml(clUndo.note)}</span><button type="button" class="cl-btn" data-do="undo">Undo</button></div>` : ''}
+                ${d.students.length && cols.length ? `<div class="cl-key"><span>Click a box to change it:</span>${[1, 2, 3].map(v => `<span><b class="cl-dot" data-s="${v}">${MARKS[v][0]}</b>${v === 2 ? 'Handed in late' : MARKS[v][1]}</span>`).join('')}</div>` : ''}
+                ${d.students.length || cols.length ? `<div class="cl-wrap" data-of="${escapeHtml(clTitle)}"><table class="cl-table"><thead><tr><th scope="col" class="cl-name">Name</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+                ${d.students.length && !cols.length ? '<p class="mt-3 text-sm text-slate-700">No assignments yet. Homework you set in a lesson shows here by itself.</p>' : ''}`;
+            const box = panel.querySelector('.cl-wrap');
+            if (box) [box.scrollLeft, box.scrollTop] = at;
+            const to = focus && panel.querySelector(focus);
+            if (to) { to.focus({ preventScroll: box && box.contains(to) }); if (to.select && to.type === 'text') to.select(); }
+        }
+        // A change from another device waits while something is being typed here
+        window.drawClassesIfIdle = () => { const a = document.activeElement; if (!(a && a.closest('#cl-panel') && a.matches('input, textarea'))) drawClasses(); };
+        document.addEventListener('DOMContentLoaded', () => {
+            const panel = document.getElementById('cl-panel');
+            document.getElementById('cl-tabs').onclick = e => {
+                const b = e.target.closest('[data-class]');
+                if (!b) return;
+                clTitle = b.dataset.class; clForm = clEdit = ''; clUndo = null;
+                try { localStorage.setItem('classes-tab', clTitle); } catch (x) {}
+                drawClasses();
+                document.querySelector('#cl-tabs [aria-selected="true"]').focus();
+            };
+            panel.onclick = e => {
+                const b = e.target.closest('button');
+                if (!b || b.type === 'submit') return;
+                const x = b.dataset;
+                if (x.mark) {
+                    clChange(d => { const m = d.marks[x.mark] = d.marks[x.mark] || {}, v = ((m[x.col] || 0) + 1) % 4; if (v) m[x.col] = v; else delete m[x.col]; });
+                    const again = [...panel.querySelectorAll('.cl-mark')].find(y => y.dataset.mark === x.mark && y.dataset.col === x.col);
+                    if (again) again.focus({ preventScroll: true });
+                } else if (x.all) clChange(d => d.students.forEach(s => { const m = d.marks[s.id] = d.marks[s.id] || {}; if (!m[x.all]) m[x.all] = 1; }), 'Everyone left was ticked.');
+                else if (x.task) { clForm = 'task:' + x.task; clEdit = ''; drawClasses('[name=title]'); }
+                else if (x.name) { clEdit = x.name; clForm = ''; drawClasses('[name=name]'); }
+                else if (x.do === 'task') { clForm = 'task'; clEdit = ''; drawClasses('[name=title]'); }
+                else if (x.do === 'names') { clForm = 'names'; clEdit = ''; drawClasses('[name=names]'); }
+                else if (x.do === 'close') { clForm = ''; drawClasses(); }
+                else if (x.do === 'undo') { try { localStorage.setItem(clUndo.key, clUndo.was); } catch (y) {} clUndo = null; drawClasses(); }
+                else if (x.do === 'drop-name') { const id = clEdit, who = clRead().students.find(s => s.id === id); clEdit = ''; clChange(d => { d.students = d.students.filter(s => s.id !== id); delete d.marks[id]; }, `${who ? who.name : 'Student'} removed.`); }
+                else if (x.do === 'drop-task') { const id = clForm.slice(5), t = clRead().tasks.find(y => y.id === id); clForm = ''; clChange(d => { d.tasks = d.tasks.filter(y => y.id !== id); Object.values(d.marks).forEach(m => delete m[id]); }, `${t ? t.title : 'Assignment'} deleted.`); }
+            };
+            panel.onsubmit = e => {
+                e.preventDefault();
+                const f = e.target, kind = f.dataset.form;
+                if (kind === 'names') {
+                    const list = f.names.value.split(/\n/).map(t => t.replace(/\s+/g, ' ').trim().slice(0, 80)).filter(Boolean);
+                    if (!list.length) return f.names.focus();
+                    clForm = '';
+                    clChange(d => list.forEach(name => d.students.push({ id: clId(), name })), `${list.length} ${list.length === 1 ? 'student' : 'students'} added.`);
+                } else if (kind === 'rename') {
+                    const id = clEdit, name = f.elements.name.value.trim();
+                    if (!name) return f.elements.name.focus();
+                    clEdit = '';
+                    clChange(d => { const s = d.students.find(y => y.id === id); if (s) s.name = name; });
+                } else {
+                    const title = f.elements.title.value.trim(), due = f.elements.due.value, id = clForm.slice(5);
+                    if (!title) return f.elements.title.focus();
+                    clForm = '';
+                    clChange(d => { const t = id && d.tasks.find(y => y.id === id); if (t) Object.assign(t, { title, due }); else d.tasks.push({ id: clId(), title, due, added: toISODate(getToday()) }); });
+                }
+            };
+            panel.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && (clForm || clEdit)) { clForm = clEdit = ''; drawClasses(); return; }
+                if (e.key !== 'Enter' || e.isComposing || !e.target.matches('textarea')) return;
+                e.preventDefault();
+                if (e.ctrlKey || e.metaKey || e.shiftKey) e.target.setRangeText('\n', e.target.selectionStart, e.target.selectionEnd, 'end');
+                else e.target.form.requestSubmit();
+            });
+        });
 
         // ---- Useful Links: a menu under its tab; each opens in a new tab ----
         document.addEventListener('DOMContentLoaded', () => {
@@ -8442,6 +8795,7 @@ window.addEventListener('load', showSow);
         window.syncSowTimeline();
         window.drawSowIdeas();
         window.drawSowTabs();
+        window.drawClassesIfIdle();
         readLabs();
         drawLabs();
         window.drawMum();
