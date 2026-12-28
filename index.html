@@ -885,13 +885,15 @@
         #cca-calendar, #cca-side { border: 1px solid #bfdbfe; border-radius: 20px; background: #ffffff; padding: 14px 16px; }
         #cca-calendar { display: flex; flex-direction: column; }
         #cca-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 8px; }
-        #cca-title { color: #1e3a8a; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+        :is(#cca-title, #strat-title) { color: #1e3a8a; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
         #cca-month-nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
         #cca-month { min-width: 148px; color: #0f172a; font-size: 17px; text-align: center; }
         #cca-today { margin-left: 8px; min-width: 0; padding: 0 14px; }
         #cca-add { background: #1d4ed8; }
         #cca-add:hover { background: #1e40af; }
         #cca-weeks { flex: 1; display: flex; flex-direction: column; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; }
+        body:not(.area-strat) #strat-title, body.area-strat #cca-title { display: none; }
+        #cca-form.is-strat :is(#cca-types, #cca-teachers) { display: none; }
         .cca-week { flex: 1 0 auto; position: relative; display: grid; grid-template-columns: 40px repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(var(--lanes, 0), auto) minmax(4px, 1fr); min-height: 46px; }
         .cca-week + .cca-week { border-top: 1px solid #e2e8f0; }
         .cca-week > i { grid-column: 1; grid-row: 1 / -1; display: grid; place-content: center; background: #f8fafc; color: #475569; font-size: 12px; font-style: normal; font-weight: 700; line-height: 1.25; text-align: center; }
@@ -1108,7 +1110,7 @@
         body.mobile-view-mode #cca-calendar { padding: 10px 8px; }
         body.mobile-view-mode #cca-side, body.mobile-view-mode #cca-reminders { padding: 14px; }
         body.mobile-view-mode #cca-bar { gap: 2px 8px; margin-bottom: 6px; padding: 0 4px; }
-        body.mobile-view-mode #cca-title { font-size: 21px; }
+        body.mobile-view-mode :is(#cca-title, #strat-title) { font-size: 21px; }
         body.mobile-view-mode #cca-add { order: 1; margin-left: auto; }
         body.mobile-view-mode #cca-month-nav { order: 2; width: 100%; margin: 0; }
         body.mobile-view-mode #cca-month { flex: 1; }
@@ -1447,8 +1449,18 @@
         .nav-short { display: none; }
         body.mobile-view-mode .nav-long { display: none; }
         body.mobile-view-mode .nav-short { display: inline; }
-        @media (max-width: 1500px) { #tab-sow .nav-long { display: none; } #tab-sow .nav-short { display: inline; } }
-        @media (max-width: 1120px) { #tab-links .nav-long { display: none; } #tab-links .nav-short { display: inline; } }
+        @media (max-width: 1700px) { #tab-sow .nav-long { display: none; } #tab-sow .nav-short { display: inline; } }
+        @media (max-width: 1450px) { #tab-links .nav-long { display: none; } #tab-links .nav-short { display: inline; } }
+        @media (max-width: 1600px) { body:not(.mobile-view-mode) header.sticky :is(#sub-nav, #area-nav) button { padding-left: 9px; padding-right: 9px; } body:not(.mobile-view-mode) header.sticky #area-nav button svg { display: none; } }
+        @media (max-width: 1280px) { body:not(.mobile-view-mode) header.sticky :is(#sub-nav, #area-nav) button { padding-left: 6px; padding-right: 6px; } }
+        @media (max-width: 1640px) {
+            header.sticky:has(#lesson-btn:not(.hidden)) #tab-links .nav-long { display: none; }
+            header.sticky:has(#lesson-btn:not(.hidden)) #tab-links .nav-short { display: inline; }
+            body:not(.mobile-view-mode) header.sticky:has(#lesson-btn:not(.hidden)) :is(#sub-nav, #area-nav) button { padding-left: 5px !important; padding-right: 5px !important; }
+        }
+        @media (max-width: 1400px) { body:not(.mobile-view-mode) header.sticky:has(#lesson-btn:not(.hidden)) :is(#sub-nav, #area-nav) button { padding-left: 4px !important; padding-right: 4px !important; font-size: 13px; } }
+        @media (max-width: 1160px) { body:not(.mobile-view-mode) header.sticky:has(#lesson-btn:not(.hidden)) :is(#sub-nav, #area-nav) button { padding-left: 2px !important; padding-right: 2px !important; } }
+        @media (max-width: 1000px) { body:not(.mobile-view-mode) header.sticky :is(#sub-nav, #area-nav) button { padding-left: 3px !important; padding-right: 3px !important; font-size: 12px; } }
         #cl-tabs { align-self: flex-start; }
         #cl-tabs button { min-height: 40px; min-width: 64px; border-radius: 9px; padding: 6px 16px; color: #334155; font-size: 14px; font-weight: 600; }
         #cl-tabs button:hover { background: #e2e8f0; }
@@ -2551,7 +2563,7 @@ html.dark:where(.warm) #area-nav button:focus-visible { outline-color: #6ca4e5
 }
 html.dark #cca-calendar, html.dark #cca-side { border-color: #364f6d; border-radius: 20px; background: #171e33
 }
-html.dark #cca-title { color: #b1c1ee
+html.dark :is(#cca-title, #strat-title) { color: #b1c1ee
 }
 html.dark #cca-month { color: #dee2eb
 }
@@ -3555,7 +3567,7 @@ body.area-cca.area-cca #cca-nav button:hover, body.area-cca.area-cca #view-switc
 body.area-cca.area-cca #cca-nav button[aria-current="page"], body.area-cca.area-cca #view-switch button.bg-white { background: #e5f8ea; color: #0d3320; }
 body.area-cca.area-cca header button:focus-visible { outline: 2px solid #86efac; outline-offset: 2px; }
 body.area-cca.area-cca #cca-calendar, body.area-cca.area-cca #cca-side, body.area-cca.area-cca #cca-upcoming, body.area-cca.area-cca #cca-reminders { border-color: var(--line); background: var(--panel); }
-body.area-cca.area-cca #cca-title, body.area-cca.area-cca #cca-upcoming h2, body.area-cca.area-cca #cca-month, body.area-cca.area-cca #cca-side-title, body.area-cca.area-cca #cca-reminders h2, body.area-cca.area-cca .reminder-archive h3 { color: var(--ink); }
+body.area-cca.area-cca :is(#cca-title, #strat-title), body.area-cca.area-cca #cca-upcoming h2, body.area-cca.area-cca #cca-month, body.area-cca.area-cca #cca-side-title, body.area-cca.area-cca #cca-reminders h2, body.area-cca.area-cca .reminder-archive h3 { color: var(--ink); }
 body.area-cca.area-cca #cca-weeks { border-color: var(--line); }
 body.area-cca.area-cca .cca-week + .cca-week, body.area-cca.area-cca .cca-day { border-color: var(--line); }
 body.area-cca.area-cca .cca-week > i { background: var(--soft); color: var(--text); }
@@ -3829,6 +3841,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 <nav id="area-nav" aria-label="Areas">
                     <button type="button" onclick="switchArea('curriculum')" data-area-btn="curriculum" aria-current="page"><i data-lucide="graduation-cap" class="tab-icon w-4 h-4"></i><span>Curriculum</span></button>
                     <button type="button" onclick="switchArea('cca')" data-area-btn="cca" aria-current="false"><i data-lucide="anchor" class="tab-icon w-4 h-4"></i><span>CCA</span></button>
+                    <button type="button" onclick="switchArea('strat')" data-area-btn="strat" aria-current="false"><i data-lucide="megaphone" class="tab-icon w-4 h-4"></i><span>Strat Comm</span></button>
                 </nav>
                 <div id="view-switch" class="flex items-center gap-1 bg-indigo-50/80 p-1 rounded-2xl border border-indigo-100" role="group" aria-label="Display Mode">
                     <button type="button" onclick="setViewMode('desktop')" id="btn-view-desktop" class="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-white text-indigo-700 shadow-xs transition-all" aria-label="Web view">
@@ -3990,14 +4003,14 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         <section id="view-cca" aria-labelledby="cca-title">
             <div id="cca-calendar">
                 <div id="cca-bar">
-                    <h2 id="cca-title">CCA</h2>
+                    <h2 id="cca-title">CCA</h2><h2 id="strat-title">CCE</h2>
                     <div id="cca-month-nav">
                         <button type="button" id="cca-prev" class="due-nav" aria-label="Previous month">&#8249;</button>
                         <strong id="cca-month" aria-live="polite"></strong>
                         <button type="button" id="cca-next" class="due-nav" aria-label="Next month">&#8250;</button>
                         <button type="button" id="cca-today" class="class-btn">Today</button>
                     </div>
-                    <button type="button" class="reminder-new" id="cca-add" aria-label="Add a CCA entry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                    <button type="button" class="reminder-new" id="cca-add" aria-label="Add an entry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
                 </div>
                 <div class="cca-week cca-weekdays" aria-hidden="true"><i></i><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
                 <div id="cca-weeks"></div>
@@ -4010,7 +4023,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             <div id="cca-reminders" data-reminders="cube">
                 <div class="reminder-head">
                     <h2>Reminder/To-do</h2>
-                    <button type="button" class="reminder-new" onclick="openReminder(null, true)" aria-label="Add a CCA reminder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                    <button type="button" class="reminder-new" onclick="openReminder(null, ccaArea === 'strat' ? 'strat' : true)" aria-label="Add a reminder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
                     <button type="button" class="cube-back hidden" data-cube-back title="Show one by one" aria-label="Show one by one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L4 8.7M4 4v4.7h4.7M4 13a8 8 0 0 0 14.3 4l1.7-1.7M20 20v-4.7h-4.7"/></svg></button>
                     <button type="button" class="reminder-archive-btn" aria-expanded="false" aria-controls="cca-reminder-archive" aria-label="Archive"></button>
                 </div>
@@ -4203,7 +4216,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     <div><label for="cca-to" class="block mb-1 text-sm font-semibold text-slate-800">End time</label><input id="cca-to" type="time" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"></div>
                 </div>
                 <p id="cca-school" class="text-sm font-semibold text-amber-800"></p>
-                <div class="space-y-3">
+                <div id="cca-teachers" class="space-y-3">
                     <div><span id="cca-duty-label" class="block mb-1 text-sm font-semibold text-slate-800">Teacher on duty</span><input id="cca-duty" type="hidden"><div class="flex flex-wrap gap-2" role="group" aria-labelledby="cca-duty-label" data-teachers="duty"></div></div>
                     <div><span id="cca-standby-label" class="block mb-1 text-sm font-semibold text-slate-800">Teacher on standby</span><input id="cca-standby" type="hidden"><div class="flex flex-wrap gap-2" role="group" aria-labelledby="cca-standby-label" data-teachers="standby"></div></div>
                 </div>
@@ -4754,13 +4767,14 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             ? r.dates.filter(d => d === r.due || (d >= today && !(r.datesDone || []).includes(d))).map(d => ({ ...r, due: d, key: `${r.id}|${d}`, also: d === r.due ? undefined : r.due }))
             : [{ ...r, key: r.id }]);
 
+        const ccaTag = r => `<span class="cca-tag">${r.cca === 'strat' ? 'Strat Comm' : 'CCA'}</span>`;
         function reminderRow(r, grouped) {
             const day = iso => `${DAY_NAMES_FULL[parseISO(iso).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(iso))}`;
             const when = (r.due && !grouped ? `<b>Due ${day(r.due)}</b>` : grouped && r.also ? `<b>Due ${day(r.also)}</b>` : '') + (r.done ? `<span>${r.doneOn ? `Done ${day(r.doneOn)}` : 'Done'}</span>` : '');
             return `
                 <li class="${r.done ? 'is-done' : ''} ${r.cca && grouped ? 'from-cca' : ''}">
                     <button type="button" class="reminder-tick" data-done="${r.id}" data-key="${r.key || r.id}" ${grouped && r.dates ? `data-date="${r.due}"` : ''} aria-pressed="${!!r.done}" aria-label="Done: ${escapeHtml(r.text)}"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>
-                    <button type="button" class="reminder-text" data-open="${r.id}" aria-haspopup="dialog"><span class="reminder-words">${r.cca && grouped ? '<span class="cca-tag">CCA</span>' : ''}${markDate(r.text, r.mark)}</span>${r.note ? `<span class="reminder-note">${escapeHtml(r.note)}</span>` : ''}${when ? `<small>${when}</small>` : ''}</button>
+                    <button type="button" class="reminder-text" data-open="${r.id}" aria-haspopup="dialog"><span class="reminder-words">${r.cca && grouped ? ccaTag(r) : ''}${markDate(r.text, r.mark)}</span>${r.note ? `<span class="reminder-note">${escapeHtml(r.note)}</span>` : ''}${when ? `<small>${when}</small>` : ''}</button>
                 </li>`;
         }
 
@@ -4777,7 +4791,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const [words, colour] = r.due ? daysLeft(r.due, toISODate(getToday()), r.also) : [];
             const day = r.due ? `${DAY_NAMES_FULL[parseISO(r.due).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(r.due))}` : 'No due date';
             return `<button type="button" class="cube-face ${r.cca ? 'from-cca' : ''} ${r.also ? 'is-also' : ''}" data-cube aria-label="${escapeHtml(`${r.text}, ${r.due ? `${day}, ${words}` : day}. Show all ${total} reminder${total === 1 ? '' : 's'}`)}">
-                <span><span>${day}</span>${words ? `<i class="${colour}">${words}</i>` : ''}</span><strong><span>${r.cca ? '<span class="cca-tag">CCA</span>' : ''}${markDate(r.text, r.mark)}</span></strong>${r.note ? `<span class="cube-note">${escapeHtml(r.note)}</span>` : ''}${total > 1 || r.also ? `<small>${[r.also && `Due ${DAY_NAMES_FULL[parseISO(r.also).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(r.also))}`, total > 1 && `${at + 1} of ${total}`].filter(Boolean).join(' • ')}</small>` : ''}</button>`;
+                <span><span>${day}</span>${words ? `<i class="${colour}">${words}</i>` : ''}</span><strong><span>${r.cca ? ccaTag(r) : ''}${markDate(r.text, r.mark)}</span></strong>${r.note ? `<span class="cube-note">${escapeHtml(r.note)}</span>` : ''}${total > 1 || r.also ? `<small>${[r.also && `Due ${DAY_NAMES_FULL[parseISO(r.also).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(r.also))}`, total > 1 && `${at + 1} of ${total}`].filter(Boolean).join(' • ')}</small>` : ''}</button>`;
         }
 
         const cubes = {}; // for each box: { list, id of the one showing, rolling }
@@ -4908,10 +4922,11 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             };
             const gone = r => (r.done && r.doneOn) || r.end || '';
             // CCA keeps its own list; the main page shows CCA reminders too
-            [['reminders', false], ['cca-reminders', true]].forEach(([id, cca]) => {
+            const of = r => (r.cca === 'strat' ? 'strat' : r.cca ? 'cca' : ''); // whose list it is
+            [['reminders', ''], ['cca-reminders', ccaArea || 'cca']].forEach(([id, cca]) => {
                 const box = document.getElementById(id);
-                const mine = sorted.filter(r => !!r.cca === cca);
-                const current = sorted.filter(r => (!!r.cca === cca || !cca) && !isArchived(r, today));
+                const mine = sorted.filter(r => of(r) === cca);
+                const current = sorted.filter(r => (of(r) === cca || !cca) && !isArchived(r, today));
                 const shown = byDate(current, today);
                 fill(box.querySelector('.reminder-list'), reminderGroups(shown, today));
                 drawCube(box, [...shown].sort((a, b) => (a.due || '9').localeCompare(b.due || '9')));
@@ -5085,9 +5100,9 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         function openNote(id, cca) {
             const saved = reminders.find(r => r.id === id), today = toISODate(getToday());
             const dates = (saved && (saved.dates || (saved.due && [saved.due]))) || [];
-            activeNote = { id, cca: saved ? !!saved.cca : cca, dates, picked: !!saved, month: parseISO(dates.length && dates[dates.length - 1] > today ? dates[dates.length - 1] : today) };
+            activeNote = { id, cca: saved ? saved.cca : cca, dates, picked: !!saved, month: parseISO(dates.length && dates[dates.length - 1] > today ? dates[dates.length - 1] : today) };
             activeNote.month.setDate(1);
-            noteEl('head').textContent = (saved ? 'Edit' : 'New') + (activeNote.cca ? ' CCA' : '') + ' reminder';
+            noteEl('head').textContent = (saved ? 'Edit' : 'New') + (activeNote.cca ? activeNote.cca === 'strat' ? ' Strat Comm' : ' CCA' : '') + ' reminder';
             noteEl('title').value = saved ? saved.text : '';
             noteEl('text').value = (saved && saved.note) || '';
             activeNote.before = noteNow();
@@ -6471,7 +6486,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
 
             // CCA from the CCA calendar, on weekends and holidays too; timed entries leave once they are over
             const nowTime = formatTime24Hr(today.getHours() * 60 + today.getMinutes());
-            const cca = ccaEntries.filter(x => x.start <= iso && x.end >= iso && !(x.end === iso && x.to && nowTime >= x.to)).sort(ccaOrder);
+            const onToday = ccaEntries.filter(x => x.start <= iso && x.end >= iso && !(x.end === iso && x.to && nowTime >= x.to)).sort(ccaOrder);
+            const cca = onToday.filter(x => x.area !== 'strat'), strat = onToday.filter(x => x.area === 'strat'); // Strat Comm goes under Meetings
             const ccaCard = x => `
                     <button type="button" data-cca="${escapeHtml(x.id)}" class="agenda-item ${onMyDuty(x) ? 'my-duty' : ''} rounded-xl border ${CCA_AGENDA_COLOURS[x.type]} px-3 py-2">
                         <span class="block text-sm font-bold text-slate-900">${escapeHtml(x.title)}</span>
@@ -6479,7 +6495,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                         ${x.duty ? `<span class="block text-xs text-slate-800"><span class="font-semibold">On duty:</span> ${escapeHtml(x.duty)}</span>` : ''}
                         ${x.standby ? `<span class="block text-xs text-slate-800"><span class="font-semibold">Standby:</span> ${escapeHtml(x.standby)}</span>` : ''}
                     </button>`;
-            const noLessons = `<p class="text-sm text-slate-700">${agendaDay ? 'No lessons on this day.' : 'No lessons today.'}</p>${cca.length ? `<h3 class="mt-3 mb-1.5 text-sm font-bold text-slate-900">CCA</h3><div class="grid gap-2" style="max-width: 420px">${cca.map(ccaCard).join('')}</div>` : ''}`;
+            const noLessons = `<p class="text-sm text-slate-700">${agendaDay ? 'No lessons on this day.' : 'No lessons today.'}</p>${[['Meetings', strat], ['CCA', cca]].map(([title, list]) => list.length ? `<h3 class="mt-3 mb-1.5 text-sm font-bold text-slate-900">${title}</h3><div class="grid gap-2" style="max-width: 420px">${list.map(ccaCard).join('')}</div>` : '').join('')}`;
 
             if (dayOfWeek === 0 || dayOfWeek === 6) {
                 contentEl.dataset.html = '';
@@ -6547,10 +6563,10 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const isLesson = x => !x.kind || x.kind === 'relief';
             const html = `
                 ${lessonDay !== dayIdx ? `<div class="mb-2 text-sm font-semibold text-red-700">Runs on ${DAY_NAMES[lessonDay]}'s timetable</div>` : ''}
-                <p class="agenda-all-none ${items.length || allDay.length || cca.length ? '' : 'is-empty'} text-sm text-slate-600">Nothing on.</p>
+                <p class="agenda-all-none ${items.length || allDay.length || onToday.length ? '' : 'is-empty'} text-sm text-slate-600">Nothing on.</p>
                 <div class="agenda-sections">
                     ${section('Lessons', items.filter(isLesson).map(card))}
-                    ${section('Meetings', items.filter(x => x.kind === 'meeting').map(card))}
+                    ${section('Meetings', items.filter(x => x.kind === 'meeting').map(card).concat(strat.map(ccaCard)))}
                     <div class="agenda-pair">
                         ${section('CCA', cca.map(ccaCard))}
                         ${section('Others', allDay.concat(items.filter(x => !isLesson(x) && x.kind !== 'meeting').map(card)))}
@@ -6761,15 +6777,20 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
 
         // ---- Areas: Curriculum (overview and scheme of work) and CCA ----
         function switchArea(area) {
-            document.body.classList.toggle('area-cca', area === 'cca');
+            const calendar = area === 'cca' || area === 'strat'; // Strat Comm is the CCA page with entries of its own
+            document.body.classList.toggle('area-cca', calendar);
+            document.body.classList.toggle('area-strat', area === 'strat');
+            if (calendar && ccaArea !== area) { ccaArea = area; loadUpcoming(); drawReminders(); }
             document.querySelectorAll('[data-area-btn]').forEach(b => b.setAttribute('aria-current', b.dataset.areaBtn === area ? 'page' : 'false'));
             closeDayEvents();
-            if (area === 'cca') drawCca();
+            if (calendar) drawCca();
             else drawNow();
             scrollTo(0, 0);
         }
 
-        // ---- CCA calendar ----
+        // ---- CCA calendar, also used by Strat Comm ----
+        var ccaArea = 'cca'; // the one showing
+        const inArea = x => (x.area === 'strat') === (ccaArea === 'strat');
         const CCA_TYPES = { training: 'Training', camp: 'Camp', event: 'Event', meeting: 'Meeting' };
         const CCA_AGENDA_COLOURS = { training: 'bg-blue-100 border-blue-400', camp: 'bg-emerald-100 border-emerald-400', event: 'bg-amber-100 border-amber-400', meeting: 'bg-purple-100 border-purple-400' };
         const ccaEl = id => document.getElementById(`cca-${id}`);
@@ -6815,13 +6836,14 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 if (old.length && localStorage.getItem('cca-upcoming-text') === null) {
                     localStorage.setItem('cca-upcoming-text', [...old].sort(ccaOrder).map(x => [ccaWhen(x), x.title, x.place, x.duty && `On duty: ${x.duty}`, x.standby && `Standby: ${x.standby}`, x.notes].filter(Boolean).join(' • ')).join('\n'));
                 }
-                box.value = localStorage.getItem('cca-upcoming-text') || '';
             } catch (e) {}
-            box.oninput = () => { try { localStorage.setItem('cca-upcoming-text', box.value); } catch (e) {} };
+            loadUpcoming();
+            box.oninput = () => { try { localStorage.setItem(`${ccaArea}-upcoming-text`, box.value); } catch (e) {} };
         }
+        function loadUpcoming() { try { ccaEl('upcoming-text').value = localStorage.getItem(`${ccaArea}-upcoming-text`) || ''; } catch (e) {} }
 
         function drawCca() {
-            const today = toISODate(getToday());
+            const today = toISODate(getToday()), here = ccaEntries.filter(inArea);
             const y = ccaMonth.getFullYear(), m = ccaMonth.getMonth();
             const name = ccaMonth.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
             ccaEl('month').textContent = name;
@@ -6835,7 +6857,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 const term = week && /Term (\d) • Week (\d+)/.exec(week.termLabel);
                 // An entry over several days runs straight across on the first free line; the rest stack up inside their day
                 const lanes = [];
-                const bars = ccaEntries.filter(x => x.end > x.start && x.start <= isos[6] && x.end >= isos[0]).sort(ccaOrder).map(x => {
+                const bars = here.filter(x => x.end > x.start && x.start <= isos[6] && x.end >= isos[0]).sort(ccaOrder).map(x => {
                     const a = Math.max(0, isos.indexOf(x.start)), b = x.end > isos[6] ? 6 : isos.indexOf(x.end);
                     let lane = lanes.findIndex(end => end < a);
                     if (lane < 0) lane = lanes.length;
@@ -6845,7 +6867,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 });
                 // The teachers for the day, named once even when it has several entries
                 const stacks = isos.map((iso, i) => {
-                    const on = ccaEntries.filter(x => x.start <= iso && x.end >= iso).sort(ccaOrder);
+                    const on = here.filter(x => x.start <= iso && x.end >= iso).sort(ccaOrder);
                     if (!on.length) return '';
                     const names = k => [...new Set(on.map(x => x[k]).filter(Boolean))].map(escapeHtml).join('; ');
                     const duty = names('duty'), standby = names('standby');
@@ -6868,7 +6890,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             ccaEl('weeks').innerHTML = rows.join('');
 
             const from = toISODate(ccaMonth), to = toISODate(last);
-            const list = ccaEntries.filter(x => x.start <= to && x.end >= from).sort(ccaOrder);
+            const list = here.filter(x => x.start <= to && x.end >= from).sort(ccaOrder);
             ccaEl('side-title').textContent = name;
             ccaEl('none').classList.toggle('hidden', !!list.length);
             ccaEl('list').innerHTML = list.map(x => `
@@ -6931,9 +6953,11 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         }
 
         function openCca(id, day) {
-            const x = ccaEntries.find(e => e.id === id) || { type: 'training', start: day, end: day };
-            activeCca = { id };
-            ccaEl('heading').textContent = id ? 'Edit CCA entry' : 'New CCA entry';
+            const x = ccaEntries.find(e => e.id === id) || (ccaArea === 'strat' ? { type: 'meeting', area: 'strat', start: day, end: day } : { type: 'training', start: day, end: day });
+            const strat = x.area === 'strat'; // only meetings, with no teachers on duty
+            activeCca = { id, area: x.area };
+            ccaEl('form').classList.toggle('is-strat', strat);
+            ccaEl('heading').textContent = `${id ? 'Edit' : 'New'} ${strat ? 'meeting' : 'CCA entry'}`;
             chooseCcaType(x.type);
             ccaEl('name').value = x.title || '';
             ['start', 'end', 'from', 'to', 'duty', 'standby', 'place', 'notes'].forEach(k => { ccaEl(k).value = x[k] || ''; });
@@ -7013,8 +7037,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                 ccaEl('error').textContent = problem;
                 ccaEl('error').classList.toggle('hidden', !problem);
                 if (problem) { if (!v('name')) ccaEl('name').focus(); return; }
-                const { id, type } = activeCca;
-                const entry = { id: id || newReminderId(), type, title: v('name'), start: v('start'), end: v('end'), from: v('from'), to: v('to'), duty: v('duty'), standby: v('standby'), place: v('place'), notes: v('notes') };
+                const { id, type, area } = activeCca;
+                const entry = { id: id || newReminderId(), ...(area && { area }), type, title: v('name'), start: v('start'), end: v('end'), from: v('from'), to: v('to'), duty: v('duty'), standby: v('standby'), place: v('place'), notes: v('notes') };
                 const day = parseISO(entry.start);
                 if (!id) ccaMonth = new Date(day.getFullYear(), day.getMonth(), 1);
                 saveCca(all => id ? all.map(x => x.id === id ? entry : x) : [...all, entry]);
@@ -8123,7 +8147,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     }
                     getSlotEntries(iso, week, lessonDayIdx(date, dayIdx)).forEach(x => { if (x.kind === 'relief' || x.kind === 'meeting') out.push([x.from || 450 + 30 * x.startPeriodNum, x.to || 450 + 30 * (x.startPeriodNum + x.span), x.kind === 'relief' ? 1 : 2]); });
                 }
-                ccaEntries.forEach(x => { if (x.from && x.to && x.start <= iso && (x.end || x.start) >= iso && onMyDuty(x)) out.push([toMins(x.from), toMins(x.to), 3]); });
+                ccaEntries.forEach(x => { if (x.from && x.to && x.start <= iso && (x.end || x.start) >= iso && (x.area === 'strat' || onMyDuty(x))) out.push([toMins(x.from), toMins(x.to), x.area === 'strat' ? 2 : 3]); });
                 return out.sort((a, b) => a[2] - b[2]);
             }
             // [until, kind]; back-to-back blocks of one kind count as one, and until is null when nothing else is on today
@@ -9110,7 +9134,7 @@ window.addEventListener('load', showSow);
         hwDone = read('hw-completed', []);
         ccaEntries = read('cca-entries', []);
         [classSessionNotes, slotEntries, eventNotes].forEach(o => Object.keys(o).forEach(k => delete o[k]));
-        document.getElementById('cca-upcoming-text').value = localStorage.getItem('cca-upcoming-text') || '';
+        loadUpcoming();
         document.querySelectorAll('[data-sow-key]').forEach(t => { const v = localStorage.getItem(t.dataset.sowKey); t.value = v === null ? t.defaultValue : v; });
         renderTimetable();
         drawReminders();
