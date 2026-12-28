@@ -1546,24 +1546,17 @@
         .ct-table th small { display: block; color: #334155; font-size: 12px; font-weight: 500; }
         .ct-rest { background: #e2e8f0; color: #334155; font-weight: 600; }
         .ct-table .ct-rest { font-size: 12px; overflow-wrap: anywhere; }
-        .ct-cell { display: flex; flex-direction: column; justify-content: center; width: 100%; height: 100%; min-height: 74px; padding: 6px 4px; color: #0f172a; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+        .ct-cell { display: flex; flex-direction: column; justify-content: center; width: 100%; height: 100%; min-height: 74px; padding: 6px 4px; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
         .ct-cell b { font-size: 14px; }
-        .ct-cell:hover, .ct-cell[aria-expanded="true"] { background: #e2e8f0; }
-        .ct-cell[data-me] { background: #dbeafe; color: #1e3a8a; }
-        :where(html.warm) .ct-cell[data-me] {
-            color: #153c7f;
-}
-        .ct-cell[data-me]:hover, .ct-cell[data-me][aria-expanded="true"] { background: #bfdbfe; }
+        .ct-cell:not([data-me]) { color: #0f172a; }
+        .ct-cell:not([data-me]):hover, .ct-cell:not([data-me])[aria-expanded="true"] { background: #e2e8f0; }
+        .ct-cell[data-me][aria-expanded="true"] { box-shadow: inset 0 0 0 2px currentColor; }
         .ct-more { margin-top: 12px; border: 1px solid #cbd5e1; border-radius: 14px; background: #ffffff; padding: 12px 14px; color: #0f172a; font-size: 14px; }
         :where(html.warm) .ct-more {
             border-color: #c6d1e0;
 }
         .ct-more h3 { margin-bottom: 6px; font-weight: 500; } .ct-more h3 b { margin-left: 6px; font-weight: 700; }
         .ct-more li { display: grid; grid-template-columns: 110px 1.4fr 1fr 1fr; gap: 10px; border-radius: 8px; padding: 5px 8px; }
-        .ct-more li[data-me] { background: #dbeafe; color: #1e3a8a; }
-        :where(html.warm) .ct-more li[data-me] {
-            color: #153c7f;
-}
         body.mobile-view-mode .ct-more { margin: 0 0 4px; padding: 10px 6px; }
         body.mobile-view-mode .ct-more li { grid-template-columns: 76px 1fr; gap: 0 10px; }
         .ct-where { display: contents; }
@@ -3040,29 +3033,19 @@ html.dark .ct-rest { background: #293450; color: #cad1df
 }
 html.dark:where(.warm) .ct-rest { background: #323841; color: #cad4df
 }
-html.dark .ct-cell { color: #dee2eb
+html.dark .ct-cell:not([data-me]) { color: #dee2eb
 }
-html.dark:where(.warm) .ct-cell { color: #dee4eb
+html.dark:where(.warm) .ct-cell:not([data-me]) { color: #dee4eb
 }
-html.dark .ct-cell:hover, html.dark .ct-cell[aria-expanded="true"] { background: #293450
+html.dark .ct-cell:not([data-me]):hover, html.dark .ct-cell:not([data-me])[aria-expanded="true"] { background: #293450
 }
-html.dark:where(.warm) .ct-cell:hover,html.dark:where(.warm) .ct-cell[aria-expanded="true"] { background: #323841
-}
-html.dark .ct-cell[data-me] { background: #213550; color: #b1c1ee
-}
-html.dark:where(.warm) .ct-cell[data-me] { background: #2d343f; color: #b1cdee
-}
-html.dark .ct-cell[data-me]:hover, html.dark .ct-cell[data-me][aria-expanded="true"] { background: #253c5a
+html.dark:where(.warm) .ct-cell:not([data-me]):hover,html.dark:where(.warm) .ct-cell:not([data-me])[aria-expanded="true"] { background: #323841
 }
 html.dark .ct-more { border-color: #3e4967; border-radius: 14px; background: #171e33; color: #dee2eb
 }
 html.dark:where(.warm) .ct-more { border-color: #4a515b; background: #1e2228; color: #dee4eb
 }
 html.dark .ct-more li { border-radius: 8px
-}
-html.dark .ct-more li[data-me] { background: #213550; color: #b1c1ee
-}
-html.dark:where(.warm) .ct-more li[data-me] { background: #2d343f; color: #b1cdee
 }
 html.dark .ct-days button { border-color: #3e4967; border-radius: 10px; color: #dee2eb
 }
@@ -5972,15 +5955,17 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         function clTimesHtml(name) {
             const t = clTimes()[name], phone = document.body.classList.contains('mobile-view-mode'), today = getToday().getDay() - 1;
             const day = clDayPick ?? (today >= 0 && today < 5 ? today : 0), at = p => (p ? periodStart(p) : '07:40'), span = c => `${at(c[1])}–${at(c[1] + c[2])}`;
+            // My own lessons keep their colours from the main timetable
+            const tint = c => { const mine = c[3].some(x => x[4]) && RECURRING_CLASSES.find(x => x.dayIdx === c[0] && x.startPeriodNum === c[1]), k = mine && lessonColour(mine); return k ? `${k.card} ${k.text}` : ''; };
             const label = g => (g.length === 1 ? g[0][0] : [...new Set(g.map(x => clStem(x[0])))].join(' / '));
             const lines = g => {
                 const mine = g.find(x => x[4]);
                 if (g.length === 1) return [g[0][1], g[0][2]].filter(Boolean).map(x => `<span>${escapeHtml(x)}</span>`).join('');
                 if (g.length === 2) return g.map(x => `<span>${escapeHtml([x[0] === g[0][0] && x[0] === g[1][0] ? x[3] || x[0] : x[0], x[2]].join(' · '))}</span>`).join('');
-                return `<span>${g.length} groups</span>${mine ? `<span>Yours: ${escapeHtml(mine[0])}</span>` : ''}`;
+                return `<span>${g.length} groups</span>${mine ? `<span>${escapeHtml(mine[0])}</span>` : ''}`;
             };
-            const more = c => `<div class="ct-more"><h3>${DAY_NAMES[c[0]]} ${span(c)} <b>${escapeHtml(label(c[3]))}</b></h3><ul>${c[3].map(x => `<li ${x[4] ? 'data-me' : ''}><b>${escapeHtml(x[0])}</b><span>${escapeHtml(x[1] || '–')}</span><span class="ct-where"><span>${escapeHtml(x[2])}</span><span>${escapeHtml(x[3])}</span></span></li>`).join('')}</ul></div>`;
-            const key = c => `${c[0]}-${c[1]}`, cell = c => `<button type="button" class="ct-cell" data-lesson="${key(c)}" aria-expanded="${clOpen === key(c)}" ${c[3].some(x => x[4]) ? 'data-me' : ''}><b>${escapeHtml(label(c[3]))}</b>${lines(c[3])}</button>`;
+            const more = c => `<div class="ct-more"><h3>${DAY_NAMES[c[0]]} ${span(c)} <b>${escapeHtml(label(c[3]))}</b></h3><ul>${c[3].map(x => `<li class="${x[4] ? tint(c) : ''}"><b>${escapeHtml(x[0])}</b><span>${escapeHtml(x[1] || '–')}</span><span class="ct-where"><span>${escapeHtml(x[2])}</span><span>${escapeHtml(x[3])}</span></span></li>`).join('')}</ul></div>`;
+            const key = c => `${c[0]}-${c[1]}`, cell = c => `<button type="button" class="ct-cell ${tint(c)}" data-lesson="${key(c)}" aria-expanded="${clOpen === key(c)}" ${tint(c) ? 'data-me' : ''}><b>${escapeHtml(label(c[3]))}</b>${lines(c[3])}</button>`;
             if (phone) return `<div class="ct-days" role="tablist" aria-label="Day">${DAY_NAMES.slice(0, 5).map((d, i) => `<button type="button" role="tab" data-day="${i}" aria-selected="${i === day}" aria-label="${d}">${d.slice(0, 3)}</button>`).join('')}</div>
                 <ul class="ct-list"><li><i>${at(0)}</i><div class="ct-rest">Assembly</div></li>${t.cells.filter(c => c[0] === day).map(c => `<li><i>${at(c[1])}<br>${at(c[1] + c[2])}</i>${c[3][0][0] === 'Recess' ? '<div class="ct-rest">Recess</div>' : cell(c)}</li>${clOpen === key(c) ? `<li>${more(c)}</li>` : ''}`).join('')}</ul>`;
             const last = Math.max(...t.cells.map(c => c[1] + c[2] - 1)), all = [...Array(last + 1).keys()];
@@ -5993,7 +5978,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
                     p = c[1] + c[2];
                 });
                 return `<tr><th scope="row">${d.slice(0, 3)}</th>${html}${p <= last ? `<td colspan="${last + 1 - p}"></td>` : ''}</tr>`;
-            }).join('')}</tbody></table></div>${open ? more(open) : '<p class="cl-key">Click a lesson to see its teachers and rooms. Yours are in blue.</p>'}`;
+            }).join('')}</tbody></table></div>${open ? more(open) : '<p class="cl-key">Click a lesson to see its teachers and rooms.</p>'}`;
         }
         function clRead() {
             let d = {};
@@ -6035,7 +6020,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const tabs = parts.map(([k, t]) => `<button type="button" role="tab" data-part="${k}" aria-selected="${part === k}">${t}</button>`).join('');
             if (part === 'times') {
                 const t = clTimes()[cls.className];
-                panel.innerHTML = `<div class="cl-head"><h2>${escapeHtml(cls.title)}<small>Form room ${escapeHtml(t.room)} · ${escapeHtml(t.form)}</small></h2></div>
+                panel.innerHTML = `<div class="cl-head"><h2>${escapeHtml(cls.title)}<small>Form Teachers: ${escapeHtml(t.form)}</small></h2></div>
                     <div class="cl-parts" role="tablist" aria-label="${escapeHtml(cls.className)}">${tabs}</div>${clTimesHtml(cls.className)}`;
                 const to = focus && panel.querySelector(focus);
                 if (to) to.focus({ preventScroll: true });
