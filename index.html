@@ -3657,6 +3657,93 @@ html.warm .cube-timer.from-cca line { stroke: #15803d; }
 html.warm.dark .cube-timer line { stroke: #93c5fd; }
 html.warm.dark .cube-timer.from-cca line { stroke: #4ade80; }
 </style>
+<style id="strat-theme">
+/* Strat Comm: the CCA look in purple */
+
+body.area-strat.area-strat { --navy: #1f0d33; --deep: #311453; --teal: #6d28d9; --teal-hover: #5b21b6; --line: #d7c9e8; --soft: #efe8f6; --panel: #ffffff; --ink: #1f0d33; --text: #433552; --shade: #f7f4fb; --focus: #6d28d9;
+    background: linear-gradient(160deg, #e7dcf3 0%, #f1eaf8 50%, #f8f5fb 100%) fixed; }
+html.dark body.area-strat.area-strat { --navy: #120520; --teal: #7c3aed; --teal-hover: #6d28d9; --line: #40275c; --soft: #27143d; --panel: #1b0d2a; --ink: #ece3f6; --text: #e0d8e9; --shade: #211134; --focus: #d2b5f3;
+    background: #0e0716; }
+body.area-strat.area-strat header { border-color: var(--navy); background: var(--navy); }
+body.area-strat.area-strat header h1 { background: none; color: #ffffff; }
+body.area-strat.area-strat #brand-mark { background: #aa75e6; color: #18072c; box-shadow: none; }
+body.area-strat.area-strat #area-nav button { color: #e2d8ee; }
+body.area-strat.area-strat #area-nav button:hover { background: #391c5a; }
+body.area-strat.area-strat #area-nav button[aria-current="page"] { background: #aa75e6; color: #18072c; }
+body.area-strat.area-strat #cca-nav, body.area-strat.area-strat #view-switch, body.area-strat.area-strat :is(#theme-btn, #tt-account) { border-color: #593c7a; background: #341a52; }
+body.area-strat.area-strat #cca-nav button, body.area-strat.area-strat #view-switch button, body.area-strat.area-strat :is(#theme-btn, #tt-account) { color: #e2d8ee; }
+body.area-strat.area-strat #cca-nav button:hover, body.area-strat.area-strat #view-switch button:hover, body.area-strat.area-strat :is(#theme-btn, #tt-account):hover { background: #47276b; color: #ffffff; }
+body.area-strat.area-strat #cca-nav button[aria-current="page"], body.area-strat.area-strat #view-switch button.bg-white { background: #eee5f8; color: #1f0d33; }
+body.area-strat.area-strat header button:focus-visible { outline: 2px solid #d2b5f3; outline-offset: 2px; }
+body.area-strat.area-strat #cca-calendar, body.area-strat.area-strat #cca-side, body.area-strat.area-strat #cca-upcoming, body.area-strat.area-strat #cca-reminders { border-color: var(--line); background: var(--panel); }
+body.area-strat.area-strat :is(#cca-title, #strat-title), body.area-strat.area-strat #cca-upcoming h2, body.area-strat.area-strat #cca-month, body.area-strat.area-strat #cca-side-title, body.area-strat.area-strat #cca-reminders h2, body.area-strat.area-strat .reminder-archive h3 { color: var(--ink); }
+body.area-strat.area-strat #cca-weeks { border-color: var(--line); }
+body.area-strat.area-strat .cca-week + .cca-week, body.area-strat.area-strat .cca-day { border-color: var(--line); }
+body.area-strat.area-strat .cca-week > i { background: var(--soft); color: var(--text); }
+body.area-strat.area-strat .cca-weekdays { color: var(--text); }
+body.area-strat.area-strat .cca-weekdays > i { background: none; }
+body.area-strat.area-strat .cca-day:hover { background: var(--soft); }
+body.area-strat.area-strat .cca-day b, body.area-strat.area-strat .cca-duty b, body.area-strat.area-strat .cca-card b { color: var(--ink); }
+body.area-strat.area-strat .cca-day.is-out b { color: var(--text); }
+body.area-strat.area-strat .cca-day.is-today b { background: #dc2626; color: #ffffff; }
+body.area-strat.area-strat .cca-duty, body.area-strat.area-strat .cca-day small { color: var(--text); }
+body.area-strat.area-strat .cca-training { --kind: #0b4f6c; }
+body.area-strat.area-strat .cca-camp { --kind: #3f6212; }
+body.area-strat.area-strat .cca-event { --kind: #fcd34d; }
+body.area-strat.area-strat .cca-meeting { --kind: #6b21a8; }
+body.area-strat.area-strat .due-nav { color: var(--ink); }
+body.area-strat.area-strat .due-nav:hover { background: var(--soft); }
+body.area-strat.area-strat #cca-today { border-color: var(--line); background: var(--panel); color: var(--ink); }
+body.area-strat.area-strat #cca-today:hover { background: var(--soft); }
+body.area-strat.area-strat .reminder-new { background: var(--teal) !important; }
+body.area-strat.area-strat .reminder-new:hover { background: var(--teal-hover) !important; }
+body.area-strat.area-strat .cca-card { border-color: var(--line); background: var(--shade); color: var(--text); }
+body.area-strat.area-strat .cca-card:hover { background: var(--soft); }
+body.area-strat.area-strat .cca-card strong { color: var(--ink); }
+body.area-strat.area-strat .cca-card.is-over strong { color: var(--text); }
+body.area-strat.area-strat .cca-card.my-duty { border-color: #dc2626; }
+body.area-strat.area-strat .reminder-list li:not(.reminder-day), body.area-strat.area-strat .cube-face { border-color: var(--line); background: var(--soft); color: var(--ink); }
+body.area-strat.area-strat .reminder-list li.reminder-day { color: var(--ink); }
+body.area-strat.area-strat .reminder-day:not(.is-soon, .is-late) span, body.area-strat.area-strat .cube-face i:not(.is-soon, .is-late), body.area-strat.area-strat .cube-face small, body.area-strat.area-strat .reminder-text small { color: var(--text); }
+body.area-strat.area-strat .reminder-tick i { border-color: var(--focus); }
+body.area-strat.area-strat .reminder-tick[aria-pressed="true"] i { background: var(--teal); }
+body.area-strat.area-strat .reminder-archive-btn::before, body.area-strat.area-strat .reminder-archive-btn[aria-expanded="true"]::before { background: var(--teal); }
+body.area-strat.area-strat .reminder-archive { border-color: var(--line); }
+body.area-strat.area-strat .cube-back { border-color: var(--line); color: var(--ink); }
+body.area-strat.area-strat .cube-back:hover { background: var(--soft); }
+body.area-strat.area-strat .place-pill { border-color: var(--line); background: var(--soft); color: var(--ink); }
+body.area-strat.area-strat .place-pill[aria-pressed="true"], body.area-strat.area-strat .class-btn-main { border-color: var(--teal); background: var(--teal); color: #ffffff; }
+body.area-strat.area-strat .class-btn-main:hover { background: #3b1665; }
+body.area-strat.area-strat #cca-form, body.area-strat.area-strat #reminder-form, body.area-strat.area-strat #note-form { border-color: var(--line); }
+body.area-strat.area-strat #cca-form :is(input, textarea):focus, body.area-strat.area-strat #reminder-input:focus { border-color: var(--focus); outline: 2px solid var(--focus); outline-offset: 0; box-shadow: none; }
+body.area-strat.area-strat .date-box svg { stroke: var(--focus); }
+body.area-strat.area-strat :is(#reminder-days, #note-days) button:not(:disabled, [aria-pressed="true"]):hover { background: var(--soft); }
+body.area-strat.area-strat :is(#reminder-days, #note-days) button[aria-pressed="true"] { background: var(--teal); color: #ffffff; }
+body.area-strat.area-strat #reminder-end { color: var(--focus); }
+body.area-strat.area-strat :is(.cca-day, .cca-card, .cube-face, .cube-back, .reminder-new, .reminder-tick, .reminder-text, .place-pill, .class-btn):focus-visible { outline-color: var(--focus); }
+body.area-strat.area-strat #cca-upcoming-text { border-color: var(--line); background: var(--shade); color: var(--ink); }
+body.area-strat.area-strat #cca-upcoming-text:focus { outline-color: var(--focus); }
+body.area-strat.area-strat #note-title:focus, body.area-strat.area-strat #note-text:focus { outline-color: var(--focus); }
+body.area-strat.area-strat #note-clear { color: var(--focus); }
+body.area-strat.area-strat #note-clear:hover { background: var(--soft); }
+body.area-strat.area-strat .reminder-note, body.area-strat.area-strat .cube-face .cube-note { color: var(--text); }
+body.area-strat.area-strat .cube-timer line { stroke: var(--focus); }
+body.area-strat.area-strat.mobile-view-mode #area-nav { background: var(--navy); }
+/* and its reminders on the main page */
+html.warm .reminder-list li.from-cca.from-strat, html.warm .cube-face.from-cca.from-strat { border-color: #bfa9d9; background: #efe8f6; color: #1f0d33; }
+html.warm .cube-face.from-cca.from-strat small, html.warm .cube-face.from-cca.from-strat i:not(.is-soon, .is-late) { color: #433552; }
+html.warm .from-cca.from-strat .reminder-tick i { border-color: #6d28d9; }
+html.warm .from-cca.from-strat .reminder-tick[aria-pressed="true"] i { background: #6d28d9; }
+html.warm.dark .reminder-list li.from-cca.from-strat, html.warm.dark .cube-face.from-cca.from-strat { border-color: #522f7a; background: #27143d; color: #ece3f6; }
+html.warm.dark .cube-face.from-cca.from-strat small, html.warm.dark .cube-face.from-cca.from-strat i:not(.is-soon, .is-late) { color: #e0d8e9; }
+html.warm.dark .from-cca.from-strat .reminder-tick i { border-color: #d2b5f3; }
+html.warm .from-cca.from-strat:is(.cube-face, li) :focus-visible, html.warm .cube-face.from-cca.from-strat:focus-visible { outline-color: #6d28d9; }
+html.warm .from-cca.from-strat :is(.reminder-note, .cube-note) { color: #433552; }
+html.warm.dark .from-cca.from-strat :is(.reminder-note, .cube-note) { color: #e0d8e9; }
+html.warm .cube-timer.from-cca.from-strat line { stroke: #6d28d9; }
+html.warm.dark .cube-timer.from-cca.from-strat line { stroke: #aa75e6; }
+.from-strat .cca-tag, html.dark .from-strat .cca-tag { background: #6d28d9; color: #ffffff; }
+</style>
 <style id="plain-dates-theme">
 /* Dates in reminders are still read for the due date, but not highlighted */
 html body.antialiased :is(.reminder-list, #cca-reminders, #reminders) mark { background: none; box-shadow: none; color: inherit; }
@@ -4767,12 +4854,13 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             ? r.dates.filter(d => d === r.due || (d >= today && !(r.datesDone || []).includes(d))).map(d => ({ ...r, due: d, key: `${r.id}|${d}`, also: d === r.due ? undefined : r.due }))
             : [{ ...r, key: r.id }]);
 
+        const ccaFrom = r => (r.cca === 'strat' ? 'from-cca from-strat' : 'from-cca');
         const ccaTag = r => `<span class="cca-tag">${r.cca === 'strat' ? 'Strat Comm' : 'CCA'}</span>`;
         function reminderRow(r, grouped) {
             const day = iso => `${DAY_NAMES_FULL[parseISO(iso).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(iso))}`;
             const when = (r.due && !grouped ? `<b>Due ${day(r.due)}</b>` : grouped && r.also ? `<b>Due ${day(r.also)}</b>` : '') + (r.done ? `<span>${r.doneOn ? `Done ${day(r.doneOn)}` : 'Done'}</span>` : '');
             return `
-                <li class="${r.done ? 'is-done' : ''} ${r.cca && grouped ? 'from-cca' : ''}">
+                <li class="${r.done ? 'is-done' : ''} ${r.cca && grouped ? ccaFrom(r) : ''}">
                     <button type="button" class="reminder-tick" data-done="${r.id}" data-key="${r.key || r.id}" ${grouped && r.dates ? `data-date="${r.due}"` : ''} aria-pressed="${!!r.done}" aria-label="Done: ${escapeHtml(r.text)}"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>
                     <button type="button" class="reminder-text" data-open="${r.id}" aria-haspopup="dialog"><span class="reminder-words">${r.cca && grouped ? ccaTag(r) : ''}${markDate(r.text, r.mark)}</span>${r.note ? `<span class="reminder-note">${escapeHtml(r.note)}</span>` : ''}${when ? `<small>${when}</small>` : ''}</button>
                 </li>`;
@@ -4790,7 +4878,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
         function cubeFace(r, at, total) {
             const [words, colour] = r.due ? daysLeft(r.due, toISODate(getToday()), r.also) : [];
             const day = r.due ? `${DAY_NAMES_FULL[parseISO(r.due).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(r.due))}` : 'No due date';
-            return `<button type="button" class="cube-face ${r.cca ? 'from-cca' : ''} ${r.also ? 'is-also' : ''}" data-cube aria-label="${escapeHtml(`${r.text}, ${r.due ? `${day}, ${words}` : day}. Show all ${total} reminder${total === 1 ? '' : 's'}`)}">
+            return `<button type="button" class="cube-face ${r.cca ? ccaFrom(r) : ''} ${r.also ? 'is-also' : ''}" data-cube aria-label="${escapeHtml(`${r.text}, ${r.due ? `${day}, ${words}` : day}. Show all ${total} reminder${total === 1 ? '' : 's'}`)}">
                 <span><span>${day}</span>${words ? `<i class="${colour}">${words}</i>` : ''}</span><strong><span>${r.cca ? ccaTag(r) : ''}${markDate(r.text, r.mark)}</span></strong>${r.note ? `<span class="cube-note">${escapeHtml(r.note)}</span>` : ''}${total > 1 || r.also ? `<small>${[r.also && `Due ${DAY_NAMES_FULL[parseISO(r.also).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(r.also))}`, total > 1 && `${at + 1} of ${total}`].filter(Boolean).join(' • ')}</small>` : ''}</button>`;
         }
 
@@ -4811,6 +4899,7 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
             const html = cubeFace(list[at], at, list.length);
             if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
             box.querySelector('.cube-timer').classList.toggle('from-cca', !!list[at].cca);
+            box.querySelector('.cube-timer').classList.toggle('from-strat', list[at].cca === 'strat');
             if (list.length > 1 && !cube.timer) startTimer(box);
         }
 
