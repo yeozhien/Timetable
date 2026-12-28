@@ -8967,11 +8967,13 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
     const boxOf = c => ideaBoxes[subjectKey + c];
     // Ideas used to need a tick, which copied them into the box, or a cross. Those choices still stand
     const added = () => get() === 'yes' && boxOf(codes[0]).value.includes(title);
-    const coveredBy = () => combined || get() ? null : ideaCards.find(c => c.combined && c.subjectKey === subjectKey && c.codes.includes(codes[0]) && c.added());
-    const shown = () => !added() && get() !== 'no' && !coveredBy();
+    // Every idea starts hidden each time the page opens; Show opens just that one
+    let open = false;
+    const coveredBy = () => combined || open ? null : ideaCards.find(c => c.combined && c.subjectKey === subjectKey && c.codes.includes(codes[0]) && c.added());
+    const shown = () => open && !added();
     const draw = () => {
       const isAdded = added(), cover = coveredBy(), tag = '<span class="ai-tag">AI Suggested</span>';
-      card.dataset.state = shown() ? 'shown' : get() === 'no' ? 'hidden' : 'noted';
+      card.dataset.state = shown() ? 'shown' : isAdded || cover ? 'noted' : 'hidden';
       const note = (text, what, button) => `<p class="idea-note">${tag} ${escapeHtml(text)} <button type="button" data-do="${what}">${button}</button></p>`;
       card.innerHTML = cover ? note('In a combined activity.', 'show', 'Show the single idea too')
         : isAdded ? note(combined ? `${title} is in your boxes for ${names.join(', ')}.` : `${title} is in this box.`, 'undo', 'Take it out')
@@ -8980,8 +8982,8 @@ body.mobile-view-mode #tt-account, body.mobile-view-mode #theme-btn { width: 40p
     card.onclick = e => {
       const what = (e.target.closest('[data-do]') || { dataset: {} }).dataset.do;
       if (!what) return;
-      if (what === 'show') put('show');
-      if (what === 'hide') put('no');
+      if (what === 'show') open = true;
+      if (what === 'hide') open = false;
       if (what === 'undo') {
         if (get() === 'yes') codes.forEach((c, i) => { const box = boxOf(c); if (box.value.includes(texts[i])) setBox(box, box.value.replace(texts[i], () => '').replace(/\n{3,}/g, '\n\n').trim()); });
         put('');
