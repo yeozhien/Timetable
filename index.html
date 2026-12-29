@@ -1468,7 +1468,7 @@
         :where(html.warm) #cl-tabs button[aria-selected="true"] {
             background: #1a4a9e;
 }
-        body.mobile-view-mode #cl-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-self: stretch; }
+        body.mobile-view-mode #cl-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); align-self: stretch; }
         body.mobile-view-mode #cl-tabs button { min-width: 0; min-height: 44px; padding: 6px 4px; }
         .cl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
         .cl-head h2 { margin-right: auto; color: #1e3a8a; font-size: 18px; font-weight: 700; }
@@ -1606,6 +1606,7 @@
             color: #153c7f;
 }
         body.mobile-view-mode .cl-parts { gap: 2px; }
+        body.mobile-view-mode .cl-form-tag { display: block; font-size: 11px; line-height: 1.1; white-space: nowrap; }
         body.mobile-view-mode .cl-parts button { flex: 1 0 auto; padding: 6px 4px; }
         body.mobile-view-mode .cl-parts:has(:nth-child(4)) button { font-size: 14px; padding: 6px 2px; }
         @media (max-width: 359px) { body.mobile-view-mode .cl-parts { gap: 0; } body.mobile-view-mode .cl-parts:has(:nth-child(3)) button { font-size: 13px; padding: 6px 1px; } body.mobile-view-mode .cl-parts:has(:nth-child(4)) button { font-size: 12px; letter-spacing: -.01em; padding: 6px 0; } }
@@ -6186,6 +6187,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             const taught = RECURRING_CLASSES.filter(c => c.sowSubject), form = [...new Set(RECURRING_CLASSES.map(c => c.className))].filter(n => n && !taught.some(c => c.className === n)).map(n => ({ className: n, title: n, form: true }));
             return [...new Map(taught.map(c => [c.title, c])).values(), ...form].sort((a, b) => a.className.localeCompare(b.className));
         };
+        const clHead = c => (c.form ? `Form Class ${c.title}` : c.title);
         const clParts = c => [['names', 'Name List'], ...(c.form ? [] : [['homework', 'Homework'], ['assessment', 'Assessment']]), ...(clTimes()[c.className] ? [['times', 'Timetable']] : [])];
         let clNow = '', clOpen = '', clDayPick = null; // the subtab showing, the lesson opened in a timetable, and the day picked on the phone
 
@@ -6267,12 +6269,12 @@ html.dark #tt-drive-time { color-scheme: dark; }
             const all = clClasses(), panel = document.getElementById('cl-panel');
             if (!all.length) { panel.innerHTML = '<p>No classes in the timetable yet</p>'; return; }
             if (!all.some(c => c.title === clTitle)) clTitle = all[0].title;
-            document.getElementById('cl-tabs').innerHTML = all.map(c => `<button type="button" role="tab" data-class="${escapeHtml(c.title)}" aria-selected="${c.title === clTitle}" title="${escapeHtml(c.title)}">${escapeHtml(c.className)}</button>`).join('');
+            document.getElementById('cl-tabs').innerHTML = all.map(c => `<button type="button" role="tab" data-class="${escapeHtml(c.title)}" aria-selected="${c.title === clTitle}" title="${escapeHtml(clHead(c))}">${c.form ? '<span class="cl-form-tag">Form Class</span> ' : ''}${escapeHtml(c.className)}</button>`).join('');
             const cls = all.find(c => c.title === clTitle), parts = clParts(cls), d = clRead(), part = clNow = (parts.find(p => p[0] === clPart) || parts[0])[0], exam = part === 'assessment', mixed = clMixed(), cols = part === 'homework' ? clColumns(d) : exam ? clTests(d) : [], old = panel.querySelector('.cl-wrap'), at = old && old.dataset.of === clTitle + part ? [old.scrollLeft, old.scrollTop] : [0, 0];
             const tabs = parts.map(([k, t]) => `<button type="button" role="tab" data-part="${k}" aria-selected="${part === k}">${t}</button>`).join('');
             if (part === 'times') {
                 const t = clTimes()[cls.className];
-                panel.innerHTML = `<div class="cl-head"><h2>${escapeHtml(cls.title)}<small>Form Teachers: ${escapeHtml(t.form)}</small></h2></div>
+                panel.innerHTML = `<div class="cl-head"><h2>${escapeHtml(clHead(cls))}<small>Form Teachers: ${escapeHtml(t.form)}</small></h2></div>
                     <div class="cl-parts" role="tablist" aria-label="${escapeHtml(cls.className)}">${tabs}</div>${clTimesHtml(cls.className)}`;
                 const to = focus && panel.querySelector(focus);
                 if (to) to.focus({ preventScroll: true });
@@ -6315,7 +6317,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     return `<td><button type="button" class="cl-mark" data-s="${v}" data-mark="${s.id}" data-col="${escapeHtml(c.id)}" aria-label="${escapeHtml(s.name)}, ${escapeHtml(c.title)}: ${v ? MARKS[v][1] : 'Not marked'}">${v ? MARKS[v][0] : '–'}</button></td>`;
                 }).join('')}</tr>`).join('');
             panel.innerHTML = `
-                <div class="cl-head"><h2>${escapeHtml(cls.title)}<small>${d.students.length} ${d.students.length === 1 ? 'student' : 'students'}</small></h2>
+                <div class="cl-head"><h2>${escapeHtml(clHead(cls))}<small>${d.students.length} ${d.students.length === 1 ? 'student' : 'students'}</small></h2>
                     <button type="button" class="cl-btn" data-do="undo" ${(clPast['class-list:' + clTitle] || []).length ? '' : 'disabled'}>Undo</button>${d.students.length ? '<button type="button" class="cl-btn" data-do="names">+ Add students</button>' : ''}${part === 'names' ? '' : `<button type="button" class="cl-btn main" data-do="${exam ? 'test' : 'task'}">${exam ? '+ Add assessment' : '+ Add assignment'}</button>`}</div>
                 <div class="cl-parts" role="tablist" aria-label="${escapeHtml(cls.className)}">${tabs}</div>
                 ${form}
