@@ -1606,7 +1606,9 @@
             color: #153c7f;
 }
         body.mobile-view-mode .cl-parts { gap: 2px; }
-        body.mobile-view-mode .cl-parts button { flex: 1; padding: 6px 4px; }
+        body.mobile-view-mode .cl-parts button { flex: 1 0 auto; padding: 6px 4px; }
+        body.mobile-view-mode .cl-parts:has(:nth-child(4)) button { font-size: 14px; padding: 6px 2px; }
+        @media (max-width: 359px) { body.mobile-view-mode .cl-parts { gap: 0; } body.mobile-view-mode .cl-parts:has(:nth-child(3)) button { font-size: 13px; padding: 6px 1px; } body.mobile-view-mode .cl-parts:has(:nth-child(4)) button { font-size: 12px; letter-spacing: -.01em; padding: 6px 0; } }
         .cl-score input { display: block; width: 100%; height: 44px; background: transparent; color: #0f172a; font-size: 16px; font-weight: 600; text-align: center; scroll-margin: 170px 0 60px 240px; }
         .cl-score input:hover { background: #f1f5f9; }
         :where(html.warm) .cl-score input:hover {
@@ -6176,7 +6178,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
         // ---- Classes: who has handed in what. Homework set in a lesson comes in as a column by itself ----
         const MARKS = { 1: ['✓', 'Handed in'], 2: ['Late', 'Late'], 3: ['✗', 'Not handed in'] };
         let clTitle = localStorage.getItem('classes-tab') || '', clForm = '', clEdit = '';
-        let clPart = localStorage.getItem('classes-part') === 'assessment' ? 'assessment' : 'homework';
+        let clPart = ['names', 'assessment'].includes(localStorage.getItem('classes-part')) ? localStorage.getItem('classes-part') : 'homework';
         const clPast = {}; // what each class looked like before every change made since the page was opened
         const clTimes = () => { try { return JSON.parse(localStorage.getItem('class-times')) || window.CLASS_TIMES || {}; } catch (e) { return window.CLASS_TIMES || {}; } };
         // Classes with a scheme of work, and the form class, which has only names and a timetable
@@ -6184,7 +6186,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             const taught = RECURRING_CLASSES.filter(c => c.sowSubject), form = [...new Set(RECURRING_CLASSES.map(c => c.className))].filter(n => n && !taught.some(c => c.className === n)).map(n => ({ className: n, title: n, form: true }));
             return [...new Map(taught.map(c => [c.title, c])).values(), ...form].sort((a, b) => a.className.localeCompare(b.className));
         };
-        const clParts = c => [...(c.form ? [['names', 'Student List']] : [['homework', 'Homework'], ['assessment', 'Assessment']]), ...(clTimes()[c.className] ? [['times', 'Timetable']] : [])];
+        const clParts = c => [['names', 'Name List'], ...(c.form ? [] : [['homework', 'Homework'], ['assessment', 'Assessment']]), ...(clTimes()[c.className] ? [['times', 'Timetable']] : [])];
         let clNow = '', clOpen = '', clDayPick = null; // the subtab showing, the lesson opened in a timetable, and the day picked on the phone
 
         // Groups drawn from several form classes, such as 1R2, also note which class each student is from
