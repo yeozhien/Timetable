@@ -6808,7 +6808,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 tr.cells[0].querySelector('button').toggleAttribute('aria-current', isToday);
                 if (isToday) tr.cells[0].querySelector('button').setAttribute('aria-current', 'date');
             });
-            // On a day with no place in the timetable (weekends, the holidays), the pointer runs over whichever week is open, and nothing is faded
+            // On a day with no place in the timetable (weekends, the holidays), the time shows over whichever week is open with no line, and nothing is faded
             const offDay = dayIdx < 0 && !WEEKS_2027.some(w => w.days.some(d => toISODate(d) === toISODate(now)));
             const row = offDay
                 ? [...document.querySelectorAll('#timetable-body tr')].find(tr => tr.offsetHeight)
@@ -6841,6 +6841,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             const line = document.createElement('div');
             line.className = 'now-line';
             const place = (left, top, width, height) => { // in screen pixels
+                if (offDay) return;
                 line.style.left = `${(left - box.left) / zoom + scroller.scrollLeft}px`;
                 line.style.top = `${(top - box.top) / zoom + scroller.scrollTop}px`;
                 line.style.width = width === null ? '2px' : `${width / zoom}px`;
@@ -6879,8 +6880,11 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 const head = headerRow.children[slot + 1];
                 head.appendChild(tag);
                 const label = tag.getBoundingClientRect();
-                const body = document.getElementById('timetable-body').getBoundingClientRect();
-                place(label.left + label.width / 2 - 1, body.top, null, body.height);
+                // The line crosses today's row only; the time above it stays with the periods
+                const rows = [...document.querySelectorAll(`#timetable-body tr[data-day-idx="${dayIdx}"]`)].map(tr => tr.getBoundingClientRect()).filter(r => r.height);
+                if (!rows.length) return;
+                const top = Math.min(...rows.map(r => r.top));
+                place(label.left + label.width / 2 - 1, top, null, Math.max(...rows.map(r => r.bottom)) - top);
             }
         }
 
