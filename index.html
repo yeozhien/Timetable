@@ -1507,7 +1507,7 @@
 }
         .cl-form label { flex: 1 1 220px; color: #1e293b; font-size: 14px; font-weight: 600; }
         .cl-form label.short { flex: 0 1 170px; }
-        .cl-form input, .cl-form textarea, .cl-name input { display: block; width: 100%; min-height: 44px; margin-top: 4px; border: 1px solid #94a3b8; border-radius: 10px; background: #ffffff; padding: 9px 12px; color: #0f172a; font-size: 16px; font-weight: 400; }
+        .cl-form input, .cl-form textarea { display: block; width: 100%; min-height: 44px; margin-top: 4px; border: 1px solid #94a3b8; border-radius: 10px; background: #ffffff; padding: 9px 12px; color: #0f172a; font-size: 16px; font-weight: 400; }
         .cl-form p { flex: 1 0 100%; color: #475569; font-size: 14px; }
         .cl-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; color: #334155; font-size: 14px; }
         .cl-wrap { max-height: 70vh; margin-top: 10px; overflow: auto; border: 1px solid #cbd5e1; border-radius: 14px; }
@@ -1528,7 +1528,6 @@
         .cl-name > button { display: flex; gap: 8px; width: 100%; min-height: 44px; align-items: center; padding: 6px 12px; text-align: left; overflow-wrap: anywhere; }
         .cl-name > button:hover { background: #eff6ff; }
         .cl-name i { flex: none; min-width: 18px; color: #475569; font-style: normal; font-weight: 500; }
-        .cl-name form { display: grid; gap: 6px; padding: 6px; }
         .cl-title { display: block; width: 100%; font-weight: 700; text-align: left; overflow-wrap: anywhere; }
         button.cl-title { text-decoration: underline; text-underline-offset: 3px; }
         .cl-sub { display: block; margin-top: 2px; color: #334155; font-size: 13px; font-weight: 500; }
@@ -2975,9 +2974,9 @@ html.dark .cl-form label { color: #d6dbe6
 }
 html.dark:where(.warm) .cl-form label { color: #d6dde6
 }
-html.dark .cl-form input, html.dark .cl-form textarea, html.dark .cl-name input { border-color: #4c5a7f; border-radius: 10px; background: #171e33; color: #dee2eb
+html.dark .cl-form input, html.dark .cl-form textarea { border-color: #4c5a7f; border-radius: 10px; background: #171e33; color: #dee2eb
 }
-html.dark:where(.warm) .cl-form input,html.dark:where(.warm) .cl-form textarea,html.dark:where(.warm) .cl-name input { border-color: #5b6470; background: #1e2228; color: #dee4eb
+html.dark:where(.warm) .cl-form input,html.dark:where(.warm) .cl-form textarea { border-color: #5b6470; background: #1e2228; color: #dee4eb
 }
 html.dark .cl-form p { color: #c0c8d9
 }
@@ -3496,6 +3495,27 @@ html.dark:where(.warm) #lesson-head { background: #273448
         body.mobile-view-mode header:has(#mum-lunch) #view-switch { margin-right: auto; }
         #mum-lunch { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
         #mum-form #lunch-open { border: 0; margin-top: 4px; padding: 0 4px; background: none; text-decoration: underline; }
+        /* A star in the Name List opens a locked note */
+        .cl-name:has(.cl-star) > button { display: inline-flex; width: auto; max-width: calc(100% - 44px); padding-right: 2px; vertical-align: middle; }
+        .cl-name > button.cl-star { width: 44px; justify-content: center; padding: 0; color: #b45309; font-size: 20px; }
+        html.dark .cl-name > button.cl-star { color: #fbbf24; }
+        .st-box { width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; border: 0; border-radius: 22px; padding: 18px 20px 20px; overflow: auto; background: #ffffff; color: #0f172a; font-size: 16px; }
+        .st-box::backdrop { background: rgba(15, 23, 42, .55); }
+        .st-top { display: flex; align-items: flex-start; gap: 6px; margin: 0 -8px 10px 0; }
+        .st-top h2 { flex: 1; min-width: 0; padding-top: 8px; font-size: 20px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; outline: none; }
+        .st-top button { flex: none; width: 44px; height: 44px; border-radius: 50%; font-size: 24px; line-height: 1; }
+        .st-top button:hover { background: #e2e8f0; }
+        .st-box #st-plus { background: #1e40af; color: #ffffff; }
+        .st-box label { display: block; margin-top: 10px; font-weight: 700; }
+        .st-box input, .st-box textarea { display: block; width: 100%; min-height: 44px; margin-top: 6px; border: 1px solid #64748b; border-radius: 12px; padding: 10px 12px; background: #ffffff; color: #0f172a; font-size: 16px; font-weight: 400; }
+        .st-box textarea { min-height: 150px; resize: vertical; }
+        .st-box .cl-btn { min-height: 44px; margin-top: 14px; padding: 6px 22px; }
+        .st-box p { margin: 8px 0 0; font-size: 14px; color: #334155; } .st-box p:empty { display: none; }
+        .st-box #sn-say { color: #b91c1c; font-weight: 700; }
+        .st-box :focus-visible { outline: 3px solid #2563eb; outline-offset: 1px; } .st-box h2:focus-visible { outline: none; }
+        html.dark .st-box { background: #1f2329; color: #e2e8f0; } html.dark .st-top button:hover { background: #334155; }
+        html.dark .st-box input, html.dark .st-box textarea { border-color: #7c8799; background: #171a1f; color: #e2e8f0; }
+        html.dark .st-box p { color: #cbd5e1; } html.dark .st-box #sn-say { color: #fca5a5; }
         #lunch-box { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; border: 0; border-radius: 22px; padding: 20px; overflow: auto; background: #ffffff; color: #1d2b25; font-size: 16px; }
         #lunch-box::backdrop { background: rgba(15, 23, 42, .55); }
         #lunch-box h2 { margin: 0 44px 4px 0; font-size: 22px; font-weight: 800; }
@@ -4014,6 +4034,25 @@ html.dark #tt-drive-time { color-scheme: dark; }
         <div id="skill-view" tabindex="0"><img alt=""></div>
         <form id="skill-form"></form>
     </dialog>
+    <dialog id="st-box" class="st-box" aria-labelledby="st-name">
+        <div class="st-top"><h2 id="st-name" tabindex="-1"></h2><button type="button" id="st-plus" aria-label="Special needs" aria-haspopup="dialog">+</button><button type="button" id="st-shut" aria-label="Close">&times;</button></div>
+        <label for="st-text">Class Performance:</label>
+        <textarea id="st-text" rows="6"></textarea>
+        <button type="button" id="st-save" class="cl-btn main">Save</button>
+    </dialog>
+
+    <dialog id="sn-box" class="st-box" aria-labelledby="sn-name">
+        <div class="st-top"><h2 id="sn-name" tabindex="-1"></h2><button type="button" id="sn-shut" aria-label="Close">&times;</button></div>
+        <form id="sn-form" autocomplete="off">
+            <div id="sn-write"><label for="sn-text">Special Needs:</label><textarea id="sn-text" rows="6" autocomplete="off"></textarea></div>
+            <div id="sn-ask"><label for="sn-pass" id="sn-pass-name">Password</label><input id="sn-pass" type="password" autocomplete="new-password"></div>
+            <div id="sn-again"><label for="sn-pass2">Password again</label><input id="sn-pass2" type="password" autocomplete="new-password">
+                <p>This password opens all your special needs notes. Keep it safe, because a forgotten password can’t be recovered and the notes can’t be read without it.</p></div>
+            <p id="sn-say" role="alert"></p>
+            <button class="cl-btn main" id="sn-go">Save</button>
+        </form>
+    </dialog>
+
     <dialog id="lunch-box" aria-labelledby="lunch-title">
         <button type="button" id="lunch-shut" aria-label="Close">&times;</button>
         <h2 id="lunch-title">Lunch times</h2>
@@ -6202,7 +6241,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
 
         // ---- Classes: who has handed in what. Homework set in a lesson comes in as a column by itself ----
         const MARKS = { 1: ['✓', 'Handed in'], 2: ['Late', 'Late'], 3: ['✗', 'Not handed in'] };
-        let clTitle = localStorage.getItem('classes-tab') || '', clForm = '', clEdit = '';
+        let clTitle = localStorage.getItem('classes-tab') || '', clForm = '';
         let clPart = ['names', 'assessment'].includes(localStorage.getItem('classes-part')) ? localStorage.getItem('classes-part') : 'homework';
         const clPast = {}; // what each class looked like before every change made since the page was opened
         const clTimes = () => { try { return JSON.parse(localStorage.getItem('class-times')) || window.CLASS_TIMES || {}; } catch (e) { return window.CLASS_TIMES || {}; } };
@@ -6271,6 +6310,11 @@ html.dark #tt-drive-time { color-scheme: dark; }
         function clRead() {
             let d = {};
             try { d = JSON.parse(localStorage.getItem('class-list:' + clTitle)) || {}; } catch (e) {}
+            // Where the register number has its own column, one typed in front of a name (12 Tan Mei Ling) moves there
+            if (clRegOnly()) (d.students || []).forEach(s => {
+                const m = s.name.match(/^\s*\(?(\d{1,3})\)?[\s.):,-]*(\D.*)$/);
+                if (m && (!s.reg || Number(s.reg) === Number(m[1]))) Object.assign(s, { reg: s.reg || m[1], name: m[2].trim() });
+            });
             return { ...d, students: d.students || [], tasks: d.tasks || [], marks: d.marks || {}, tests: d.tests || [], scores: d.scores || {} };
         }
         // Every change starts from what is saved now, as another device may have added to it
@@ -6345,9 +6389,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     <span class="cl-sub">Assigned ${clDay(c.from || c.added)}</span><span class="cl-sub">${c.due ? `Due ${clDay(c.due)}` : 'No due date'}</span><span class="cl-sub" aria-label="${done} of ${d.students.length} handed in">${done}/${d.students.length}</span>
                     ${d.students.length ? `<button type="button" class="cl-all" data-apply="${escapeHtml(c.id)}" aria-haspopup="menu" aria-label="Apply to everyone: ${escapeHtml(c.title)}">Apply</button>` : ''}</th>`;
             }).join('');
-            const rows = d.students.map((s, i) => `<tr><td class="cl-no">${i + 1}</td><th scope="row" class="cl-name">${clEdit === s.id
-                ? `<form data-form="rename"><input name="name" maxlength="80" autocomplete="off" aria-label="Name" value="${escapeHtml(s.name)}"><button class="cl-btn main">Save</button><button type="button" class="cl-btn bad" data-do="drop-name">Remove</button></form>`
-                : `<button type="button" data-name="${s.id}" aria-label="Edit ${escapeHtml(s.name)}"><span>${escapeHtml(s.name)}</span></button>`}</th>${mixed || regOnly ? `<td class="cl-score cl-class"><input data-from="${s.id}" value="${escapeHtml(clBand(s))}" maxlength="16" ${regOnly ? 'inputmode="numeric"' : 'autocapitalize="characters"'} autocomplete="off" spellcheck="false" aria-label="${escapeHtml(s.name)}, ${regOnly ? '' : 'class and '}register number"></td>` : ''}${cols.map(c => {
+            const rows = d.students.map((s, i) => `<tr><td class="cl-no">${i + 1}</td><th scope="row" class="cl-name"><button type="button" data-name="${s.id}" aria-haspopup="dialog" aria-label="${escapeHtml(s.name)}, class performance"><span>${escapeHtml(s.name)}</span></button>${part === 'names' && s.sn ? `<button type="button" class="cl-star" data-star="${s.id}" aria-haspopup="dialog" aria-label="${escapeHtml(s.name)}, locked note">★</button>` : ''}</th>${mixed || regOnly ? `<td class="cl-score cl-class"><input data-from="${s.id}" value="${escapeHtml(clBand(s))}" maxlength="16" ${regOnly ? 'inputmode="numeric"' : 'autocapitalize="characters"'} autocomplete="off" spellcheck="false" aria-label="${escapeHtml(s.name)}, ${regOnly ? '' : 'class and '}register number"></td>` : ''}${cols.map(c => {
                     if (exam) { const v = (d.scores[s.id] || {})[c.id] || ''; return `<td class="cl-score"><input data-score="${s.id}" data-col="${escapeHtml(c.id)}" value="${escapeHtml(v)}" maxlength="8" inputmode="decimal" autocomplete="off" ${clOver(v, c) ? 'data-over title="More than the total marks"' : ''} aria-label="${escapeHtml(s.name)}, ${escapeHtml(c.title)}"></td>`; }
                     const v = (d.marks[s.id] || {})[c.id] || 0;
                     return `<td><button type="button" class="cl-mark" data-s="${v}" data-mark="${s.id}" data-col="${escapeHtml(c.id)}" aria-label="${escapeHtml(s.name)}, ${escapeHtml(c.title)}: ${v ? MARKS[v][1] : 'Not marked'}">${v ? MARKS[v][0] : '–'}</button></td>`;
@@ -6372,7 +6414,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             document.getElementById('cl-tabs').onclick = e => {
                 const b = e.target.closest('[data-class]');
                 if (!b) return;
-                clTitle = b.dataset.class; clForm = clEdit = clOpen = '';
+                clTitle = b.dataset.class; clForm = clOpen = '';
                 try { localStorage.setItem('classes-tab', clTitle); } catch (x) {}
                 drawClasses();
                 document.querySelector('#cl-tabs [aria-selected="true"]').focus();
@@ -6454,24 +6496,24 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     const again = [...panel.querySelectorAll('.cl-all')].find(y => y.dataset.apply === col);
                     if (again) again.focus({ preventScroll: true });
                 }
-                else if (x.task) { clForm = 'task:' + x.task; clEdit = ''; drawClasses('[name=title]'); }
+                else if (x.task) { clForm = 'task:' + x.task; drawClasses('[name=title]'); }
                 else if (x.lesson) { clOpen = clOpen === x.lesson ? '' : x.lesson; drawClasses(`[data-lesson="${x.lesson}"]`); }
                 else if (x.day) { clDayPick = Number(x.day); clOpen = ''; drawClasses(`[data-day="${x.day}"]`); }
-                else if (x.part) { clPart = x.part === 'times' && clNow === 'times' ? clBack : x.part; clOpen = ''; clForm = clEdit = ''; try { localStorage.setItem('classes-part', clPart); } catch (y) {} drawClasses(`[data-part=${x.part}]`); }
-                else if (x.test) { clForm = 'test:' + x.test; clEdit = ''; drawClasses('[name=title]'); }
-                else if (x.do === 'test') { clForm = 'test'; clEdit = ''; drawClasses('[name=title]'); }
+                else if (x.part) { clPart = x.part === 'times' && clNow === 'times' ? clBack : x.part; clOpen = ''; clForm = ''; try { localStorage.setItem('classes-part', clPart); } catch (y) {} drawClasses(`[data-part=${x.part}]`); }
+                else if (x.test) { clForm = 'test:' + x.test; drawClasses('[name=title]'); }
+                else if (x.do === 'test') { clForm = 'test'; drawClasses('[name=title]'); }
                 else if (x.do === 'drop-test') { const id = clForm.slice(5); clForm = ''; clChange(d => { d.tests = d.tests.filter(y => y.id !== id); Object.values(d.scores).forEach(m => delete m[id]); }); }
-                else if (x.name) { clEdit = x.name; clForm = ''; drawClasses('[name=name]'); }
-                else if (x.do === 'task') { clForm = 'task'; clEdit = ''; drawClasses('[name=title]'); }
-                else if (x.do === 'names') { clForm = 'names'; clEdit = ''; drawClasses('[name=names]'); }
+                else if (x.name) openStudent(x.name);
+                else if (x.star) openSpecial(x.star);
+                else if (x.do === 'task') { clForm = 'task'; drawClasses('[name=title]'); }
+                else if (x.do === 'names') { clForm = 'names'; drawClasses('[name=names]'); }
                 else if (x.do === 'close') { clForm = ''; drawClasses(); }
                 else if (x.do === 'undo') {
                     const key = 'class-list:' + clTitle, was = (clPast[key] || []).pop();
                     if (was) { try { localStorage.setItem(key, was[0]); localStorage.setItem('classes-part', was[1]); } catch (y) {} clPart = was[1]; } // shows the subtab it was made in
-                    clForm = clEdit = '';
+                    clForm = '';
                     drawClasses('[data-do=undo]:not(:disabled)');
                 }
-                else if (x.do === 'drop-name') { const id = clEdit; clEdit = ''; clChange(d => { d.students = d.students.filter(s => s.id !== id); delete d.marks[id]; delete d.scores[id]; }); }
                 else if (x.do === 'drop-task') { const id = clForm.slice(5); clForm = ''; clChange(d => { d.tasks = d.tasks.filter(y => y.id !== id); Object.values(d.marks).forEach(m => delete m[id]); }); }
             };
             panel.onsubmit = e => {
@@ -6487,11 +6529,6 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     if (!list.length) return f.names.focus();
                     clForm = '';
                     clChange(d => list.forEach(s => d.students.push({ id: clId(), ...s })));
-                } else if (kind === 'rename') {
-                    const id = clEdit, name = f.elements.name.value.trim();
-                    if (!name) return f.elements.name.focus();
-                    clEdit = '';
-                    clChange(d => { const s = d.students.find(y => y.id === id); if (s) s.name = name; });
                 } else if (kind === 'test') {
                     const title = f.elements.title.value.trim(), date = f.elements.date.value, total = Number(f.elements.total.value) || 0, id = clForm.slice(5);
                     if (!title) return f.elements.title.focus();
@@ -6505,12 +6542,136 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 }
             };
             panel.addEventListener('keydown', e => {
-                if (e.key === 'Escape' && (clForm || clEdit)) { clForm = clEdit = ''; drawClasses(); return; }
+                if (e.key === 'Escape' && clForm) { clForm = ''; drawClasses(); return; }
                 if (e.key !== 'Enter' || e.isComposing || !e.target.matches('textarea')) return;
                 e.preventDefault();
                 if (e.ctrlKey || e.metaKey || e.shiftKey) e.target.setRangeText('\n', e.target.selectionStart, e.target.selectionEnd, 'end');
                 else e.target.form.requestSubmit();
             });
+        });
+
+        // ---- A student's pop-up: class performance, and a special needs note behind a password ----
+        // The note is kept scrambled (AES, with a key made from the password), so without the password it can't be read anywhere, saved copies included.
+        // All notes share one password; each carries the salt its key was made with
+        let openStudent, openSpecial;
+        document.addEventListener('DOMContentLoaded', () => {
+            const $ = id => document.getElementById(id), st = $('st-box'), sn = $('sn-box');
+            const find = id => clRead().students.find(s => s.id === id);
+            let who = '', loaded = '';
+
+            const keep = () => {
+                const text = $('st-text').value.trim();
+                if (!who || text === loaded) return;
+                clChange(d => { const s = d.students.find(y => y.id === who); if (s) { if (text) s.perf = text; else delete s.perf; } });
+                loaded = text;
+            };
+            openStudent = id => {
+                const s = find(id);
+                if (!s) return;
+                who = id;
+                $('st-name').textContent = s.name;
+                $('st-text').value = loaded = s.perf || '';
+                st.showModal();
+                $(document.body.classList.contains('mobile-view-mode') ? 'st-name' : 'st-text').focus();
+            };
+            $('st-plus').onclick = () => { keep(); openSpecial(who); };
+            $('st-text').onchange = keep;
+            document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
+            window.addEventListener('pagehide', keep);
+            // Tidied at once, not when the browser reports the closing, so a pop-up opened straight after is left alone
+            const shut = () => {
+                keep();
+                const b = who && document.querySelector(`#cl-panel [data-name="${who}"]`);
+                who = '';
+                if (st.open) st.close();
+                if (b) b.focus({ preventScroll: true });
+            };
+            $('st-shut').onclick = $('st-save').onclick = shut;
+            st.oncancel = e => { e.preventDefault(); shut(); };
+            st.onclose = () => { if (!st.open) shut(); };
+
+            const b64 = u => btoa(String.fromCharCode(...u)), un64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+            const keyFrom = async (pass, salt) => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: un64(salt), iterations: 600000 },
+                await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']), { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+            const unlock = async (note, key) => new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(note.iv) }, key, un64(note.text)));
+            const lock = async (text, { key, salt }) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return { salt, iv: b64(iv), text: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text)))) }; };
+            // Any note already kept, to check the password against
+            const anyNote = () => {
+                for (const c of clClasses()) { try { const s = (JSON.parse(localStorage.getItem('class-list:' + c.title)) || {}).students.find(y => y.sn); if (s) return s.sn; } catch (e) {} }
+                return null;
+            };
+
+            // Once the password has been given, notes can be added for more students without it; reading one always asks
+            let held = null, snWho = '', step = '', was = '', leaving = false, turn = 0;
+            function show(next, text = '') {
+                step = next;
+                $('sn-write').hidden = next === 'ask';
+                $('sn-ask').hidden = next === 'write';
+                $('sn-again').hidden = next !== 'new';
+                $('sn-pass-name').textContent = next === 'new' ? 'Choose a password' : 'Password';
+                $('sn-go').textContent = next === 'ask' ? 'Open' : 'Save';
+                $('sn-text').value = was = text;
+                $('sn-pass').value = $('sn-pass2').value = $('sn-say').textContent = '';
+                leaving = false;
+                $(next === 'ask' ? 'sn-pass' : 'sn-text').focus();
+            }
+            openSpecial = id => {
+                const s = find(id), any = anyNote();
+                if (!s) return;
+                snWho = id; turn++;
+                $('sn-name').textContent = s.name;
+                $('sn-go').disabled = false;
+                sn.showModal();
+                show(s.sn ? 'ask' : !any ? 'new' : held && held.salt === any.salt ? 'write' : 'ask');
+            };
+            function snShut() {
+                const b = snWho && !st.open && document.querySelector(`#cl-panel [data-star="${snWho}"]`);
+                turn++; snWho = was = $('sn-text').value = $('sn-pass').value = $('sn-pass2').value = '';
+                $('sn-go').disabled = false;
+                if (sn.open) sn.close();
+                if (b) b.focus({ preventScroll: true });
+            }
+            const say = (t, at) => { $('sn-say').textContent = t; if (at) $(at).focus(); };
+            $('sn-form').onsubmit = async e => {
+                e.preventDefault();
+                const now = turn, pass = $('sn-pass').value, text = $('sn-text').value.trim();
+                if ($('sn-go').disabled) return;
+                if (!(window.crypto && crypto.subtle)) return say('This browser can’t lock notes, so nothing was saved.');
+                if (step === 'new') {
+                    if (!text) return say('Type the note first.', 'sn-text');
+                    if (pass.length < 6) return say('Use at least 6 characters.', 'sn-pass');
+                    if (pass !== $('sn-pass2').value) return say('The two passwords are different.', 'sn-pass2');
+                } else if (step === 'ask' && !pass) return say('Type your password.', 'sn-pass');
+                $('sn-go').disabled = true;
+                try {
+                    if (step === 'ask') {
+                        const mine = (find(snWho) || {}).sn, note = mine || anyNote();
+                        if (!note) { show('new'); return; }
+                        const key = await keyFrom(pass, note.salt);
+                        let words;
+                        try { words = await unlock(note, key); } catch (x) { if (now === turn) { $('sn-pass').value = ''; say('That password is not right.', 'sn-pass'); } return; }
+                        if (now !== turn) return;
+                        held = { key, salt: note.salt };
+                        show('write', mine ? words : '');
+                        return;
+                    }
+                    if (step === 'new') { const salt = b64(crypto.getRandomValues(new Uint8Array(16))); held = { key: await keyFrom(pass, salt), salt }; }
+                    const note = text ? await lock(text, held) : null;
+                    if (now !== turn) return;
+                    clChange(d => { const s = d.students.find(y => y.id === snWho); if (s) { if (note) s.sn = note; else delete s.sn; } });
+                    snShut();
+                } catch (x) { if (now === turn) say('This could not be saved. Try again.'); }
+                finally { if (now === turn) $('sn-go').disabled = false; }
+            };
+            // Closing with words not saved asks once first
+            const leave = () => {
+                if (step !== 'ask' && $('sn-text').value !== was && !leaving) { leaving = true; return say('Not saved yet. Press Save, or close again to leave without saving.'); }
+                snShut();
+            };
+            $('sn-text').oninput = () => { leaving = false; $('sn-say').textContent = ''; };
+            $('sn-shut').onclick = leave;
+            sn.oncancel = e => { e.preventDefault(); leave(); };
+            sn.onclose = () => { if (!sn.open) snShut(); };
         });
 
         // ---- Useful Links: a menu under its tab; each opens in a new tab ----
