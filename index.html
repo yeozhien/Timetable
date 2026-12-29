@@ -212,6 +212,7 @@
         .folder-narrow time { font-size: 11px; letter-spacing: -0.02em; white-space: nowrap; }
         .folder-meeting { --dark: #0f766e; --light: #ccfbf1; }
         .folder-others { --dark: #be185d; --light: #fce7f3; }
+        body.mobile-view-mode .folder-event.folder-narrow .folder-body > span { display: none; }
         .folder-event { --dark: #1e3a8a; --light: #dbeafe; }
         /* Recess: a dot in the level's colour in the top right corner of its period, laid over the block so that nothing in it moves */
         #timetable-table tr.has-recess td.slot {
@@ -814,6 +815,8 @@
             outline: 2px solid #2258b4;
 }
         .lo-row:has(.taught-btn[aria-pressed="true"]) { background: #dcfce7 !important; }
+        .slot-types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+        .folder-body .folder-info { max-width: 100%; font-weight: 500; white-space: pre-line; }
         .slot-type-btn {
             border: 1px solid #cbd5e1;
             border-radius: 0.75rem;
@@ -1619,13 +1622,20 @@
         .cl-score input:focus { outline: 3px solid #2563eb; outline-offset: -3px; background: #eff6ff; }
         .cl-score input[data-over] { background: #fee2e2; color: #7f1d1d; }
         body.mobile-view-mode .cl-score input { scroll-margin-left: 150px; }
-        .cl-table .cl-class { position: sticky; left: 230px; z-index: 1; width: 72px; min-width: 72px; max-width: 72px; }
-        .cl-table .cl-reg { left: 302px; }
+        .cl-table .cl-no { position: sticky; left: 0; z-index: 1; width: 46px; min-width: 46px; max-width: 46px; padding: 0 4px; color: #475569; font-weight: 500; text-align: center; }
+        .cl-table thead .cl-no { z-index: 3; padding: 8px 4px; color: #0f172a; font-weight: 700; text-align: center; }
+        .cl-table .cl-name { left: 46px; }
+        .cl-table .cl-class { position: sticky; left: 276px; z-index: 1; width: 112px; min-width: 112px; max-width: 112px; }
         .cl-table thead .cl-class { z-index: 3; }
-        body:not(.mobile-view-mode) .cl-table:has(.cl-class) .cl-score input { scroll-margin-left: 384px; }
+        body:not(.mobile-view-mode) .cl-table .cl-score input { scroll-margin-left: 286px; }
+        body:not(.mobile-view-mode) .cl-table:has(.cl-class) .cl-score input { scroll-margin-left: 398px; }
+        body.mobile-view-mode .cl-table .cl-no, body.mobile-view-mode .cl-table thead .cl-no:not(.cl-name) { width: 36px; min-width: 36px; max-width: 36px; padding-left: 2px; padding-right: 2px; }
+        body.mobile-view-mode .cl-table .cl-name { left: 36px; width: 124px; min-width: 124px; max-width: 124px; }
+        body.mobile-view-mode .cl-table .cl-score input { scroll-margin-left: 170px; }
         body.mobile-view-mode .cl-table .cl-class { position: static; }
-        body.mobile-view-mode .cl-table thead .cl-class:not(.cl-name) { position: sticky; left: auto; z-index: 2; width: 64px; min-width: 64px; max-width: 64px; }
-        body.mobile-view-mode .cl-table td.cl-class { width: 64px; min-width: 64px; max-width: 64px; }
+        body.mobile-view-mode .cl-table thead .cl-class:not(.cl-name) { position: sticky; left: auto; z-index: 2; width: 104px; min-width: 104px; max-width: 104px; }
+        body.mobile-view-mode .cl-table td.cl-class { width: 104px; min-width: 104px; max-width: 104px; }
+        html.dark .cl-table .cl-no { color: #cad4df; }
         #cl-panel { position: relative; }
         body.mobile-view-mode .cl-menu { scroll-margin-bottom: 84px; }
         .cl-menu { position: absolute; z-index: 20; width: 150px; border: 1px solid #cbd5e1; border-radius: 14px; background: #ffffff; padding: 6px; box-shadow: 0 12px 28px rgb(15 23 42 / .22); }
@@ -4314,9 +4324,10 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 </button>
             </div>
 
-            <div class="grid grid-cols-3 gap-2" role="group" aria-label="What is this slot for?">
+            <div class="slot-types" role="group" aria-label="What is this slot for?">
                 <button type="button" data-slot-type="relief" class="slot-type-btn">Relief</button>
                 <button type="button" data-slot-type="meeting" class="slot-type-btn">Meeting</button>
+                <button type="button" data-slot-type="event" class="slot-type-btn">Event</button>
                 <button type="button" data-slot-type="others" class="slot-type-btn">Others</button>
             </div>
 
@@ -4347,6 +4358,10 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     <div>
                         <label for="slot-place" class="block text-xs font-semibold text-slate-700 mb-1">Location</label>
                         <input id="slot-place" type="text" autocomplete="off" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
+                    </div>
+                    <div id="slot-who-field">
+                        <label for="slot-who" class="block text-xs font-semibold text-slate-700 mb-1">For</label>
+                        <input id="slot-who" type="text" autocomplete="off" class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none">
                     </div>
                     <div id="slot-info-field">
                         <label for="slot-info" class="block text-xs font-semibold text-slate-700 mb-1">Details</label>
@@ -5422,6 +5437,10 @@ html.dark #tt-drive-time { color-scheme: dark; }
             noteEl('discard').onclick = hideNote;
         }
 
+        // A day's school events, with the timed ones as they stand in the timetable
+        const dayEventNames = (iso, special) => special.name.split('\n').filter(l => !(TIMED_EVENTS[iso] && /^\d\d:\d\d/.test(l)))
+            .concat(slotsOn(iso).filter(x => x.e.type === 'event').map(x => { const [from, to] = slotTimes(x.p, x.e); return [from, `${formatTime24Hr(from)}–${formatTime24Hr(to)} ${x.e.title}${x.e.who ? `, ${x.e.who}` : ''}${x.e.place ? ` (${x.e.place})` : ''}`]; }).sort((a, b) => a[0] - b[0]).map(x => x[1]));
+
         // Events dropdown, opened by clicking a day
         let openDayBtn = null;
 
@@ -5479,7 +5498,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             pop.innerHTML = `
                 <div class="mb-3 text-lg font-bold leading-tight text-slate-900">${day.title}</div>
                 <div class="flex flex-col gap-2">
-                    ${day.labels.map((l, i) => `<div style="--i:${i}" class="day-event-item rounded-xl px-4 py-3 text-[15px] font-semibold leading-snug ${day.chipColour}">${l}</div>`).join('')}
+                    ${day.labels.map((l, i) => `<div style="--i:${i}" class="day-event-item rounded-xl px-4 py-3 text-[15px] font-semibold leading-snug ${day.chipColour}">${escapeHtml(l)}</div>`).join('')}
                     <textarea style="--i:${day.labels.length}" rows="1" aria-label="Add your own events, one per line" class="day-event-item block w-full resize-none overflow-hidden min-h-[4.5rem] rounded-xl border border-slate-300 bg-white px-4 py-3 text-[15px] leading-snug text-slate-800 focus:border-indigo-400 focus:outline-none"></textarea>
                 </div>
             `;
@@ -5811,7 +5830,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
         const SLOT_COLOURS = {
             relief: { card: 'relief-card bg-yellow-100 hover:bg-yellow-200', text: 'text-yellow-950' },
             meeting: { card: 'bg-teal-100 border-teal-400', text: 'text-teal-950' },
-            others: { card: 'bg-pink-100 border-pink-300', text: 'text-pink-900' }
+            others: { card: 'bg-pink-100 border-pink-300', text: 'text-pink-900' },
+            event: { card: 'bg-blue-100 border-blue-300', text: 'text-blue-900' }
         };
         const FORM_CLASS_COLOUR = { card: 'bg-slate-200 border-slate-300 hover:bg-slate-300', text: 'text-slate-900' };
         const lessonColour = cls => cls.colour || LESSON_COLOURS[cls.subject] || FORM_CLASS_COLOUR;
@@ -5946,7 +5966,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 // Day label: click to open that day's events
                 const labels = status
                     ? (isVacation ? [] : [status.label])
-                    : (dayEvent ? dayEvent.name.split('\n') : []);
+                    : (dayEvent ? dayEventNames(toISODate(dayDate), dayEvent) : []);
                 const chipColour = status ? HOLIDAY_CHIPS[status.type] || HOLIDAY_CHIPS.school : dayEvent && SPECIAL_DAY_COLOURS[dayEvent.type].chip;
                 const dayTd = document.createElement('td');
                 dayTd.className = `h-24 p-1 text-center border-r border-slate-200 sticky left-0 z-10 align-middle ${status ? (status.type === 'public' ? 'bg-rose-100' : 'bg-amber-100') : special ? specialColour.day : 'bg-slate-50 text-slate-900'}`;
@@ -6003,14 +6023,14 @@ html.dark #tt-drive-time { color-scheme: dark; }
                         return;
                     }
 
-                    const recurringCls = hasLessons(week) ? getRecurringClassAt(lessonDay, slot.periodNum) : null;
+                    const recurringCls = lessonShown(toISODate(dayDate), week, lessonDay, slot.periodNum);
                     const entry = recurringCls ? null : entries.find(x => !x.tucked && slot.periodNum >= x.startPeriodNum && slot.periodNum < x.startPeriodNum + x.span);
                     if (entry) {
                         if (slot.periodNum !== entry.startPeriodNum) return;
                         td.colSpan = entry.span;
                         td.setAttribute('data-label', entry.timeLabel);
                         td.className = 'slot h-24 p-1 border-r border-slate-200 last:border-r-0 align-middle';
-                        if (!entry.fixed) {
+                        {
                             td.classList.add('cursor-pointer');
                             td.onclick = () => openSlotModal(DAY_NAMES[dayIdx], dayDate, { ...slot, key: entry.key }, week, lessonDay);
                         }
@@ -6022,6 +6042,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                                     <div class="folder-body">
                                         <strong>${escapeHtml(entry.subject)}</strong>
                                         ${where ? `<span>${escapeHtml(where)}</span>` : ''}
+                                        ${entry.kind === 'event' && entry.details && entry.span > 2 ? `<span class="folder-info">${escapeHtml(entry.details)}</span>` : ''}
                                         <time>${entry.timeLabel.replace(/\s/g, '')}</time>
                                     </div>
                                 </div>
@@ -6196,9 +6217,13 @@ html.dark #tt-drive-time { color-scheme: dark; }
 
         // Groups drawn from several form classes, such as 1R2, also note which class each student is from
         const clMixed = () => /^\d[A-Z]\d/.test((clClasses().find(c => c.title === clTitle) || {}).className || '');
-        const clFrom = v => { const t = v.replace(/\s+/g, '').toUpperCase().slice(0, 8); return /^[A-Z]$/.test(t) ? clTitle[0] + t : t; }; // "a" is enough for 1A
 
-        const clField = (k, v) => (k === 'reg' ? v.trim().slice(0, 8) : clFrom(v));
+        // Shown as S1-A (12), and kept apart as the class (1A) and the register number (12). 1a12, "1A 12" or just 12 can be typed
+        const clBand = s => [(s.from || '').replace(/^(\d)([A-Z])$/, 'S$1-$2'), s.reg && `(${s.reg})`].filter(Boolean).join(' ');
+        const clReadBand = v => {
+            const t = v.trim().toUpperCase(), n = t.match(/^\(?(\d{1,3})\)?$/), m = t.match(/^S?(\d)?[\s-]*([A-Z])[\s(,-]*(\d{1,3})?\s*\)?$/);
+            return n ? { reg: n[1] } : m ? { from: (m[1] || clTitle[0]) + m[2], ...(m[3] && { reg: m[3] }) } : t ? { from: t.slice(0, 16) } : {};
+        };
 
         const clStem = t => (/^(SS|Hist|Geog|EL for)/.test(t) ? 'Hum' : /^(H?CL|ML)/.test(t) ? 'MTL' : t.replace(/ G\d.*$/, ''));
         // The timetable keeps the initials; an opened lesson spells its subject out. Any not listed stay as they are
@@ -6316,9 +6341,9 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     <span class="cl-sub">Assigned ${clDay(c.from || c.added)}</span><span class="cl-sub">${c.due ? `Due ${clDay(c.due)}` : 'No due date'}</span><span class="cl-sub" aria-label="${done} of ${d.students.length} handed in">${done}/${d.students.length}</span>
                     ${d.students.length ? `<button type="button" class="cl-all" data-apply="${escapeHtml(c.id)}" aria-haspopup="menu" aria-label="Apply to everyone: ${escapeHtml(c.title)}">Apply</button>` : ''}</th>`;
             }).join('');
-            const rows = d.students.map((s, i) => `<tr><th scope="row" class="cl-name">${clEdit === s.id
+            const rows = d.students.map((s, i) => `<tr><td class="cl-no">${i + 1}</td><th scope="row" class="cl-name">${clEdit === s.id
                 ? `<form data-form="rename"><input name="name" maxlength="80" autocomplete="off" aria-label="Name" value="${escapeHtml(s.name)}"><button class="cl-btn main">Save</button><button type="button" class="cl-btn bad" data-do="drop-name">Remove</button></form>`
-                : `<button type="button" data-name="${s.id}" aria-label="Edit ${escapeHtml(s.name)}"><i>${i + 1}</i><span>${escapeHtml(s.name)}</span></button>`}</th>${mixed ? [['from', 'class'], ['reg', 'class register number']].map(([k, t]) => `<td class="cl-score cl-class ${k === 'reg' ? 'cl-reg' : ''}"><input data-from="${s.id}" data-col="${k}" value="${escapeHtml(s[k] || '')}" maxlength="8" ${k === 'reg' ? 'inputmode="numeric"' : 'autocapitalize="characters"'} autocomplete="off" spellcheck="false" aria-label="${escapeHtml(s.name)}, ${t}"></td>`).join('') : ''}${cols.map(c => {
+                : `<button type="button" data-name="${s.id}" aria-label="Edit ${escapeHtml(s.name)}"><span>${escapeHtml(s.name)}</span></button>`}</th>${mixed ? `<td class="cl-score cl-class"><input data-from="${s.id}" value="${escapeHtml(clBand(s))}" maxlength="16" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="${escapeHtml(s.name)}, class and register number"></td>` : ''}${cols.map(c => {
                     if (exam) { const v = (d.scores[s.id] || {})[c.id] || ''; return `<td class="cl-score"><input data-score="${s.id}" data-col="${escapeHtml(c.id)}" value="${escapeHtml(v)}" maxlength="8" inputmode="decimal" autocomplete="off" ${clOver(v, c) ? 'data-over title="More than the total marks"' : ''} aria-label="${escapeHtml(s.name)}, ${escapeHtml(c.title)}"></td>`; }
                     const v = (d.marks[s.id] || {})[c.id] || 0;
                     return `<td><button type="button" class="cl-mark" data-s="${v}" data-mark="${s.id}" data-col="${escapeHtml(c.id)}" aria-label="${escapeHtml(s.name)}, ${escapeHtml(c.title)}: ${v ? MARKS[v][1] : 'Not marked'}">${v ? MARKS[v][0] : '–'}</button></td>`;
@@ -6329,7 +6354,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 <div class="cl-parts" role="tablist" aria-label="${escapeHtml(cls.className)}">${tabs}</div>
                 ${form}
                 ${exam && d.students.length && cols.length ? '<p class="cl-key">Type a mark, then press Enter for the next student. AB for absent.</p>' : d.students.length && cols.length ? `<div class="cl-key"><span>Click a box to change it:</span>${[1, 2, 3].map(v => `<span><b class="cl-dot" data-s="${v}">${MARKS[v][0]}</b>${v === 2 ? 'Handed in late' : MARKS[v][1]}</span>`).join('')}</div>` : ''}
-                ${d.students.length || cols.length ? `<div class="cl-wrap" data-of="${escapeHtml(clTitle + part)}"><table class="cl-table"><thead><tr><th scope="col" class="cl-name">Name</th>${mixed ? '<th scope="col" class="cl-class">Class</th><th scope="col" class="cl-class cl-reg">Reg. No.</th>' : ''}${head}</tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+                ${d.students.length || cols.length ? `<div class="cl-wrap" data-of="${escapeHtml(clTitle + part)}"><table class="cl-table"><thead><tr><th scope="col" class="cl-no">No.</th><th scope="col" class="cl-name">Name</th>${mixed ? '<th scope="col" class="cl-class">Class (Reg. No.)</th>' : ''}${head}</tr></thead><tbody>${rows}</tbody></table></div>` : ''}
                 ${part !== 'names' && d.students.length && !cols.length ? `<p class="mt-3 text-sm text-slate-700">${exam ? 'No assessments yet' : 'No assignments yet. Homework you set in a lesson shows here by itself.'}</p>` : ''}`;
             const box = panel.querySelector('.cl-wrap');
             if (box) [box.scrollLeft, box.scrollTop] = at;
@@ -6353,8 +6378,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
             panel.addEventListener('change', e => {
                 const x = e.target.dataset, v = x.score && e.target.value.trim().toUpperCase();
                 if (x.from) {
-                    const now = e.target.value = clField(x.col, e.target.value);
-                    clChange(d => { const s = d.students.find(y => y.id === x.from); if (s) { if (now) s[x.col] = now; else delete s[x.col]; } }, true);
+                    const now = clReadBand(e.target.value);
+                    clChange(d => { const s = d.students.find(y => y.id === x.from); if (s) { if (now.from || !now.reg) delete s.reg; if (!now.reg) delete s.from; Object.assign(s, now); e.target.value = clBand(s); } }, true);
                 }
                 if (!x.score) return;
                 e.target.value = v;
@@ -6366,14 +6391,13 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 [...panel.querySelectorAll('[data-stats]')].find(y => y.dataset.stats === x.col).innerHTML = clStats(d, t);
             });
             panel.addEventListener('focusin', e => { if (e.target.dataset.score || e.target.dataset.from) e.target.select(); });
-            // Classes, register numbers or both columns copied from a spreadsheet fill downwards from the box they are pasted in
+            // Classes, register numbers or both copied from a spreadsheet fill downwards from the box they are pasted in
             panel.addEventListener('paste', e => {
                 const id = e.target.dataset.from, list = id && e.clipboardData.getData('text').replace(/\r/g, '').replace(/\n+$/, '').split('\n');
-                if (!id || (list.length < 2 && !list[0].includes('\t'))) return;
-                const col = e.target.dataset.col, cols = col === 'reg' ? ['reg'] : ['from', 'reg'];
+                if (!id || list.length < 2) return;
                 e.preventDefault();
-                clChange(d => { const at = d.students.findIndex(s => s.id === id); if (at >= 0) list.forEach((line, i) => { const s = d.students[at + i]; if (s) line.split('\t').slice(0, cols.length).forEach((v, n) => { const now = clField(cols[n], v); if (now) s[cols[n]] = now; }); }); });
-                const again = panel.querySelector(`[data-from="${id}"][data-col="${col}"]`);
+                clChange(d => { const at = d.students.findIndex(s => s.id === id); if (at >= 0) list.forEach((line, i) => { const s = d.students[at + i]; if (s) Object.assign(s, clReadBand(line)); }); });
+                const again = panel.querySelector(`[data-from="${id}"]`);
                 if (again) again.focus({ preventScroll: true });
             });
             panel.addEventListener('keydown', e => {
@@ -6451,8 +6475,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 const f = e.target, kind = f.dataset.form;
                 if (kind === 'names') {
                     const mixed = clMixed(), list = f.names.value.split(/\n/).map(t => t.replace(/\s+/g, ' ').trim()).filter(Boolean).map(t => {
-                        const m = mixed && t.match(/^(.+?)[ ,(]+(\d[A-Z])\)?(?:[ ,]+(\d{1,3}))?$/i);
-                        return m ? { name: m[1].slice(0, 80), from: m[2].toUpperCase(), ...(m[3] ? { reg: m[3] } : {}) } : { name: t.slice(0, 80) };
+                        const m = mixed && t.match(/^(.+?)[ ,(]+S?(\d-?[A-Z])\)?(?:[ ,(]+(\d{1,3})\)?)?$/i);
+                        return m ? { name: m[1].slice(0, 80), from: m[2].replace('-', '').toUpperCase(), ...(m[3] ? { reg: m[3] } : {}) } : { name: t.slice(0, 80) };
                     });
                     if (!list.length) return f.names.focus();
                     clForm = '';
@@ -6807,10 +6831,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                         <span class="block text-xs text-slate-700">${escapeHtml(x.timeLabel)}${x.room ? ' • ' + escapeHtml(x.kind ? x.room : lessonRoom(iso, x)) : ''}</span>
                         ${details ? `<span class="block mt-1 space-y-0.5 text-xs text-slate-800">${details}</span>` : ''}`;
                 const look = `rounded-xl border ${lessonColour(x).card} px-3 py-2`;
-                // School events with a set time have no pop-up in the timetable, so none here either
-                return x.fixed
-                    ? `<div class="${look}">${inner}</div>`
-                    : `<button type="button" data-agenda-item="${items.indexOf(x)}" class="agenda-item ${look}">${inner}</button>`;
+                return `<button type="button" data-agenda-item="${items.indexOf(x)}" class="agenda-item ${look}">${inner}</button>`;
             };
 
             // All-day events: from the school calendar (timed ones already have their own card), then your own
@@ -6844,7 +6865,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 if (el.classList.contains('agenda-day-item')) {
                     toggleDayEvents(el, {
                         key: eventKey,
-                        labels: special ? special.name.split('\n') : [],
+                        labels: special ? dayEventNames(iso, special) : [],
                         chipColour: special ? SPECIAL_DAY_COLOURS[special.type].chip : '',
                         title: `${DAY_NAMES[dayIdx]}, ${formatShortDate(today)}`
                     });
@@ -7328,15 +7349,17 @@ html.dark #tt-drive-time { color-scheme: dark; }
         let activeSlot = null;
         // School events that sit in the grid like a lesson (from the school calendar)
         const TIMED_EVENTS = TT.timed;
-        const TIMED_EVENT_COLOUR = { card: 'bg-blue-100 border-blue-300', text: 'text-blue-900' };
-        const timedEventAt = (iso, p) => (TIMED_EVENTS[iso] || []).find(e => p >= e.startPeriodNum && p < e.startPeriodNum + e.span);
+        // Each can be edited like your own entries: it is then kept as one of those, and the school's version is put away
+        const timedGone = (iso, p) => `slot-gone:${iso}:${p}`;
+        const timedOn = iso => (TIMED_EVENTS[iso] || []).filter(e => { try { return !localStorage.getItem(timedGone(iso, e.startPeriodNum)); } catch (x) { return true; } });
+        const timedEntry = e => e && { type: 'event', title: e.subject, who: e.className, place: e.room, details: e.details, span: e.span, from: e.from, to: e.to };
+        const timedEventAt = (iso, p) => timedOn(iso).find(e => p >= e.startPeriodNum && p < e.startPeriodNum + e.span);
 
         // Period 20 ends at 18:00; a week with an evening event runs to period 24 (20:00)
         function lastPeriod(week) {
             if (!week) return 20;
             if (!lastPeriods.has(week)) {
-                const evening = week.days.some(d => (TIMED_EVENTS[toISODate(d)] || []).some(e => e.startPeriodNum + e.span > 21)
-                    || slotsOn(toISODate(d)).some(x => slotTimes(x.p, x.e)[1] > 1080));
+                const evening = week.days.some(d => slotsOn(toISODate(d)).some(x => slotTimes(x.p, x.e)[1] > 1080));
                 lastPeriods.set(week, evening ? 24 : 20);
                 Promise.resolve().then(() => lastPeriods.clear()); // worked out once for each drawing
             }
@@ -7349,6 +7372,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
         function slotsOn(iso) {
             const out = [];
             for (let p = 1; p <= 24; p++) SLOT_MORE.forEach(more => { const e = getSlotEntry(iso, p + more); if (e) out.push({ key: p + more, p, e }); });
+            timedOn(iso).forEach(e => out.push({ key: `school:${e.startPeriodNum}`, p: e.startPeriodNum, e: timedEntry(e) }));
             return out;
         }
         // Start and end in minutes; relief lessons and older entries go by the period
@@ -7365,12 +7389,14 @@ html.dark #tt-drive-time { color-scheme: dark; }
         function slotKey(iso, p) { return `slot:${iso}:${p}`; }
 
         function getSlotEntry(iso, p) {
+            if (/^school:/.test(p)) return timedEntry(timedOn(iso).find(e => `school:${e.startPeriodNum}` === p)) || null;
             const key = slotKey(iso, p);
             if (key in slotEntries) return slotEntries[key];
             try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
         }
 
         function setSlotEntry(iso, p, entry) {
+            if (/^school:/.test(p)) { lastPeriods.clear(); try { localStorage.setItem(timedGone(iso, p.slice(7)), '1'); } catch (e) {} return; }
             const key = slotKey(iso, p);
             slotEntries[key] = entry;
             lastPeriods.clear();
@@ -7380,12 +7406,20 @@ html.dark #tt-drive-time { color-scheme: dark; }
             } catch (e) {}
         }
 
+        // The lesson in a period. One that is off that day makes way for anything you have put at its time
+        function lessonShown(iso, week, lessonDay, p) {
+            const cls = hasLessons(week) ? getRecurringClassAt(lessonDay, p) : null;
+            if (!cls || !isLessonBlocked(iso, cls)) return cls;
+            const a = 450 + 30 * cls.startPeriodNum, b = a + 30 * cls.span;
+            return slotsOn(iso).some(x => { const [from, to] = slotTimes(x.p, x.e); return from < b && to > a; }) ? null : cls;
+        }
+
         // How many periods are free from p on, up to the next lesson or saved entry
         function freeSpan(iso, week, lessonDay, p) {
             let n = 1;
             while (p + n <= lastPeriod(week)
                 && !timedEventAt(iso, p + n)
-                && !(hasLessons(week) && getRecurringClassAt(lessonDay, p + n))
+                && !lessonShown(iso, week, lessonDay, p + n)
                 && !getSlotEntry(iso, p + n)) n++;
             return n;
         }
@@ -7393,16 +7427,16 @@ html.dark #tt-drive-time { color-scheme: dark; }
         // Saved entries for a date, in the same shape as the recurring lessons
         function getSlotEntries(iso, week, lessonDay) {
             const out = [], last = lastPeriod(week);
-            const lessonAt = p => hasLessons(week) && getRecurringClassAt(lessonDay, p);
+            const lessonAt = p => lessonShown(iso, week, lessonDay, p);
             const all = slotsOn(iso).map(x => { const [from, to] = slotTimes(x.p, x.e); return { ...x, from, to }; }).sort((a, b) => a.from - b.from || a.to - b.to);
             let before = null;
             for (const { key, p, e, from, to } of all) {
                 if (e.type === 'relief' && lessonAt(p)) continue;
                 // One that starts during a lesson or another entry is tucked into that box; otherwise it gets its own
-                const tucked = !!lessonAt(p) || !!timedEventAt(iso, p) || p > last || !!before && (from < before.to || p === before.startPeriodNum);
+                const tucked = !!lessonAt(p) || p > last || !!before && (from < before.to || p === before.startPeriodNum);
                 let span = 1;
                 const end = Math.min(last + 1, Math.ceil((to - 450) / 30));
-                while (p + span < end && !lessonAt(p + span) && !timedEventAt(iso, p + span)) span++;
+                while (p + span < end && !lessonAt(p + span)) span++;
                 if (!tucked && before && before.startPeriodNum + before.span > p) before.span = p - before.startPeriodNum;
                 const relief = e.type === 'relief';
                 out.push({
@@ -7412,11 +7446,11 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     startPeriodNum: p,
                     span,
                     subject: relief ? (e.lesson || 'Relief') : e.title,
-                    className: relief ? e.cls : '',
+                    className: relief ? e.cls : e.who || '',
                     room: relief ? e.room : e.place,
-                    details: e.type === 'meeting' ? e.details : '',
+                    details: relief ? '' : e.details || '',
                     note: relief ? (e.teacher ? `Relief for ${e.teacher}` : (e.lesson ? 'Relief' : '')) : '',
-                    title: relief ? `Relief: ${[e.cls, e.lesson].filter(Boolean).join(' ') || 'lesson'}${e.teacher ? ` (for ${e.teacher})` : ''}` : e.title,
+                    title: relief ? `Relief: ${[e.cls, e.lesson].filter(Boolean).join(' ') || 'lesson'}${e.teacher ? ` (for ${e.teacher})` : ''}` : e.who ? `${e.title} (${e.who})` : e.title,
                     timeLabel: `${formatTime24Hr(from)} – ${formatTime24Hr(to)}`,
                     from,
                     to,
@@ -7424,15 +7458,6 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 });
                 if (!tucked) before = out[out.length - 1];
             }
-            (TIMED_EVENTS[iso] || []).forEach(e => out.push({
-                ...e,
-                kind: 'event',
-                fixed: true,
-                note: '',
-                title: `${e.subject} (${e.className})`,
-                timeLabel: `${periodStart(e.startPeriodNum)} – ${periodStart(e.startPeriodNum + e.span)}`,
-                colour: TIMED_EVENT_COLOUR
-            }));
             const starts = x => x.from || 450 + 30 * x.startPeriodNum;
             return out.sort((a, b) => starts(a) - starts(b));
         }
@@ -7463,8 +7488,10 @@ html.dark #tt-drive-time { color-scheme: dark; }
             document.querySelectorAll('.slot-type-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.slotType === type)));
             slotEl('slot-details').classList.toggle('hidden', !type);
             slotEl('slot-relief-fields').classList.toggle('hidden', type !== 'relief');
-            slotEl('slot-others-fields').classList.toggle('hidden', type !== 'meeting' && type !== 'others');
-            slotEl('slot-info-field').classList.toggle('hidden', type !== 'meeting');
+            slotEl('slot-others-fields').classList.toggle('hidden', !type || type === 'relief');
+            slotEl('slot-info-field').classList.toggle('hidden', type !== 'meeting' && type !== 'event');
+            slotEl('slot-who-field').classList.toggle('hidden', type !== 'event');
+            document.querySelector('label[for="slot-title"]').textContent = type === 'event' ? 'Event' : 'Agenda';
             // Relief goes by the period; meetings and others by your own times
             slotEl('slot-until').classList.toggle('hidden', type !== 'relief');
             slotEl('slot-times').classList.toggle('hidden', type === 'relief');
@@ -7487,6 +7514,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             slotEl('slot-title').value = entry?.title || '';
             slotEl('slot-place').value = entry?.place || '';
             slotEl('slot-info').value = entry?.details || '';
+            slotEl('slot-who').value = entry?.who || '';
             slotEl('slot-from').value = formatTime24Hr(from);
             slotEl('slot-to').value = formatTime24Hr(to);
             activeSlot.from = from;
@@ -7505,7 +7533,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             modal.classList.add('flex');
         }
 
-        const slotNow = () => JSON.stringify([activeSlot.type, ...['slot-lesson', 'slot-class', 'slot-room', 'slot-teacher', 'slot-title', 'slot-place', 'slot-info', 'slot-end', 'slot-from', 'slot-to'].map(id => slotEl(id).value.trim())]);
+        const slotNow = () => JSON.stringify([activeSlot.type, ...['slot-lesson', 'slot-class', 'slot-room', 'slot-teacher', 'slot-title', 'slot-place', 'slot-who', 'slot-info', 'slot-end', 'slot-from', 'slot-to'].map(id => slotEl(id).value.trim())]);
 
         const slotMins = id => { const [h, m] = slotEl(id).value.split(':').map(Number); return slotEl(id).value ? h * 60 + m : null; };
         // Says so when the times run into something else that day; it can still be saved
@@ -7531,7 +7559,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
 
         function leaveSlotModal() {
             if (!autoSaves()) { closeSlotModal(); return; }
-            const blank = !activeSlot.type || (activeSlot.isNew && !['slot-lesson', 'slot-class', 'slot-room', 'slot-teacher', 'slot-title', 'slot-place', 'slot-info'].some(id => slotEl(id).value.trim()));
+            const blank = !activeSlot.type || (activeSlot.isNew && !['slot-lesson', 'slot-class', 'slot-room', 'slot-teacher', 'slot-title', 'slot-place', 'slot-who', 'slot-info'].some(id => slotEl(id).value.trim()));
             saveAndClose(slotEl('slot-form'), !blank && slotNow() !== activeSlot.before, closeSlotModal);
         }
 
@@ -7563,10 +7591,10 @@ html.dark #tt-drive-time { color-scheme: dark; }
             const span = relief ? Number(slotEl('slot-end').value) || 1 : Math.max(1, Math.min(25 - p, Math.ceil((to - 450) / 30) - p));
             const entry = activeSlot.type === 'relief'
                 ? { type: 'relief', lesson: val('slot-lesson'), cls: val('slot-class'), room: val('slot-room'), teacher: val('slot-teacher'), span }
-                : { type: activeSlot.type, title: val('slot-title'), place: val('slot-place'), ...(activeSlot.type === 'meeting' && val('slot-info') && { details: val('slot-info') }), span, from, to };
+                : { type: activeSlot.type, title: val('slot-title'), place: val('slot-place'), ...(activeSlot.type === 'event' && val('slot-who') && { who: val('slot-who') }), ...(activeSlot.type !== 'others' && val('slot-info') && { details: val('slot-info') }), span, from, to };
             const missing = entry.type === 'relief'
                 ? (!entry.lesson && !entry.cls && 'Fill in the lesson or the class.')
-                : (!entry.title ? 'Fill in the agenda.' : from === null || to === null ? 'Fill in the start and end times.' : to <= from && 'The end has to be after the start.');
+                : (!entry.title ? `Fill in the ${entry.type === 'event' ? 'event' : 'agenda'}.` : from === null || to === null ? 'Fill in the start and end times.' : to <= from && 'The end has to be after the start.');
             if (missing) {
                 slotEl('slot-error').textContent = missing;
                 slotEl('slot-error').classList.remove('hidden');
@@ -10087,11 +10115,15 @@ window.addEventListener('load', showSow);
             try { list = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); } catch (e) {}
             const whole = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
             list = (Array.isArray(list) ? list : []).filter(x => Array.isArray(x) && /^20\d\d-\d\d-\d\d$/.test(x[0]) && whole(x[1], 1, 20) && whole(x[2], 1, 20) && typeof x[3] === 'string').slice(0, 40)
-                .map(([iso, p, span, title, place, from, to]) => ({ iso, p, e: { type: 'meeting', title: title.slice(0, 80), place: String(place || '').slice(0, 80), span, ...(whole(from, 1, 1439) && whole(to, 1, 1439) ? { from, to } : {}) } }));
+                .map(([iso, p, span, title, place, from, to, type, details, who, school]) => ({ iso, p, school: whole(school, 1, 24) && `school:${school}`, e: { type: ['event', 'others'].includes(type) ? type : 'meeting', title: title.slice(0, 80), place: String(place || '').slice(0, 80), ...(details && { details: String(details).slice(0, 400) }), ...(type === 'event' && who && { who: String(who).slice(0, 40) }), span, ...(whole(from, 1, 1439) && whole(to, 1, 1439) ? { from, to } : {}) } }));
             if (!list.length) return;
-            const words = list.map(({ iso, p, e }) => `${formatShortDate(parseISO(iso))}, ${e.from ? formatTime24Hr(e.from) : periodStart(p)}–${e.to ? formatTime24Hr(e.to) : periodStart(p + e.span)}  ${e.title}${e.place ? ` (${e.place})` : ''}`);
+            const words = list.map(({ iso, p, e }) => `${formatShortDate(parseISO(iso))}, ${e.from ? formatTime24Hr(e.from) : periodStart(p)}–${e.to ? formatTime24Hr(e.to) : periodStart(p + e.span)}  ${e.title}${e.place ? ` (${e.place})` : ''}${e.details ? `\n    ${e.details}` : ''}`);
             if (!confirm(`Add these to your timetable?\n\n${words.join('\n')}`)) return;
-            list.forEach(({ iso, p, e }) => setSlotEntry(iso, p, e));
+            list.forEach(({ iso, p, school, e }) => {
+                if (school) setSlotEntry(iso, school, null); // takes the place of the school's version
+                const at = SLOT_MORE.map(more => p + more), key = at.find(k => (getSlotEntry(iso, k) || {}).title === e.title) || at.find(k => !getSlotEntry(iso, k));
+                if (key) setSlotEntry(iso, key, e);
+            });
             const at = WEEKS_2027.findIndex(w => w.days.some(d => toISODate(d) === list[0].iso));
             if (at >= 0) currentWeekIndex = at;
             renderTimetable();
