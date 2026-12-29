@@ -263,9 +263,17 @@
             border-top-color: #dc2626;
             border-bottom: 0;
         }
-        .now-past > * {
-            opacity: 0.35;
+        /* What is over keeps its own colours, only softer; saturate stops the words turning grey */
+        .now-past > *, #timetable-body tr.day-over:not(.day-words) > td:first-child > * {
+            opacity: 0.55;
+            filter: saturate(1.5);
         }
+        #timetable-body tr.day-over.day-words { opacity: 0.55; filter: saturate(1.25); }
+        /* Black words would fade to grey, so they take the colour of their lesson or day */
+        #timetable-body :is(.now-past, tr.day-over > td) > .rounded-2xl > * { color: inherit; }
+        html:not(.dark) #timetable-body tr.day-over > td:first-child .day-events-btn > span { color: #1e3a8a; }
+        html:not(.dark) #timetable-body tr.day-over > td.bg-amber-100:first-child .day-events-btn > span { color: #854d0e; }
+        html:not(.dark) #timetable-body tr.day-over > td.bg-rose-100:first-child .day-events-btn > span { color: #9f1239; }
         .agenda-sections {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -6090,7 +6098,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                             return;
                         }
                         td.innerHTML = `
-                            <div class="w-full h-full min-h-[5.5rem] rounded-2xl border ${entry.colour.card} px-1.5 py-2 flex flex-col items-center justify-center text-center shadow-xs transition-all">
+                            <div class="w-full h-full min-h-[5.5rem] rounded-2xl border ${entry.colour.card} ${entry.colour.text} px-1.5 py-2 flex flex-col items-center justify-center text-center shadow-xs transition-all">
                                 <div class="max-w-full break-words text-[15px] font-bold ${entry.colour.text} leading-tight">${escapeHtml(entry.subject)}</div>
                                 ${entry.className ? `<div class="mt-0.5 text-[13px] font-semibold text-slate-800 leading-snug">${escapeHtml(entry.className)}</div>` : ''}
                                 ${entry.room ? `<div class="text-[11px] text-slate-700 leading-snug">${escapeHtml(entry.room)}</div>` : ''}
@@ -6118,7 +6126,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     td.onclick = () => openClassModal(DAY_NAMES[dayIdx], dayDate, recurringCls, week);
 
                     td.innerHTML = `
-                        <div class="w-full h-full min-h-[5.5rem] rounded-2xl border ${lessonColour(recurringCls).card} ${isOff ? 'bg-opacity-50' : ''} px-1.5 py-2 flex flex-col items-center justify-center text-center shadow-xs transition-all">
+                        <div class="w-full h-full min-h-[5.5rem] rounded-2xl border ${lessonColour(recurringCls).card} ${lessonColour(recurringCls).text} ${isOff ? 'bg-opacity-50' : ''} px-1.5 py-2 flex flex-col items-center justify-center text-center shadow-xs transition-all">
                             <div class="text-[15px] font-bold ${lessonColour(recurringCls).text} leading-tight">${recurringCls.subject}</div>
                             <div class="mt-0.5 text-[13px] font-semibold text-slate-800 leading-snug">${recurringCls.className}</div>
                             ${isOff ? '<div class="text-[11px] font-semibold text-fuchsia-900 leading-snug">No lesson</div>' : recurringCls.room ? `<div class="text-[11px] text-slate-700 leading-snug">${lessonRoom(toISODate(dayDate), recurringCls)}</div>` : ''}
@@ -6805,6 +6813,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             document.querySelectorAll('#timetable-body tr').forEach(tr => {
                 const isToday = Number(tr.dataset.dayIdx) === dayIdx;
                 tr.classList.toggle('is-today', isToday);
+                tr.classList.toggle('day-over', Number(tr.dataset.dayIdx) < dayIdx);
                 tr.cells[0].querySelector('button').toggleAttribute('aria-current', isToday);
                 if (isToday) tr.cells[0].querySelector('button').setAttribute('aria-current', 'date');
             });
