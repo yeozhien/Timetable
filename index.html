@@ -1620,8 +1620,9 @@
         .cl-score input[data-over] { background: #fee2e2; color: #7f1d1d; }
         body.mobile-view-mode .cl-score input { scroll-margin-left: 150px; }
         .cl-table .cl-class { position: sticky; left: 230px; z-index: 1; width: 72px; min-width: 72px; max-width: 72px; }
+        .cl-table .cl-reg { left: 302px; }
         .cl-table thead .cl-class { z-index: 3; }
-        body:not(.mobile-view-mode) .cl-table:has(.cl-class) .cl-score input { scroll-margin-left: 312px; }
+        body:not(.mobile-view-mode) .cl-table:has(.cl-class) .cl-score input { scroll-margin-left: 384px; }
         body.mobile-view-mode .cl-table .cl-class { position: static; }
         body.mobile-view-mode .cl-table thead .cl-class:not(.cl-name) { position: sticky; left: auto; z-index: 2; width: 64px; min-width: 64px; max-width: 64px; }
         body.mobile-view-mode .cl-table td.cl-class { width: 64px; min-width: 64px; max-width: 64px; }
@@ -6197,6 +6198,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
         const clMixed = () => /^\d[A-Z]\d/.test((clClasses().find(c => c.title === clTitle) || {}).className || '');
         const clFrom = v => { const t = v.replace(/\s+/g, '').toUpperCase().slice(0, 8); return /^[A-Z]$/.test(t) ? clTitle[0] + t : t; }; // "a" is enough for 1A
 
+        const clField = (k, v) => (k === 'reg' ? v.trim().slice(0, 8) : clFrom(v));
+
         const clStem = t => (/^(SS|Hist|Geog|EL for)/.test(t) ? 'Hum' : /^(H?CL|ML)/.test(t) ? 'MTL' : t.replace(/ G\d.*$/, ''));
         // The timetable keeps the initials; an opened lesson spells its subject out. Any not listed stay as they are
         const CL_FULL = { AM: 'Additional Mathematics', EM: 'Mathematics', Math: 'Mathematics', MTL: 'Mother Tongue', HCL: 'Higher Chinese Language', EL: 'English', SS: 'Social Studies', PE: 'Physical Education', CH: 'Combined Humanities', 'Comb SCHEM': 'Science (Chemistry)', 'Comb SPHY': 'Science (Physics)', NFS: 'Nutrition & Food Science', FCE: 'Food & Consumer Education', Sci: 'Science', Hum: 'Humanities', CCE: 'Character & Citizenship Education', BIO: 'Biology', PHY: 'Physics', CHEM: 'Chemistry', Lit: 'Literature' };
@@ -6303,7 +6306,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 <form class="cl-form" data-form="names">
                     <label>Student names, one on each line<textarea name="names" rows="5" autocomplete="off"></textarea></label>
                     <button class="cl-btn main">Add names</button>${d.students.length ? '<button type="button" class="cl-btn" data-do="close">Cancel</button>' : ''}
-                    <p>You can paste a whole list. Enter adds the names, Ctrl + Enter starts a new line.${mixed ? ` You can put the class after each name, such as Tan Mei Ling ${clTitle[0]}A.` : ''}</p>
+                    <p>You can paste a whole list. Enter adds the names, Ctrl + Enter starts a new line.${mixed ? ` You can put the class and register number after each name, such as Tan Mei Ling ${clTitle[0]}A 12.` : ''}</p>
                 </form>` : '';
             const head = cols.map(c => {
                 if (exam) return `<th scope="col"><button type="button" class="cl-title" data-test="${escapeHtml(c.id)}" aria-label="Edit ${escapeHtml(c.title)}">${escapeHtml(c.title)}${c.total ? ` <span class="whitespace-nowrap">(out of ${c.total})</span>` : ''}</button>
@@ -6315,7 +6318,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             }).join('');
             const rows = d.students.map((s, i) => `<tr><th scope="row" class="cl-name">${clEdit === s.id
                 ? `<form data-form="rename"><input name="name" maxlength="80" autocomplete="off" aria-label="Name" value="${escapeHtml(s.name)}"><button class="cl-btn main">Save</button><button type="button" class="cl-btn bad" data-do="drop-name">Remove</button></form>`
-                : `<button type="button" data-name="${s.id}" aria-label="Edit ${escapeHtml(s.name)}"><i>${i + 1}</i><span>${escapeHtml(s.name)}</span></button>`}</th>${mixed ? `<td class="cl-score cl-class"><input data-from="${s.id}" value="${escapeHtml(s.from || '')}" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${escapeHtml(s.name)}, class"></td>` : ''}${cols.map(c => {
+                : `<button type="button" data-name="${s.id}" aria-label="Edit ${escapeHtml(s.name)}"><i>${i + 1}</i><span>${escapeHtml(s.name)}</span></button>`}</th>${mixed ? [['from', 'class'], ['reg', 'class register number']].map(([k, t]) => `<td class="cl-score cl-class ${k === 'reg' ? 'cl-reg' : ''}"><input data-from="${s.id}" data-col="${k}" value="${escapeHtml(s[k] || '')}" maxlength="8" ${k === 'reg' ? 'inputmode="numeric"' : 'autocapitalize="characters"'} autocomplete="off" spellcheck="false" aria-label="${escapeHtml(s.name)}, ${t}"></td>`).join('') : ''}${cols.map(c => {
                     if (exam) { const v = (d.scores[s.id] || {})[c.id] || ''; return `<td class="cl-score"><input data-score="${s.id}" data-col="${escapeHtml(c.id)}" value="${escapeHtml(v)}" maxlength="8" inputmode="decimal" autocomplete="off" ${clOver(v, c) ? 'data-over title="More than the total marks"' : ''} aria-label="${escapeHtml(s.name)}, ${escapeHtml(c.title)}"></td>`; }
                     const v = (d.marks[s.id] || {})[c.id] || 0;
                     return `<td><button type="button" class="cl-mark" data-s="${v}" data-mark="${s.id}" data-col="${escapeHtml(c.id)}" aria-label="${escapeHtml(s.name)}, ${escapeHtml(c.title)}: ${v ? MARKS[v][1] : 'Not marked'}">${v ? MARKS[v][0] : '–'}</button></td>`;
@@ -6326,7 +6329,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 <div class="cl-parts" role="tablist" aria-label="${escapeHtml(cls.className)}">${tabs}</div>
                 ${form}
                 ${exam && d.students.length && cols.length ? '<p class="cl-key">Type a mark, then press Enter for the next student. AB for absent.</p>' : d.students.length && cols.length ? `<div class="cl-key"><span>Click a box to change it:</span>${[1, 2, 3].map(v => `<span><b class="cl-dot" data-s="${v}">${MARKS[v][0]}</b>${v === 2 ? 'Handed in late' : MARKS[v][1]}</span>`).join('')}</div>` : ''}
-                ${d.students.length || cols.length ? `<div class="cl-wrap" data-of="${escapeHtml(clTitle + part)}"><table class="cl-table"><thead><tr><th scope="col" class="cl-name">Name</th>${mixed ? '<th scope="col" class="cl-class">Class</th>' : ''}${head}</tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+                ${d.students.length || cols.length ? `<div class="cl-wrap" data-of="${escapeHtml(clTitle + part)}"><table class="cl-table"><thead><tr><th scope="col" class="cl-name">Name</th>${mixed ? '<th scope="col" class="cl-class">Class</th><th scope="col" class="cl-class cl-reg">Reg. No.</th>' : ''}${head}</tr></thead><tbody>${rows}</tbody></table></div>` : ''}
                 ${part !== 'names' && d.students.length && !cols.length ? `<p class="mt-3 text-sm text-slate-700">${exam ? 'No assessments yet' : 'No assignments yet. Homework you set in a lesson shows here by itself.'}</p>` : ''}`;
             const box = panel.querySelector('.cl-wrap');
             if (box) [box.scrollLeft, box.scrollTop] = at;
@@ -6350,8 +6353,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
             panel.addEventListener('change', e => {
                 const x = e.target.dataset, v = x.score && e.target.value.trim().toUpperCase();
                 if (x.from) {
-                    const from = e.target.value = clFrom(e.target.value);
-                    clChange(d => { const s = d.students.find(y => y.id === x.from); if (s) { if (from) s.from = from; else delete s.from; } }, true);
+                    const now = e.target.value = clField(x.col, e.target.value);
+                    clChange(d => { const s = d.students.find(y => y.id === x.from); if (s) { if (now) s[x.col] = now; else delete s[x.col]; } }, true);
                 }
                 if (!x.score) return;
                 e.target.value = v;
@@ -6363,13 +6366,14 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 [...panel.querySelectorAll('[data-stats]')].find(y => y.dataset.stats === x.col).innerHTML = clStats(d, t);
             });
             panel.addEventListener('focusin', e => { if (e.target.dataset.score || e.target.dataset.from) e.target.select(); });
-            // A column of classes copied from a spreadsheet fills downwards from the box it is pasted in
+            // Classes, register numbers or both columns copied from a spreadsheet fill downwards from the box they are pasted in
             panel.addEventListener('paste', e => {
                 const id = e.target.dataset.from, list = id && e.clipboardData.getData('text').replace(/\r/g, '').replace(/\n+$/, '').split('\n');
-                if (!id || list.length < 2) return;
+                if (!id || (list.length < 2 && !list[0].includes('\t'))) return;
+                const col = e.target.dataset.col, cols = col === 'reg' ? ['reg'] : ['from', 'reg'];
                 e.preventDefault();
-                clChange(d => { const at = d.students.findIndex(s => s.id === id); if (at >= 0) list.forEach((v, i) => { const s = d.students[at + i], from = clFrom(v); if (s && from) s.from = from; }); });
-                const again = panel.querySelector(`[data-from="${id}"]`);
+                clChange(d => { const at = d.students.findIndex(s => s.id === id); if (at >= 0) list.forEach((line, i) => { const s = d.students[at + i]; if (s) line.split('\t').slice(0, cols.length).forEach((v, n) => { const now = clField(cols[n], v); if (now) s[cols[n]] = now; }); }); });
+                const again = panel.querySelector(`[data-from="${id}"][data-col="${col}"]`);
                 if (again) again.focus({ preventScroll: true });
             });
             panel.addEventListener('keydown', e => {
@@ -6447,8 +6451,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 const f = e.target, kind = f.dataset.form;
                 if (kind === 'names') {
                     const mixed = clMixed(), list = f.names.value.split(/\n/).map(t => t.replace(/\s+/g, ' ').trim()).filter(Boolean).map(t => {
-                        const m = mixed && t.match(/^(.+?)[ ,(]+(\d[A-Z])\)?$/i);
-                        return m ? { name: m[1].slice(0, 80), from: m[2].toUpperCase() } : { name: t.slice(0, 80) };
+                        const m = mixed && t.match(/^(.+?)[ ,(]+(\d[A-Z])\)?(?:[ ,]+(\d{1,3}))?$/i);
+                        return m ? { name: m[1].slice(0, 80), from: m[2].toUpperCase(), ...(m[3] ? { reg: m[3] } : {}) } : { name: t.slice(0, 80) };
                     });
                     if (!list.length) return f.names.focus();
                     clForm = '';
