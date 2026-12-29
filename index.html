@@ -8420,7 +8420,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             if (activeSlot) leaveSlotModal();
         });
 
-        // What Mum sees now (in Chinese on her page), from the timetable: lessons, meetings and CCA duties; otherwise I am free
+        // What Mum sees now (in Chinese on her page), from the timetable: lessons (events count as one), meetings and CCA duties; otherwise I am free
         (function () {
             const $ = id => document.getElementById(id), NOW = ['Free', 'In a lesson', 'In a meeting', 'At CCA'], KIND = ['', 'lesson', 'meeting', 'cca'];
             const EXTRAS = [['在吃午餐', 'lunch', 'yellow', 'Having lunch'], ['有空联络', 'contact', 'green', 'Free to contact'], ['没空联络', 'contact', 'red', 'Not free to contact']]; // [Mum's words, group, colour, mine]
@@ -8442,7 +8442,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                         const block = (x, kind) => out.push([450 + 30 * x.startPeriodNum, 450 + 30 * (x.startPeriodNum + x.span), kind]);
                         if (hasLessons(week)) RECURRING_CLASSES.filter(c => c.dayIdx === day && c.subject !== 'Chapel' && !isLessonBlocked(iso, c)).forEach(c => block(c, 1)); // Chapel is not lesson time
                     }
-                    getSlotEntries(iso, week, lessonDayIdx(date, dayIdx)).forEach(x => { if (x.kind === 'relief' || x.kind === 'meeting') out.push([x.from || 450 + 30 * x.startPeriodNum, x.to || 450 + 30 * (x.startPeriodNum + x.span), x.kind === 'relief' ? 1 : 2]); });
+                    getSlotEntries(iso, week, lessonDayIdx(date, dayIdx)).forEach(x => { if (x.kind !== 'others') out.push([x.from || 450 + 30 * x.startPeriodNum, x.to || 450 + 30 * (x.startPeriodNum + x.span), x.kind === 'meeting' ? 2 : 1]); });
                 }
                 ccaEntries.forEach(x => { if (x.from && x.to && x.start <= iso && (x.end || x.start) >= iso && (x.area === 'strat' || onMyDuty(x))) out.push([toMins(x.from), toMins(x.to), x.area === 'strat' ? 2 : 3]); });
                 return out.sort((a, b) => a[2] - b[2]);
