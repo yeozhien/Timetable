@@ -3863,6 +3863,12 @@ body.mobile-view-mode.antialiased .sheet-box { max-width: 430px !important; max-
 body.mobile-view-mode :is(#links-form:not([hidden]), #links-list a) { grid-template-columns: minmax(0, 1fr); }
 body.mobile-view-mode #links-list a { gap: 1px; } body.mobile-view-mode #links-list a > span:last-child { padding-left: 28px; } body.mobile-view-mode #links-heads { display: none; }
 body.mobile-view-mode #links-form .class-btn { min-height: 46px; }
+body:is(.area-cca, .area-strat).antialiased #links-list li { border-color: var(--line); background: var(--soft); }
+body:is(.area-cca, .area-strat).antialiased #links-list :is(a, svg, a > span:last-child), body:is(.area-cca, .area-strat).antialiased :is(#links-heads, #links-form label) { color: var(--ink); }
+body:is(.area-cca, .area-strat).antialiased #links-list button:hover { background: var(--line); }
+body:is(.area-cca, .area-strat).antialiased #links-box :focus-visible { outline-color: var(--focus); }
+#links-box #links-title:focus-visible { outline: none !important; }
+body:is(.area-cca, .area-strat) #cca-tab-links[aria-expanded="true"] { background: rgba(255, 255, 255, .22) !important; color: #ffffff !important; }
 html.dark #links-heads { color: #c0ccd9; }
 html.dark #links-list li { border-color: #47505d; background: #2b3037; } html.dark #links-list a { color: #dee4eb; } html.dark #links-list a > span:last-child, html.dark #links-list svg { color: #a8caf0; }
 html.dark #links-list button svg { color: #c0ccd9; } html.dark #links-list button:hover { background: #3a424d; }
@@ -4138,6 +4144,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 <nav id="cca-nav" aria-label="CCA tabs">
                     <button type="button" onclick="switchCcaTab('calendar')" data-cca-tab="calendar" aria-current="page"><i data-lucide="calendar-days" class="tab-icon w-4 h-4"></i><span>Calendar</span></button>
                     <button type="button" onclick="switchCcaTab('upcoming')" data-cca-tab="upcoming" aria-current="false"><i data-lucide="list-checks" class="tab-icon w-4 h-4"></i><span>Upcoming Events</span></button>
+                    <button type="button" id="cca-tab-links" aria-haspopup="dialog" aria-expanded="false"><i data-lucide="link" class="tab-icon w-4 h-4"></i><span>Links</span></button>
                 </nav>
                     </div>
                 </div>
@@ -6842,9 +6849,12 @@ html.dark #tt-drive-time { color-scheme: dark; }
             .map(([name, url, icon], i) => ({ id: `first${i}`, name, url, icon }));
         const linkEl = id => document.getElementById(`links-${id}`);
         const linksOpen = () => linkEl('modal').classList.contains('flex');
+        // Curriculum, CCA and Strat Comm each keep a list of their own
+        let linkArea = '';
+        const linkKey = () => (linkArea ? `links-${linkArea}` : 'links'), linkTab = () => document.getElementById(linkArea ? 'cca-tab-links' : 'tab-links');
         let linkNow = null; // { id, before } while the form is open
-        // Until the first change the list is the one above; from then on it is your own, kept with everything else
-        function readLinks() { try { const x = JSON.parse(localStorage.getItem('links')); if (Array.isArray(x)) return x; } catch (e) {} return LINKS_FIRST; }
+        // Until the first change the Curriculum list is the one above, and the others are empty; from then on it is your own, kept with everything else
+        function readLinks() { try { const x = JSON.parse(localStorage.getItem(linkKey())); if (Array.isArray(x)) return x; } catch (e) {} return linkArea ? [] : LINKS_FIRST; }
         // example.com is taken as https://example.com; anything that is not a web address is turned away
         function webAddress(text) {
             const t = text.trim();
@@ -6876,15 +6886,17 @@ html.dark #tt-drive-time { color-scheme: dark; }
         }
         function shutLinkForm() { linkNow = null; linkEl('form').hidden = true; }
         function saveLinks(list) {
-            try { localStorage.setItem('links', JSON.stringify(list)); } catch (e) { linkEl('error').textContent = 'This could not be saved.'; return; }
+            try { localStorage.setItem(linkKey(), JSON.stringify(list)); } catch (e) { linkEl('error').textContent = 'This could not be saved.'; return; }
             shutLinkForm();
             drawLinks();
         }
-        function openLinks() {
+        function openLinks(area = '') {
+            linkArea = area;
+            linkEl('title').textContent = { cca: 'CCA Links', strat: 'Strat Comm Links' }[area] || 'Useful Links';
             shutLinkForm();
             drawLinks();
             linkEl('modal').classList.replace('hidden', 'flex');
-            document.getElementById('tab-links').setAttribute('aria-expanded', 'true');
+            linkTab().setAttribute('aria-expanded', 'true');
             linkEl('title').focus({ preventScroll: true });
         }
         // Closing saves a link being typed; if something is missing it says what, and closing once more leaves without it
@@ -6896,11 +6908,12 @@ html.dark #tt-drive-time { color-scheme: dark; }
             }
             shutLinkForm();
             linkEl('modal').classList.replace('flex', 'hidden');
-            document.getElementById('tab-links').setAttribute('aria-expanded', 'false');
-            document.getElementById('tab-links').focus({ preventScroll: true });
+            linkTab().setAttribute('aria-expanded', 'false');
+            linkTab().focus({ preventScroll: true });
         }
         document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('tab-links').onclick = openLinks;
+            document.getElementById('tab-links').onclick = () => openLinks();
+            document.getElementById('cca-tab-links').onclick = () => openLinks(ccaArea === 'strat' ? 'strat' : 'cca');
             linkEl('close').onclick = closeLinks;
             linkEl('new').onclick = () => openLinkForm();
             linkEl('cancel').onclick = () => { shutLinkForm(); linkEl('new').focus(); };
