@@ -3858,6 +3858,19 @@ html body.antialiased #reminder-marks mark { background: none; box-shadow: none;
 /* In the reminder pop-up the due date is filled in; other dates mentioned are ringed */
 html body.antialiased #note-days button.is-also[aria-pressed="true"] { background: none; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
 </style>
+<style id="todo-style">
+#todo-box { display: flex; flex-direction: column; padding: 18px 20px 20px; }
+#todo-head { flex: none; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+#todo-title { outline: none; }
+#todo-new.hidden { display: none; }
+#todo-close { display: grid; place-items: center; min-width: 40px; min-height: 40px; margin-left: auto; margin-right: -8px; }
+#todo-body { min-height: 0; overflow-y: auto; margin-right: -10px; padding: 1px 10px 1px 1px; }
+#todo-box.is-cca .cca-tag { display: none; }
+html.dark #todo-box { background: #1a2139; } html.dark:where(.warm) #todo-box { background: #22262d; }
+body:is(.area-cca, .area-strat).antialiased #todo-box { border-color: var(--line); }
+body.mobile-view-mode #todo-modal { align-items: flex-end; padding: 0; }
+body.mobile-view-mode #todo-box { max-width: 430px !important; max-height: 92vh; max-height: 92dvh; border: 0; border-radius: 24px 24px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); animation: sheet-up .26s cubic-bezier(.22, .8, .3, 1); }
+</style>
 <style id="rich-text">
 /* Text boxes that take bold, italics and underline, and the three buttons that show while one is in use */
 rt-box { display: block; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; cursor: text; -webkit-user-select: text; user-select: text; }
@@ -4198,18 +4211,11 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 <div class="mb-3 flex items-center gap-3">
                     <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-slate-900">Reminder/To-do</h2>
                     <button type="button" class="reminder-new" onclick="openReminder(null, false)" aria-label="Add a reminder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-                    <button type="button" class="cube-back hidden" data-cube-back title="Show one by one" aria-label="Show one by one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L4 8.7M4 4v4.7h4.7M4 13a8 8 0 0 0 14.3 4l1.7-1.7M20 20v-4.7h-4.7"/></svg></button>
-                    <button type="button" id="reminder-archive-btn" class="reminder-archive-btn" aria-expanded="false" aria-controls="reminder-archive" aria-label="Archive"></button>
+                    <button type="button" id="reminder-archive-btn" class="reminder-archive-btn" aria-haspopup="dialog" aria-label="Archive"></button>
                 </div>
                 <div id="reminder-body" class="reminder-body">
                 <div class="cube-wrap"><div class="reminder-cube hidden"></div><svg class="cube-timer hidden" aria-hidden="true"><line x1="0" y1="1.5" x2="100%" y2="1.5" pathLength="1"/></svg></div>
-                <ul id="reminder-list" class="reminder-list"></ul>
                 <p id="reminder-none" class="reminder-none text-sm text-slate-600">No reminders.</p>
-                <div id="reminder-archive" class="reminder-archive hidden">
-                    <h3 class="mb-2 text-base font-bold text-slate-900">Archive</h3>
-                    <ul class="reminder-list"></ul>
-                    <p class="text-sm text-slate-600">Nothing archived.</p>
-                    </div>
             </div>
             </div>
 
@@ -4321,18 +4327,11 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 <div class="reminder-head">
                     <h2>Reminder/To-do</h2>
                     <button type="button" class="reminder-new" onclick="openReminder(null, ccaArea === 'strat' ? 'strat' : true)" aria-label="Add a reminder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-                    <button type="button" class="cube-back hidden" data-cube-back title="Show one by one" aria-label="Show one by one"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L4 8.7M4 4v4.7h4.7M4 13a8 8 0 0 0 14.3 4l1.7-1.7M20 20v-4.7h-4.7"/></svg></button>
-                    <button type="button" class="reminder-archive-btn" aria-expanded="false" aria-controls="cca-reminder-archive" aria-label="Archive"></button>
+                    <button type="button" class="reminder-archive-btn" aria-haspopup="dialog" aria-label="Archive"></button>
                 </div>
                 <div class="reminder-body">
                     <div class="cube-wrap"><div class="reminder-cube hidden"></div><svg class="cube-timer hidden" aria-hidden="true"><line x1="0" y1="1.5" x2="100%" y2="1.5" pathLength="1"/></svg></div>
-                    <ul class="reminder-list"></ul>
                     <p class="reminder-none text-sm text-slate-600">No reminders.</p>
-                    <div id="cca-reminder-archive" class="reminder-archive hidden">
-                        <h3 class="mb-2 text-base font-bold text-slate-900">Archive</h3>
-                        <ul class="reminder-list"></ul>
-                        <p class="text-sm text-slate-600">Nothing archived.</p>
-                    </div>
                 </div>
             </div>
             <div id="cca-side">
@@ -4572,6 +4571,23 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 <button type="submit" class="class-btn class-btn-main">Save</button>
             </div>
         </form>
+    </div>
+
+    <!-- All the reminders, or the archive, opened from the reminder section -->
+    <div id="todo-modal" class="fixed inset-0 hidden items-center justify-center bg-slate-900/40 p-4" style="z-index: 55" role="dialog" aria-modal="true" aria-labelledby="todo-title">
+        <div id="todo-box" class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-h-full" style="max-width: 560px">
+            <div id="todo-head">
+                <h3 id="todo-title" tabindex="-1" class="text-xl font-bold leading-snug text-slate-900"></h3>
+                <button type="button" id="todo-new" class="reminder-new" aria-label="Add a reminder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                <button type="button" id="todo-close" aria-label="Close" class="shrink-0 p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="todo-body">
+                <ul class="reminder-list"></ul>
+                <p class="text-sm text-slate-600"></p>
+            </div>
+        </div>
     </div>
 
     <!-- Reminder on web: heading and text, with a calendar for the due date on the right -->
@@ -5097,7 +5113,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
         function cubeFace(r, at, total) {
             const [words, colour] = r.due ? daysLeft(r.due, toISODate(getToday()), r.also) : [];
             const day = r.due ? `${DAY_NAMES_FULL[parseISO(r.due).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(r.due))}` : 'No due date';
-            return `<button type="button" class="cube-face ${r.cca ? ccaFrom(r) : ''} ${r.also ? 'is-also' : ''}" data-cube aria-label="${escapeHtml(`${r.text}, ${r.due ? `${day}, ${words}` : day}. Show all ${total} reminder${total === 1 ? '' : 's'}`)}">
+            return `<button type="button" class="cube-face ${r.cca ? ccaFrom(r) : ''} ${r.also ? 'is-also' : ''}" data-cube aria-haspopup="dialog" aria-label="${escapeHtml(`${r.text}, ${r.due ? `${day}, ${words}` : day}. Show all ${total} reminder${total === 1 ? '' : 's'}`)}">
                 <span><span>${day}</span>${words ? `<i class="${colour}">${words}</i>` : ''}</span><strong><span>${r.cca ? ccaTag(r) : ''}${markDate(r.text, r.mark)}</span></strong>${r.note ? `<span class="cube-note">${richHtml(r.note)}</span>` : ''}${total > 1 || r.also ? `<small>${[r.also && `Due ${DAY_NAMES_FULL[parseISO(r.also).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(r.also))}`, total > 1 && `${at + 1} of ${total}`].filter(Boolean).join(' • ')}</small>` : ''}</button>`;
         }
 
@@ -5105,9 +5121,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
         function drawCube(box, list) {
             const el = box.querySelector('.reminder-cube');
             const cube = cubes[box.id] = Object.assign(cubes[box.id] || {}, { list });
-            if (!list.length) box.dataset.reminders = 'cube';
             el.classList.toggle('hidden', !list.length);
-            box.querySelector('.cube-back').classList.toggle('hidden', !list.length);
             if (list.length < 2) stopTimer(box);
             // Room for the longest text, from two lines up to four
             const lines = r => (r.note || '').split('\n').reduce((n, line) => n + Math.max(1, Math.ceil(line.length / (box.offsetWidth < 340 ? 32 : 42))), 0);
@@ -5165,50 +5179,39 @@ html.dark #tt-drive-time { color-scheme: dark; }
             return true;
         }
 
-        // The list drops down from where the cube was, one row after another (whatever the computer's animation setting, like the roll)
-        function dropList(list, from) {
-            const ease = 'cubic-bezier(.22, .8, .3, 1)';
-            list.animate([{ height: `${from}px`, overflow: 'hidden' }, { height: `${list.offsetHeight}px`, overflow: 'hidden' }], { duration: 480, easing: ease });
-            [...list.children].forEach((row, i) => row.animate([{ opacity: 0, transform: 'translateY(-28px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: Math.min(i, 9) * 55, easing: ease, fill: 'backwards' }));
+        // ---- All the reminders in a pop-up, opened by clicking the cube; the corner of the section opens the archive in the same way ----
+        let todoFrom = null; // { id of the section, archive } while open
+        const todoHtml = {}; // what each section's pop-up holds, as [current, archived]
+        function drawTodo() {
+            if (!todoFrom) return;
+            const { id, archive } = todoFrom, box = document.getElementById('todo-box'), list = box.querySelector('.reminder-list'), html = todoHtml[id][archive ? 1 : 0], none = box.querySelector('p');
+            document.getElementById('todo-title').textContent = archive ? 'Archive' : 'Reminder/To-do';
+            document.getElementById('todo-new').classList.toggle('hidden', archive);
+            box.classList.toggle('is-cca', id !== 'reminders');
+            list.classList.toggle('reminder-archived', archive);
+            if (list.dataset.html !== html) { list.dataset.html = html; list.innerHTML = html; }
+            none.textContent = html ? '' : archive ? 'Nothing archived.' : 'No reminders.';
         }
-
-        // And folds back up the same way, the last row first, to the height of the cube
-        function foldList(list, to) {
-            const ease = 'cubic-bezier(.5, 0, .7, .4)', rows = [...list.children], area = list.parentElement.getBoundingClientRect();
-            // Only the rows in view take turns; any out of sight go at once
-            const seen = rows.map((row, i) => [row.getBoundingClientRect(), i]).filter(([b]) => b.bottom > Math.max(0, area.top) && b.top < Math.min(innerHeight, area.bottom)).map(([, i]) => i);
-            const first = seen[0] || 0, last = Math.min(seen.at(-1) || 0, first + 9);
-            const moves = rows.map((row, i) => row.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-28px)' }], { duration: 240, delay: Math.min(last - first, Math.max(0, last - i)) * 30, easing: ease, fill: 'both' }));
-            const long = 240 + (last - first) * 30;
-            moves.push(list.animate([{ height: `${list.offsetHeight}px`, overflow: 'hidden' }, { height: `${to}px`, overflow: 'hidden' }], { duration: long, easing: 'ease-in-out', fill: 'both' }));
-            return Promise.allSettled(moves.map(m => m.finished)).then(() => moves.forEach(m => m.cancel()));
+        function openTodo(id, archive) {
+            todoFrom = { id, archive };
+            drawTodo();
+            document.getElementById('todo-body').scrollTop = 0;
+            document.getElementById('todo-modal').classList.replace('hidden', 'flex');
+            document.getElementById('todo-title').focus({ preventScroll: true });
         }
-
+        function closeTodo() {
+            const { id, archive } = todoFrom, box = document.getElementById(id);
+            todoFrom = null;
+            document.getElementById('todo-modal').classList.replace('flex', 'hidden');
+            // Back to the corner button; not to the cube, which stands still while it is focused
+            if (archive) box.querySelector('.reminder-archive-btn').focus({ preventScroll: true });
+            else box.querySelector('.reminder-new').focus({ preventScroll: true });
+        }
         document.addEventListener('click', e => {
-            const face = e.target.closest('[data-cube]'), back = e.target.closest('[data-cube-back]');
-            if (!face && !back) return;
-            const box = e.target.closest('[data-reminders]'), cube = box.querySelector('.reminder-cube'), list = box.querySelector('.reminder-list');
-            if (face) {
-                const from = cube.offsetHeight;
-                box.dataset.reminders = 'list';
-                dropList(list, from);
-                list.querySelector('[data-open]').focus({ preventScroll: true });
-                return;
-            }
-            if (box.dataset.folding) return;
-            const showCube = () => {
-                delete box.dataset.folding;
-                box.dataset.reminders = 'cube';
-                drawReminders();
-                if (!cubes[box.id].list.length) return;
-                if (cubes[box.id].list.length > 1 && !cubes[box.id].rolling) startTimer(box);
-                if (!cube.offsetWidth) return; // the archive was opened meanwhile
-                cube.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
-                if (!document.querySelector('[role="dialog"].flex')) box.querySelector('.cube-face').focus({ preventScroll: true });
-            };
-            if (!list.offsetWidth) { showCube(); return; }
-            box.dataset.folding = '1';
-            foldList(list, 76 + 18 * (parseFloat(cube.style.getPropertyValue('--lines')) || 2)).then(showCube);
+            const face = e.target.closest('[data-cube]'), corner = e.target.closest('.reminder-archive-btn');
+            if (face || corner) openTodo((face || corner).closest('[data-reminders]').id, !!corner);
+            else if (e.target.closest('#todo-close')) closeTodo();
+            else if (e.target.closest('#todo-new')) openReminder(null, todoFrom.id === 'reminders' ? false : ccaArea === 'strat' ? 'strat' : true);
         });
 
         // The current list under its due dates, soonest first, each with the days left; those without a due date come last
@@ -5225,9 +5228,6 @@ html.dark #tt-drive-time { color-scheme: dark; }
         function drawReminders() {
             const today = toISODate(getToday());
             const sorted = [...reminders].sort((a, b) => (a.due || a.end || '9').localeCompare(b.due || b.end || '9'));
-            const fill = (ul, html) => {
-                if (ul.dataset.html !== html) { ul.dataset.html = html; ul.innerHTML = html; }
-            };
             const gone = r => (r.done && r.doneOn) || r.end || '';
             // CCA keeps its own list; the main page shows CCA reminders too
             const of = r => (r.cca === 'strat' ? 'strat' : r.cca ? 'cca' : ''); // whose list it is
@@ -5236,14 +5236,12 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 const mine = sorted.filter(r => of(r) === cca);
                 const current = sorted.filter(r => (of(r) === cca || !cca) && !isArchived(r, today));
                 const shown = byDate(current, today);
-                fill(box.querySelector('.reminder-list'), reminderGroups(shown, today));
                 drawCube(box, [...shown].sort((a, b) => (a.due || '9').localeCompare(b.due || '9')));
                 box.querySelector('.reminder-none').classList.toggle('hidden', !!current.length);
                 const old = mine.filter(r => isArchived(r, today)).sort((a, b) => gone(b).localeCompare(gone(a)));
-                const archive = box.querySelector('.reminder-archive');
-                archive.querySelector('p').classList.toggle('hidden', !!old.length);
-                fill(archive.querySelector('ul'), old.map(r => reminderRow(r)).join(''));
+                todoHtml[id] = [reminderGroups(shown, today), old.map(r => reminderRow(r)).join('')];
             });
+            drawTodo();
         }
 
         document.addEventListener('click', e => {
@@ -5266,7 +5264,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 const nextId = next && next.dataset.key;
                 const move = () => {
                     drawReminders();
-                    (list.querySelector(`[data-key="${nextId}"]`) || list.closest('#reminders, #cca-reminders').querySelector('.reminder-archive-btn')).focus({ preventScroll: true });
+                    (list.querySelector(`[data-key="${nextId}"]`) || document.getElementById('todo-title')).focus({ preventScroll: true });
                 };
                 if (matchMedia('(prefers-reduced-motion: reduce)').matches) move();
                 else row.animate([{}, { opacity: 1, offset: .45 }, { opacity: 0, transform: 'translateX(24px)' }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished.then(move);
@@ -5347,13 +5345,6 @@ html.dark #tt-drive-time { color-scheme: dark; }
         }
 
         function setUpReminderPopup() {
-            document.querySelectorAll('.reminder-archive-btn').forEach(btn => {
-                btn.onclick = () => {
-                    const open = btn.getAttribute('aria-expanded') !== 'true';
-                    btn.setAttribute('aria-expanded', String(open));
-                    document.getElementById(btn.getAttribute('aria-controls')).classList.toggle('hidden', !open);
-                };
-            });
             const input = remEl('input');
             input.oninput = readReminder;
             input.onkeydown = e => {
@@ -8568,6 +8559,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             else if (activeDue) closeDue();
             else if (activeReflection) closeReflection();
             else if (activeClassSessionKey) closeClassModal();
+            else if (todoFrom) closeTodo();
         });
 
         // ---- During a lesson: its plan opens by itself, once; after it is closed, the Current Lesson button brings it back ----
@@ -8731,7 +8723,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
         // On web, clicking outside a pop-up closes it, as its × does. A drag that starts inside, such as selecting text, does not
         let pressedOn = null;
         document.addEventListener('mousedown', e => { pressedOn = e.target; });
-        Object.entries({ 'class-modal': closeClassModal, 'due-modal': closeDue, 'reflect-modal': closeReflection, 'cca-modal': closeCca, 'note-modal': closeNote }).forEach(([id, close]) => {
+        Object.entries({ 'class-modal': closeClassModal, 'due-modal': closeDue, 'reflect-modal': closeReflection, 'cca-modal': closeCca, 'note-modal': closeNote, 'todo-modal': closeTodo }).forEach(([id, close]) => {
             document.getElementById(id).addEventListener('click', e => { if (autoSaves() && e.target.id === id && pressedOn === e.target) close(); });
         });
 
@@ -10195,7 +10187,7 @@ window.addEventListener('load', showSow);
 
         // Show another device's changes, once nothing is being typed here
         function refresh() {
-            const busy = document.querySelector('[role="dialog"].flex') || ((/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName) || (document.activeElement || {}).isContentEditable) && document.hasFocus());
+            const busy = document.querySelector('[role="dialog"].flex:not(#todo-modal)') || ((/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName) || (document.activeElement || {}).isContentEditable) && document.hasFocus());
             if (busy) { stale = true; setTimeout(refresh, 1500); return; }
             window.ttRefresh();
             stale = false;
