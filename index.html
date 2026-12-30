@@ -164,15 +164,20 @@
             line-height: 1.3;
             color: var(--dark);
         }
-        .tucked { display: block; width: 100%; min-height: 26px; margin-top: 4px; border: 1.5px solid #b45309; border-radius: 9px; padding: 2px 6px; overflow: hidden; background: #fef3c7; color: #451a03; font-size: 12px; line-height: 1.3; text-align: center; white-space: nowrap; text-overflow: ellipsis; }
-        .tucked:hover { background: #fde68a; }
-        .has-tucked > :first-child { height: auto; }
-        body.mobile-view-mode .tucked { flex: none; min-height: 32px; margin-top: 3px; font-size: 13px; }
-        body.mobile-view-mode #timetable-body td.has-tucked { display: flex !important; flex-direction: column; align-items: stretch; }
-        body.mobile-view-mode #timetable-body td.has-tucked > :first-child { flex: 1 1 0; min-height: 0 !important; width: 100%; padding-top: 0; padding-bottom: 0; overflow: hidden; }
-        html.dark .tucked, html.dark .tucked b { color: #fef3c7 !important; }
-        html.dark .tucked { border-color: #fbbf24 !important; background: #422006 !important; }
-        html.dark .tucked:hover { background: #57300b !important; }
+        /* Overlapping entries: full blocks, one under another */
+        .stacked { position: relative; z-index: 1; display: block; margin-top: 5px; border-radius: 10px; }
+        body:not(.mobile-view-mode) .stacked { margin-left: var(--left); width: var(--wide); }
+        body:not(.mobile-view-mode) #timetable-body td.has-stacked > :first-child { height: auto; min-height: 78px; }
+        body:not(.mobile-view-mode) #timetable-body .stacked > div { height: auto; min-height: 78px; }
+        .stacked:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }
+        body.mobile-view-mode #timetable-table #timetable-body td.has-stacked { display: flex; flex-direction: column; height: calc(var(--tall) * var(--slot)); }
+        body.mobile-view-mode #timetable-table td.has-stacked > :first-child { flex: var(--own) 1 0; height: auto; }
+        body.mobile-view-mode .stacked { flex: var(--tall) 1 0; min-height: 0; width: 100%; text-align: left; }
+        body.mobile-view-mode #timetable-table .stacked > div { height: 100%; min-height: 0; }
+        /* A half-hour block on the phone: the title on up to two lines, then the place and time side by side */
+        body.mobile-view-mode #timetable-body .folder-narrow .folder-body { flex-flow: row wrap; align-content: center; justify-content: flex-start; gap: 0 8px; font-size: 11px; line-height: 1.1; }
+        body.mobile-view-mode #timetable-body .folder-narrow strong { flex: 0 0 100%; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 13px; line-height: 1.08; }
+        body.mobile-view-mode .stacked > .rounded-2xl { flex-flow: row wrap; align-content: center; justify-content: flex-start; column-gap: 8px; overflow: hidden; border-radius: 12px; padding: 2px 12px; }
         body.mobile-view-mode .folder-narrow .folder-body time { display: block !important; }
         body:not(.mobile-view-mode) .folder[style] { margin-left: calc(var(--from) * 100%); width: calc((1 - var(--from) - var(--to)) * 100%); }
         .folder-tab {
@@ -2031,10 +2036,6 @@ html.dark:where(.warm) #timetable-table td.washing > .wash-cover { background: #
 html.dark .relief-card { border-color: transparent
 }
 html.dark .folder { color: var(--dark)
-}
-html.dark .tucked { border-color: #b45309; border-radius: 9px; background: #574d24; color: #f9cfb9
-}
-html.dark .tucked:hover { background: #88762f
 }
 html.dark .folder-tab { border-radius: 8px 8px 0 0; background: var(--dark); color: #ffffff
 }
@@ -6257,30 +6258,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                             td.classList.add('cursor-pointer');
                             td.onclick = () => openSlotModal(DAY_NAMES[dayIdx], dayDate, { ...slot, key: entry.key }, week, lessonDay);
                         }
-                        if (entry.kind !== 'relief') {
-                            const where = [entry.className, entry.room].filter(Boolean).join(' • ');
-                            td.innerHTML = `
-                                <div class="folder folder-${entry.kind} ${entry.span === 1 || (folderEdges(entry) && entry.to - entry.from < 40) ? 'folder-narrow' : ''}"${folderEdges(entry)}>
-                                    <span class="folder-tab">${{ meeting: 'Meeting', others: 'Others', event: 'Event' }[entry.kind]}</span>
-                                    <div class="folder-body">
-                                        <strong>${escapeHtml(entry.subject)}</strong>
-                                        ${where ? `<span>${escapeHtml(where)}</span>` : ''}
-                                        ${entry.kind === 'event' && entry.details && entry.span > 2 ? `<span class="folder-info">${richHtml(entry.details)}</span>` : ''}
-                                        <time>${entry.timeLabel.replace(/\s/g, '')}</time>
-                                    </div>
-                                </div>
-                            `;
-                            tr.appendChild(td);
-                            return;
-                        }
-                        td.innerHTML = `
-                            <div class="w-full h-full min-h-[5.5rem] rounded-2xl border ${entry.colour.card} ${entry.colour.text} px-1.5 py-2 flex flex-col items-center justify-center text-center shadow-xs transition-all">
-                                <div class="max-w-full break-words text-[15px] font-bold ${entry.colour.text} leading-tight">${escapeHtml(entry.subject)}</div>
-                                ${entry.className ? `<div class="mt-0.5 text-[13px] font-semibold text-slate-800 leading-snug">${escapeHtml(entry.className)}</div>` : ''}
-                                ${entry.room ? `<div class="text-[11px] text-slate-700 leading-snug">${escapeHtml(entry.room)}</div>` : ''}
-                                ${entry.note ? `<div class="max-w-full break-words text-[11px] font-semibold text-slate-800 leading-snug">${richHtml(entry.note)}</div>` : ''}
-                            </div>
-                        `;
+                        td.innerHTML = slotBlock(entry, entry.span === 1 || (folderEdges(entry) && entry.to - entry.from < 40), folderEdges(entry));
                         tr.appendChild(td);
                         return;
                     }
@@ -6310,16 +6288,28 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     `;
                     tr.appendChild(td);
                 });
+                // One that overlaps a lesson or another entry has a full block of its own underneath, at its own times, and the day grows to fit
                 entries.filter(x => x.tucked).forEach(x => {
                     const cells = [...tr.cells].filter(c => c.dataset.p), td = cells.find(c => x.startPeriodNum >= Number(c.dataset.p) && x.startPeriodNum < Number(c.dataset.p) + c.colSpan) || cells[cells.length - 1];
+                    const start = 450 + 30 * Number(td.dataset.p), long = Math.max(30, x.to - x.from), after = cells.slice(cells.indexOf(td) + 1);
+                    let room = 30 * td.colSpan; // it may run on over the empty half hours that follow
+                    for (const c of after) { if (c.querySelector('.folder, .rounded-2xl')) break; room += 30 * c.colSpan; }
+                    const wide = Math.min(long, room), left = Math.max(0, Math.min(x.from - start, room - wide)), part = m => `${m / 30 / td.colSpan * 100}%`;
                     const b = document.createElement('button');
                     b.type = 'button';
-                    b.className = 'tucked';
-                    b.innerHTML = `<b>${x.timeLabel.replace(/\s/g, '')}</b> ${escapeHtml(x.subject)}`;
+                    b.className = 'stacked';
+                    b.style.cssText = `--left: ${part(left)}; --wide: ${part(wide)}; --tall: ${long / 30}`;
+                    b.innerHTML = slotBlock(x, wide < 40);
                     b.title = [x.subject, x.room, x.timeLabel].filter(Boolean).join(', ');
                     b.onclick = e => { e.stopPropagation(); openSlotModal(DAY_NAMES[dayIdx], dayDate, { periodNum: x.startPeriodNum, key: x.key }, week, lessonDay); };
-                    td.classList.add('has-tucked');
+                    td.classList.add('has-stacked');
                     td.appendChild(b);
+                    // On the phone the half hours of that box grow by as much, so the times beside it still line up
+                    const tall = (Number(td.dataset.tall) || td.colSpan) + long / 30;
+                    td.dataset.tall = tall;
+                    td.style.setProperty('--tall', tall);
+                    td.style.setProperty('--own', td.colSpan);
+                    for (let q = 0; q < td.colSpan; q++) { const line = rail.querySelector(`[data-rail="${Number(td.dataset.p) + q}"]`); if (line) line.style.height = `calc(${tall / td.colSpan} * var(--slot))`; }
                 });
                 if (hasLessons(week) && !kind) addRecess(tr, lessonDay);
                 [...tr.cells].forEach(c => { if (c.dataset.label) c.dataset.start = c.dataset.label.slice(0, 5); }); // used to tell the assembly cell apart
@@ -7792,6 +7782,26 @@ html.dark #tt-drive-time { color-scheme: dark; }
         // Start and end in minutes; relief lessons and older entries go by the period
         const slotTimes = (p, e) => [e.from || 450 + 30 * p, e.to || 450 + 30 * (p + (e.span || 1))];
         const slotPeriod = from => Math.max(1, Math.min(24, Math.floor((from - 450) / 30)));
+        // A meeting, event, relief lesson or other entry, as drawn in the timetable
+        function slotBlock(entry, narrow, edges = '') {
+            const where = [entry.className, entry.room].filter(Boolean).join(' • ');
+            return entry.kind !== 'relief' ? `
+                                <div class="folder folder-${entry.kind} ${narrow ? 'folder-narrow' : ''}"${edges}>
+                                    <span class="folder-tab">${{ meeting: 'Meeting', others: 'Others', event: 'Event' }[entry.kind]}</span>
+                                    <div class="folder-body">
+                                        <strong>${escapeHtml(entry.subject)}</strong>
+                                        ${where ? `<span>${escapeHtml(where)}</span>` : ''}
+                                        ${entry.kind === 'event' && entry.details && entry.span > 2 ? `<span class="folder-info">${richHtml(entry.details)}</span>` : ''}
+                                        <time>${entry.timeLabel.replace(/\s/g, '')}</time>
+                                    </div>
+                                </div>` : `
+                            <div class="w-full h-full min-h-[5.5rem] rounded-2xl border ${entry.colour.card} ${entry.colour.text} px-1.5 py-2 flex flex-col items-center justify-center text-center shadow-xs transition-all">
+                                <div class="max-w-full break-words text-[15px] font-bold ${entry.colour.text} leading-tight">${escapeHtml(entry.subject)}</div>
+                                ${entry.className ? `<div class="mt-0.5 text-[13px] font-semibold text-slate-800 leading-snug">${escapeHtml(entry.className)}</div>` : ''}
+                                ${entry.room ? `<div class="text-[11px] text-slate-700 leading-snug">${escapeHtml(entry.room)}</div>` : ''}
+                                ${entry.note ? `<div class="max-w-full break-words text-[11px] font-semibold text-slate-800 leading-snug">${richHtml(entry.note)}</div>` : ''}
+                            </div>`;
+        }
         // Where a box starts and ends inside its half hours, when it is long enough to show it
         function folderEdges(x) {
             if (!x.from || x.span < 2) return '';
