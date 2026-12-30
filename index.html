@@ -3875,6 +3875,20 @@ html.dark #links-list li { border-color: #47505d; background: #2b3037; } html.da
 html.dark #links-list button svg { color: #c0ccd9; } html.dark #links-list button:hover { background: #3a424d; }
 html.dark #links-form:not([hidden]) { border-color: #434a53; } html.dark #links-form label { color: #dee4eb; } html.dark #links-form input { border-color: #5b6470; background: #1e2228; color: #dee4eb; } html.dark #links-form > p { color: #fca5a5; }
 </style>
+<style id="sort-style">
+button.grip { flex: none; display: grid; place-items: center; width: 34px; min-height: 40px; border-radius: 10px; padding: 0; color: #64748b; cursor: grab; touch-action: none; }
+button.grip:hover { background: rgba(15, 23, 42, .08); color: #0f172a; }
+button.grip:focus-visible { outline: 2px solid #2258b4; outline-offset: -2px; }
+.grip svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; pointer-events: none; }
+#links-list .grip svg { width: 20px; height: 20px; color: inherit; }
+.log-item > .grip { order: -1; align-self: stretch; }
+.log-item > .log-due { order: 1; }
+.is-sorting > * { transition: transform .16s; }
+.is-sorting > .is-dragged { position: relative; z-index: 5; transition: none; box-shadow: 0 8px 22px rgba(15, 23, 42, .28); }
+.is-sorting, .is-sorting * { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+body.mobile-view-mode button.grip { width: 42px; min-height: 44px; }
+html.dark button.grip { color: #a5b0c2; } html.dark button.grip:hover { background: rgba(255, 255, 255, .1); color: #f1f5f9; }
+</style>
 <style id="undo-style">
 #undo-say { position: fixed; left: 50%; bottom: 24px; z-index: 90; max-width: calc(100vw - 32px); transform: translate(-50%, 12px); border-radius: 12px; background: #0f172a; padding: 11px 18px; color: #ffffff; font-size: 15px; font-weight: 600; box-shadow: 0 8px 24px rgba(15, 23, 42, .3); opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; }
 #undo-say.on { opacity: 1; transform: translate(-50%, 0); }
@@ -4601,7 +4615,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     <div><button type="button" id="links-delete" class="class-btn text-red-700">Delete</button><button type="button" id="links-cancel" class="class-btn">Cancel</button><button type="submit" class="class-btn class-btn-main">Save</button></div>
                 </form>
                 <div id="links-heads" aria-hidden="true"><span>Website</span><span>URL</span></div>
-                <ul id="links-list"></ul>
+                <ul id="links-list" data-sort="links"></ul>
                 <p id="links-none" class="text-sm text-slate-600">No links yet.</p>
             </div>
         </div>
@@ -4618,7 +4632,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 </button>
             </div>
             <div id="todo-body" class="sheet-body">
-                <ul class="reminder-list"></ul>
+                <ul class="reminder-list" data-sort="reminders"></ul>
                 <p class="text-sm text-slate-600"></p>
             </div>
         </div>
@@ -5125,13 +5139,13 @@ html.dark #tt-drive-time { color-scheme: dark; }
 
         const ccaFrom = r => (r.cca === 'strat' ? 'from-cca from-strat' : 'from-cca');
         const ccaTag = r => `<span class="cca-tag">${r.cca === 'strat' ? 'Strat Comm' : 'CCA'}</span>`;
-        function reminderRow(r, grouped) {
+        function reminderRow(r, grouped, movable) {
             const day = iso => `${DAY_NAMES_FULL[parseISO(iso).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(iso))}`;
             const when = (r.due && !grouped ? `<b>Due ${day(r.due)}</b>` : grouped && r.also ? `<b>Due ${day(r.also)}</b>` : '') + (r.done ? `<span>${r.doneOn ? `Done ${day(r.doneOn)}` : 'Done'}</span>` : '');
             return `
-                <li class="${r.done ? 'is-done' : ''} ${r.cca && grouped ? ccaFrom(r) : ''}">
+                <li data-id="${r.id}" class="${r.done ? 'is-done' : ''} ${r.cca && grouped ? ccaFrom(r) : ''}">
                     <button type="button" class="reminder-tick" data-done="${r.id}" data-key="${r.key || r.id}" ${grouped && r.dates ? `data-date="${r.due}"` : ''} aria-pressed="${!!r.done}" aria-label="Done: ${escapeHtml(r.text)}"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></button>
-                    <button type="button" class="reminder-text" data-open="${r.id}" aria-haspopup="dialog"><span class="reminder-words">${r.cca && grouped ? ccaTag(r) : ''}${markDate(r.text, r.mark)}</span>${r.note ? `<span class="reminder-note">${richHtml(r.note)}</span>` : ''}${when ? `<small>${when}</small>` : ''}</button>
+                    <button type="button" class="reminder-text" data-open="${r.id}" aria-haspopup="dialog"><span class="reminder-words">${r.cca && grouped ? ccaTag(r) : ''}${markDate(r.text, r.mark)}</span>${r.note ? `<span class="reminder-note">${richHtml(r.note)}</span>` : ''}${when ? `<small>${when}</small>` : ''}</button>${movable ? grip(r.text) : ''}
                 </li>`;
         }
 
@@ -5249,13 +5263,15 @@ html.dark #tt-drive-time { color-scheme: dark; }
         });
 
         // The current list under its due dates, soonest first, each with the days left; those without a due date come last
+        const inMyOrder = (a, b) => reminders.findIndex(r => r.id === a.id) - reminders.findIndex(r => r.id === b.id); // within a day
         function reminderGroups(list, today) {
             const day = iso => `${DAY_NAMES_FULL[parseISO(iso).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(iso))}`;
             const days = [...new Set(list.map(r => r.due || ''))].sort((a, b) => (a || '9').localeCompare(b || '9'));
             return days.map(due => {
                 const [words, colour] = due ? daysLeft(due, today, list.every(r => (r.due || '') !== due || r.also)) : [];
                 const head = due ? `<li class="reminder-day ${colour}">${day(due)} <span>${words}</span></li>` : '<li class="reminder-day">No due date</li>';
-                return head + list.filter(r => (r.due || '') === due).map(r => reminderRow(r, true)).join('');
+                const own = list.filter(r => (r.due || '') === due).sort(inMyOrder);
+                return head + own.map(r => reminderRow(r, true, own.length > 1)).join('');
             }).join('');
         }
 
@@ -5270,7 +5286,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 const mine = sorted.filter(r => of(r) === cca);
                 const current = sorted.filter(r => (of(r) === cca || !cca) && !isArchived(r, today));
                 const shown = byDate(current, today);
-                drawCube(box, [...shown].sort((a, b) => (a.due || '9').localeCompare(b.due || '9')));
+                drawCube(box, [...shown].sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || inMyOrder(a, b)));
                 box.querySelector('.reminder-none').classList.toggle('hidden', !!current.length);
                 const old = mine.filter(r => isArchived(r, today)).sort((a, b) => gone(b).localeCompare(gone(a)));
                 todoHtml[id] = [reminderGroups(shown, today), old.map(r => reminderRow(r)).join('')];
@@ -6862,7 +6878,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
         }
         function drawLinks() {
             const list = readLinks().filter(x => webAddress(String(x.url || '')));
-            linkEl('list').innerHTML = list.map(x => `<li><a href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer"><span><i data-lucide="${/^[a-z-]+$/.test(x.icon || '') ? x.icon : 'globe'}" aria-hidden="true"></i><span>${escapeHtml(x.name)}</span></span><span>${escapeHtml(x.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</span></a><button type="button" data-link="${escapeHtml(x.id)}" aria-label="Edit ${escapeHtml(x.name)}" title="Edit"><i data-lucide="pencil" aria-hidden="true"></i></button></li>`).join('');
+            linkEl('list').innerHTML = list.map(x => `<li data-id="${escapeHtml(x.id)}"><a href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer"><span><i data-lucide="${/^[a-z-]+$/.test(x.icon || '') ? x.icon : 'globe'}" aria-hidden="true"></i><span>${escapeHtml(x.name)}</span></span><span>${escapeHtml(x.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</span></a><button type="button" data-link="${escapeHtml(x.id)}" aria-label="Edit ${escapeHtml(x.name)}" title="Edit"><i data-lucide="pencil" aria-hidden="true"></i></button>${list.length > 1 ? grip(x.name) : ''}</li>`).join('');
             linkEl('none').classList.toggle('hidden', !!list.length);
             linkEl('heads').classList.toggle('hidden', !list.length);
             lucide.createIcons();
@@ -6881,9 +6897,9 @@ html.dark #tt-drive-time { color-scheme: dark; }
             linkEl('form').scrollIntoView({ block: 'nearest' });
         }
         function shutLinkForm() { linkNow = null; linkEl('form').hidden = true; }
-        function saveLinks(list) {
+        function saveLinks(list, moved) {
             try { localStorage.setItem(linkKey(), JSON.stringify(list)); } catch (e) { linkEl('error').textContent = 'This could not be saved.'; return; }
-            shutLinkForm();
+            if (!moved) shutLinkForm(); // a link being typed stays while others are moved
             drawLinks();
         }
         function openLinks(area = '') {
@@ -6933,6 +6949,92 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 linkEl('new').focus();
             };
         });
+
+        // ---- Lists in an order of your own: drag the grip, or focus it and press the up and down arrows ----
+        function grip(text) { return `<button type="button" class="grip" aria-label="Move ${escapeHtml(plainText(text))}: drag, or press the up and down arrows" title="Drag to reorder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg></button>`; }
+        const inOrder = (list, from, to) => { const out = list.slice(); out.splice(to, 0, ...out.splice(from, 1)); return out; };
+        // For each kind of list: puts the item at one place in another
+        const SORTS = {
+            links: (from, to, items) => {
+                const ids = inOrder(items.map(li => li.dataset.id), from, to), list = readLinks();
+                saveLinks([...ids.map(id => list.find(x => x.id === id)), ...list.filter(x => !ids.includes(x.id))], true);
+            },
+            log: (from, to, items, list) => {
+                const kind = list.dataset.kind;
+                logs[kind] = inOrder(logs[kind], from, to);
+                if (kind === 'hw') { hwDue = inOrder(logs.hw.map((t, i) => hwDue[i] || ''), from, to); hwQs = inOrder(logs.hw.map((t, i) => hwQs[i] || ''), from, to); }
+                renderLog(kind);
+            },
+            // Reminders stay under their due dates; those of one day swap places among themselves
+            reminders: (from, to, items) => {
+                const ids = inOrder(items.map(li => li.dataset.id), from, to), spots = reminders.map((x, i) => (ids.includes(x.id) ? i : -1)).filter(i => i >= 0), next = reminders.slice();
+                spots.forEach((spot, i) => { next[spot] = reminders.find(x => x.id === ids[i]); });
+                reminders = next;
+                storeReminders();
+                drawReminders();
+            }
+        };
+        (function () {
+            const listOf = item => item.closest('[data-sort]');
+            // The items it can change places with: its neighbours in the list, up to a heading
+            const run = item => {
+                const out = [item], ok = el => el && el.querySelector(':scope > .grip');
+                for (let el = item.previousElementSibling; ok(el); el = el.previousElementSibling) out.unshift(el);
+                for (let el = item.nextElementSibling; ok(el); el = el.nextElementSibling) out.push(el);
+                return out;
+            };
+            function move(item, to, focus) {
+                const list = listOf(item), items = run(item), from = items.indexOf(item), first = [...list.children].indexOf(items[0]);
+                if (to < 0 || to >= items.length || to === from) return;
+                SORTS[list.dataset.sort](from, to, items, list);
+                if (focus) { const now = list.children[first + to]; if (now) { now.querySelector('.grip').focus(); now.scrollIntoView({ block: 'nearest' }); } }
+            }
+            document.addEventListener('keydown', e => {
+                const g = e.target.closest && e.target.closest('.grip'), step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+                if (!g || !step) return;
+                e.preventDefault();
+                const item = g.parentElement;
+                move(item, run(item).indexOf(item) + step, true);
+            });
+            document.addEventListener('pointerdown', e => {
+                const g = e.target.closest && e.target.closest('.grip');
+                if (!g || e.button) return;
+                e.preventDefault();
+                const item = g.parentElement, list = listOf(item), items = run(item), from = items.indexOf(item);
+                const zoom = item.getBoundingClientRect().width / item.offsetWidth || 1, gap = items[1] ? items[1].offsetTop - items[0].offsetTop - items[0].offsetHeight : 0;
+                const tops = items.map(x => x.offsetTop), tall = items.map(x => x.offsetHeight);
+                let pane = list; // what scrolls when the pointer nears its edge
+                while (pane && !(pane.scrollHeight > pane.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(pane).overflowY))) pane = pane.parentElement;
+                const start = e.clientY, scrolled = pane ? pane.scrollTop : 0;
+                let y = start, to = from, timer = 0;
+                g.setPointerCapture(e.pointerId);
+                item.classList.add('is-dragged');
+                list.classList.add('is-sorting');
+                const place = () => {
+                    const least = tops[0] - tops[from], most = tops[items.length - 1] + tall[items.length - 1] - tops[from] - tall[from];
+                    const by = Math.max(least, Math.min(most, (y - start) / zoom + (pane ? pane.scrollTop - scrolled : 0))), mid = tops[from] + by + tall[from] / 2;
+                    to = items.filter((x, i) => i !== from && (i < from ? tops[i] + tall[i] / 2 < mid : tops[i] + tall[i] / 2 <= mid)).length;
+                    item.style.transform = `translateY(${by}px)`;
+                    items.forEach((x, i) => { if (i !== from) x.style.transform = i > from && i <= to ? `translateY(${-(tall[from] + gap)}px)` : i < from && i >= to ? `translateY(${tall[from] + gap}px)` : ''; });
+                };
+                const onMove = ev => { y = ev.clientY; place(); };
+                if (pane) timer = setInterval(() => {
+                    const b = pane.getBoundingClientRect(), by = y < Math.max(b.top, 0) + 36 ? -9 : y > Math.min(b.bottom, innerHeight) - 36 ? 9 : 0, was = pane.scrollTop;
+                    if (by && Math.abs(y - start) > 6) { pane.scrollTop += by; if (pane.scrollTop !== was) place(); }
+                }, 16);
+                const end = ev => {
+                    clearInterval(timer);
+                    g.removeEventListener('pointermove', onMove);
+                    ['pointerup', 'pointercancel'].forEach(k => g.removeEventListener(k, end));
+                    items.forEach(x => { x.style.transform = ''; });
+                    item.classList.remove('is-dragged');
+                    list.classList.remove('is-sorting');
+                    if (ev.type === 'pointerup' && item.isConnected) move(item, to);
+                };
+                g.addEventListener('pointermove', onMove);
+                ['pointerup', 'pointercancel'].forEach(k => g.addEventListener(k, end));
+            });
+        })();
 
         // ---- Ctrl+Z takes back the last change saved on this page, and Ctrl+Y (or Ctrl+Shift+Z) puts it back ----
         // In a text box they work on the typing first, as usual. Changes from other devices are never taken back
@@ -8214,6 +8316,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
 
         function renderLog(kind) {
             const list = document.getElementById(`class-input-${kind}-list`);
+            Object.assign(list.dataset, { sort: 'log', kind });
             const dueRow = (t, i) => kind !== 'hw' ? '' : `
                     <div class="log-due">
                         <span>Due date:</span>
@@ -8222,7 +8325,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             list.innerHTML = logs[kind].map((t, i) => `
                 <div class="log-item">
                     <button type="button" data-edit="${i}" aria-label="Change: ${escapeHtml(t)}">${kind === 'hw' ? `<b>${richHtml(t)}</b>${hwQs[i] ? `<span class="block">${richHtml(hwQs[i])}</span>` : ''}` : richHtml(t)}</button>
-                    <button type="button" data-remove="${i}" aria-label="Remove: ${escapeHtml(t)}">×</button>${dueRow(t, i)}
+                    <button type="button" data-remove="${i}" aria-label="Remove: ${escapeHtml(t)}">×</button>${logs[kind].length > 1 ? grip(t) : ''}${dueRow(t, i)}
                 </div>`).join('');
             list.querySelectorAll('[data-due]').forEach(b => { b.onclick = () => askDue(Number(b.dataset.due)); });
             list.querySelectorAll('[data-remove]').forEach(b => {
