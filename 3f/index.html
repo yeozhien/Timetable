@@ -40,7 +40,7 @@ button.card:hover{border-color:var(--main)}
 .card strong{display:block;font-size:17px;font-weight:700;line-height:1.3}
 .card small,.sub{display:block;margin-top:2px;color:var(--soft);font-size:14px}
 .sub{white-space:pre-line}
-.over{color:var(--outink);font-weight:700}
+.card .over{color:var(--outink);font-weight:700}
 .row{display:flex;align-items:center;gap:12px}.row>:first-child{flex:1}
 .bar{display:flex;height:8px;margin-top:10px;border-radius:9px;overflow:hidden;background:var(--none)}
 .bar i{display:block}.bar .s1{background:#2c9a57}.bar .s2{background:#e2a112}.bar .s3{background:#d2513f}
@@ -75,6 +75,23 @@ footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;color:v
 footer summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:700}
 footer form{max-width:340px}footer .btn{margin-top:10px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:5;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%);border-radius:12px;background:#12231d;padding:11px 18px;color:#fff;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+/* iPad: the homework on the left, the class on the right. A narrow window or a phone shows one at a time */
+@media(min-width:700px){
+.wrap{max-width:1180px;padding-inline:24px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 24px}header h1{margin-bottom:10px;font-size:28px}#when{flex:1;margin:0 0 13px;font-size:15px}
+nav{width:340px;margin-top:6px}nav button{min-height:52px;font-size:17px}
+main{padding-top:20px!important}
+.two{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:start}
+.side{position:sticky;top:0;max-height:100vh;max-height:100dvh;overflow:auto;margin:-20px -8px 0;padding:20px 8px}
+.pane{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:20px}
+.pane h2{font-size:26px}.pane #back{display:none}.pane .filter button[aria-pressed=true]{background:var(--main);color:var(--onmain)}
+.card[aria-current=true]{border-color:var(--main);box-shadow:inset 0 0 0 1.5px var(--main)}
+.mine{grid-template-columns:repeat(2,minmax(0,1fr))}
+#me{max-width:420px;margin-bottom:20px}
+form.box{max-width:420px}
+}
+@media(min-width:1000px){.two{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+.pane .who{columns:2;column-gap:0;column-rule:1px solid var(--line)}.pane .who li{break-inside:avoid;border-top:0;box-shadow:inset 0 -1px var(--line)}}
 @media(max-width:430px){.who.can li{flex-wrap:wrap;padding:8px 12px}.who.can .set{width:100%;padding-left:38px}.who.can .set button{flex:1}}
 </style>
 </head>
@@ -119,14 +136,18 @@ const due=t=>t.due?`Due ${day(t.due)}`:'No due date';
 const count=t=>students().reduce((n,s)=>{n[mark(s.id,t.id)]++;return n},[0,0,0,0]);
 const tag=(v,n)=>`<span class="tag s${v}">${n===undefined?'':n+' '}${n===undefined?STATE[v]:STATE[v].toLowerCase()}</span>`;
 
-function cards(list){return `<div class="list">${list.map(t=>{const n=count(t),all=students().length||1;return `<button type="button" class="card" data-task="${esc(t.id)}"><span class="row"><span><strong>${esc(t.title)}</strong><small>${due(t)}</small></span><span class="tag s${n[1]+n[2]===students().length?1:0}">${n[1]+n[2]}/${students().length}</span></span><span class="bar" aria-hidden="true">${[1,2,3].map(v=>`<i class="s${v}" style="width:${n[v]/all*100}%"></i>`).join('')}</span></button>`}).join('')}</div>`}
+// Side by side on an iPad, where one homework is always open
+const wide=matchMedia('(min-width:700px)');
+const split=()=>{const now=today();return [tasks().filter(t=>!t.due||t.due>=now).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),tasks().filter(t=>t.due&&t.due<now).sort((a,b)=>b.due.localeCompare(a.due))]};
+const shown=()=>wide.matches&&!tasks().some(t=>t.id===at)?(split().flat()[0]||{}).id:at;
+function cards(list){return `<div class="list">${list.map(t=>{const n=count(t),all=students().length||1;return `<button type="button" class="card" data-task="${esc(t.id)}" ${wide.matches&&t.id===shown()?'aria-current="true"':''}><span class="row"><span><strong>${esc(t.title)}</strong><small>${due(t)}</small></span><span class="tag s${n[1]+n[2]===students().length?1:0}">${n[1]+n[2]}/${students().length}</span></span><span class="bar" aria-hidden="true">${[1,2,3].map(v=>`<i class="s${v}" style="width:${n[v]/all*100}%"></i>`).join('')}</span></button>`}).join('')}</div>`}
 function home(){
-  const now=today(),next=tasks().filter(t=>!t.due||t.due>=now).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),past=tasks().filter(t=>t.due&&t.due<now).sort((a,b)=>b.due.localeCompare(a.due));
+  const [next,past]=split();
   if(!tasks().length)return '<p class="empty">No homework yet</p>';
   return (next.length?`<h3>Due today or later</h3>${cards(next)}`:'')+(past.length?`<h3>Past the due date</h3>${cards(past)}`:'');
 }
 function one(){
-  const t=tasks().find(x=>x.id===at);if(!t){at=null;return home()}
+  const t=tasks().find(x=>x.id===shown());if(!t){at=null;return home()}
   const n=count(t),can=data.edit,list=students().filter(s=>only==='all'||[0,3].includes(mark(s.id,t.id)));
   return `<button type="button" id="back">‹ All homework</button><h2 tabindex="-1">${esc(t.title)}</h2><p class="sub">${due(t)}${t.given?`, given ${day(t.given)}`:''}</p>${t.questions?`<p class="sub">${esc(t.questions)}</p>`:''}
   <div class="tags">${[1,2,3,0].filter(v=>n[v]||v===1).map(v=>tag(v,n[v])).join('')}</div>
@@ -138,16 +159,17 @@ function mine(){
   const me=students().find(s=>s.id===mem.me),now=today();
   const list=me?tasks().slice().sort((a,b)=>([1,2].includes(mark(me.id,a.id))-[1,2].includes(mark(me.id,b.id)))||(a.due||'9').localeCompare(b.due||'9')):[];
   return `<label for="me">Your name</label><select id="me"><option value="">Choose your name</option>${students().map(s=>`<option value="${esc(s.id)}" ${me===s?'selected':''}>${esc(s.no)}. ${esc(s.name)}</option>`).join('')}</select>
-  ${!me?'<p class="empty">Choose your name to see your own homework. This device remembers it.</p>':list.length?`<div class="list">${list.map(t=>{const v=mark(me.id,t.id),late=t.due&&t.due<now&&!(v===1||v===2);return `<div class="card row"><span><strong>${esc(t.title)}</strong><small class="${late?'over':''}">${due(t)}${late?' (overdue)':''}</small>${t.questions?`<span class="sub">${esc(t.questions)}</span>`:''}</span>${tag(v)}</div>`}).join('')}</div>`:'<p class="empty">No homework yet</p>'}`;
+  ${!me?'<p class="empty">Choose your name to see your own homework. This device remembers it.</p>':list.length?`<div class="list mine">${list.map(t=>{const v=mark(me.id,t.id),late=t.due&&t.due<now&&!(v===1||v===2);return `<div class="card row"><span><strong>${esc(t.title)}</strong><small class="${late?'over':''}">${due(t)}${late?' (overdue)':''}</small>${t.questions?`<span class="sub">${esc(t.questions)}</span>`:''}</span>${tag(v)}</div>`}).join('')}</div>`:'<p class="empty">No homework yet</p>'}`;
 }
 function draw(force){
   $('when').textContent=data.marked?`Last marked ${new Date(data.marked).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Singapore'})}`:'Nothing marked yet';
   $('editing').hidden=!data.edit;$('claim').hidden=data.edit;
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
-  const html=tab==='me'?mine():at?one():home();
+  const html=tab==='me'?mine():wide.matches&&tasks().length?`<div class="two"><div class="side">${home()}</div><section class="pane">${one()}</section></div>`:at?one():home();
   if(html===drawn&&!force)return;
-  const f=document.activeElement,key=f&&$('view').contains(f)&&(f.id?'#'+f.id:f.dataset.s?`[data-s="${f.dataset.s}"][data-v="${f.dataset.v}"]`:f.dataset.only?`[data-only=${f.dataset.only}]`:'');
-  drawn=html;$('view').innerHTML=html;
+  const f=document.activeElement,key=f&&$('view').contains(f)&&(f.id?'#'+f.id:f.dataset.s?`[data-s="${f.dataset.s}"][data-v="${f.dataset.v}"]`:f.dataset.only?`[data-only=${f.dataset.only}]`:f.dataset.task?`[data-task="${f.dataset.task}"]`:'');
+  const side=()=>$('view').querySelector('.side'),down=side()?side().scrollTop:0;
+  drawn=html;$('view').innerHTML=html;if(side())side().scrollTop=down;
   const back=key&&$('view').querySelector(key);if(back)back.focus({preventScroll:true});
 }
 let gone;const toast=w=>{$('toast').textContent=w;$('toast').hidden=false;clearTimeout(gone);gone=setTimeout(()=>{$('toast').hidden=true},4000)};
@@ -172,7 +194,7 @@ async function look(){
 let saves=0,line=Promise.resolve();
 // Shown at once, then saved; if it can't be saved it goes back to what was there
 function put(ids,v){
-  const task=at,undo=ids.map(s=>[s,mark(s,task)]);
+  const task=shown(),undo=ids.map(s=>[s,mark(s,task)]);
   const set=(s,x)=>{const m=data.marks[s]={...data.marks[s]};if(x)m[task]=x;else delete m[task]};
   ids.forEach(s=>set(s,v));saving++;saves++;draw();
   line=line.then(async()=>{
@@ -202,13 +224,14 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]')
 let from=0;
 $('view').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.task){from=scrollY;at=b.dataset.task;only='all';draw(true);scrollTo(0,0);$('view').querySelector('h2').focus({preventScroll:true});history.pushState({at},'')}
-  else if(b.id==='back')history.back();
+  if(b.dataset.task){at=b.dataset.task;only='all';if(wide.matches){draw(true);if(scrollY>$('view').offsetTop)scrollTo(0,0);return}from=scrollY;draw(true);scrollTo(0,0);$('view').querySelector('h2').focus({preventScroll:true});history.pushState({at},'')}
+  else if(b.id==='back'){if(history.state&&history.state.at)history.back();else{at=null;draw(true);scrollTo(0,0)}}
   else if(b.dataset.only){only=b.dataset.only;draw()}
-  else if(b.dataset.s){const v=+b.dataset.v;put([b.dataset.s],mark(b.dataset.s,at)===v?0:v)}
-  else if(b.id==='rest')put(students().filter(s=>!mark(s.id,at)).map(s=>s.id),1);
+  else if(b.dataset.s){const v=+b.dataset.v;put([b.dataset.s],mark(b.dataset.s,shown())===v?0:v)}
+  else if(b.id==='rest')put(students().filter(s=>!mark(s.id,shown())).map(s=>s.id),1);
 };
 $('view').onchange=e=>{if(e.target.id==='me'){keep({me:e.target.value||null});draw(true)}};
+wide.onchange=()=>{if(data)draw(true)};
 addEventListener('popstate',e=>{if(!data)return;const was=at;at=e.state&&e.state.at||null;draw(true);if(was&&!at)scrollTo(0,from)});
 
 // ---- As an app on the phone ----
