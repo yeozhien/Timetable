@@ -3910,11 +3910,9 @@ html.dark .lab-row > div > span, html.dark .lab-row.is-locked p.lab-none { color
 html.dark .lab-edit { color: #a8caf0; } html.dark .lab-edit:hover { background: #2c3745; }
 </style>
 <style id="rep-style">
-#rep-code { margin: 2px 0 0 !important; color: inherit !important; font-size: 34px !important; font-weight: 800; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
-#rep-new { margin-top: 10px; border-radius: 14px; background: #ecf7ef; padding: 6px 16px 16px; color: #0d4a26; } html.dark #rep-new { background: #17382a; color: #d3f0dc; }
 #rep-box .cl-btn { margin-right: 6px; } #rep-box [hidden] { display: none; }
 #rep-open { display: inline-flex; align-items: center; text-decoration: none; }
-#rep-box details { margin-top: 16px; border-top: 1px solid #cbd5e1; padding-top: 6px; } #rep-box summary { min-height: 40px; line-height: 40px; font-weight: 700; cursor: pointer; }
+#rep-ready { margin-top: 18px; border-top: 1px solid #cbd5e1; padding-top: 14px; } html.dark #rep-ready { border-color: #4a5059; } #rep-save { margin-top: 12px; }
 #rep-off { display: block; min-height: 44px; margin-top: 8px; color: #b91c1c; font-size: 15px; font-weight: 700; } html.dark #rep-off { color: #fca5a5; }
 </style>
 <style id="sort-style">
@@ -4147,15 +4145,13 @@ html.dark #tt-drive-time { color-scheme: dark; }
     <dialog id="rep-box" class="st-box" aria-labelledby="rep-title">
         <div class="st-top"><h2 id="rep-title" tabindex="-1"></h2><button type="button" id="rep-shut" aria-label="Close">&times;</button></div>
         <p id="rep-say" role="status"></p>
-        <div id="rep-new" hidden><p>Rep code, shown only now:</p><p id="rep-code"></p><button type="button" id="rep-copy" class="cl-btn main">Copy message for the rep</button></div>
         <div id="rep-on">
-            <button type="button" id="rep-make" class="cl-btn"></button>
-            <a id="rep-open" class="cl-btn" target="_blank" rel="noopener">Open the page</a>
-            <details id="rep-class"><summary>Let the class view it</summary>
-                <p id="rep-view"></p>
-                <form id="rep-form" autocomplete="off"><label for="rep-pass">Class passcode (6 to 12 numbers)</label><input id="rep-pass" inputmode="numeric" maxlength="12" autocomplete="off"><button class="cl-btn">Save passcode</button><button type="button" id="rep-link" class="cl-btn">Copy link</button><button type="button" id="rep-hide" class="cl-btn">Stop viewing</button></form>
-            </details>
-            <button type="button" id="rep-off">Turn off and delete the page</button>
+            <form id="rep-form" autocomplete="off">
+                <label for="rep-user">Username</label><input id="rep-user" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false">
+                <label for="rep-pass">Password (6 characters or more)</label><input id="rep-pass" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false">
+                <button class="cl-btn main" id="rep-save">Save log-in</button></form>
+            <div id="rep-ready"><button type="button" id="rep-link" class="cl-btn">Copy class link</button><a id="rep-open" class="cl-btn" target="_blank" rel="noopener">Open the page</a>
+                <button type="button" id="rep-off">Turn off and delete the page</button></div>
         </div>
     </dialog>
 
@@ -6621,8 +6617,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
             try { d = JSON.parse(localStorage.getItem('class-list:' + cls.title)) || {}; } catch (e) {}
             const today = toISODate(getToday());
             return { class: name, students: (d.students || []).map((s, i) => ({ id: s.id, name: s.name, no: i + 1 })), tasks: [
-                ...collectHomework().filter(x => x.cls.title === cls.title && x.iso <= today).map(x => ({ id: 'hw:' + hwKey(x), title: plainText(x.text), questions: plainText(x.questions), given: x.iso, due: x.due })),
-                ...(d.tasks || []).filter(t => t.added <= today).map(t => ({ id: t.id, title: t.title, questions: '', given: t.added, due: t.due || '' }))
+                ...collectHomework().filter(x => x.cls.title === cls.title && x.iso <= today).map(x => ({ id: 'hw:' + hwKey(x), title: plainText(x.text), given: x.iso, due: x.due })),
+                ...(d.tasks || []).filter(t => t.added <= today).map(t => ({ id: t.id, title: t.title, given: t.added, due: t.due || '' }))
             ] };
         }
         function clRead() {
@@ -10721,21 +10717,18 @@ window.addEventListener('load', showSow);
             repInfo = d;
             const rep = HW_SITES[repFor].rep.toLowerCase();
             $('rep-on').hidden = false;
-            $('rep-make').textContent = d.rep || d.waiting ? `Change the ${rep}` : `Create a code for the ${rep}`;
-            $('rep-make').classList.toggle('main', !d.rep && !d.waiting);
-            ['rep-class', 'rep-off'].forEach(k => { $(k).hidden = !d.ready; });
-            $('rep-open').hidden = !d.viewing; // you open it with the class passcode; the rep code would be used up
+            $('rep-ready').hidden = !d.ready;
+            $('rep-user').value = d.name || $('rep-user').value;
+            $('rep-pass').value = '';
+            $('rep-save').textContent = d.ready ? 'Change log-in' : 'Save log-in';
             if (d.ready) $('rep-open').href = repLink();
-            $('rep-view').textContent = d.viewing ? 'On. Anyone with the link and the passcode can see names and who has submitted, but not change anything.' : `Off. Only the ${rep} can open the page.`;
-            $('rep-link').hidden = $('rep-hide').hidden = !d.viewing;
-            repSay(d.rep ? `The ${rep} is set up${d.since ? `, since ${formatShortDate(new Date(d.since))}` : ''}. Marks made there show in your homework table, and yours show there.` : d.waiting ? `The code has not been used yet.` : `The ${rep} marks who has submitted on a page of their own, and it shows in your homework table.`);
+            repSay(d.ready ? `The page is on. Anyone with the class link can see the table, and only the ${rep} can tick. To change the log-in, type a new password.` : `Choose a username and password for the ${rep}. Ticks on the class page show in your homework table, and yours show there.`);
         }
         window.openRep = async c => {
             repFor = c;
             $('rep-title').textContent = `${c} ${HW_SITES[c].rep.toLowerCase()}`;
-            $('rep-on').hidden = $('rep-new').hidden = true;
-            $('rep-class').open = false;
-            $('rep-pass').value = '';
+            $('rep-on').hidden = true;
+            $('rep-user').value = $('rep-pass').value = '';
             repSay('Checking…');
             $('rep-box').showModal();
             $('rep-title').focus();
@@ -10746,13 +10739,15 @@ window.addEventListener('load', showSow);
         };
         $('rep-shut').onclick = () => $('rep-box').close();
         $('rep-box').onclick = e => { if (e.target === $('rep-box')) $('rep-box').close(); };
-        $('rep-box').onclose = () => { $('rep-code').textContent = ''; const b = document.querySelector('#cl-panel [data-do=rep]'); if (b) b.focus({ preventScroll: true }); };
-        $('rep-make').onclick = async () => {
-            const fresh = !repInfo.ready;
-            if ((repInfo.rep || repInfo.waiting) && !confirm(repInfo.rep ? 'Make a new code? The rep now will not be able to mark any more.' : 'Make a new code? The last one will stop working.')) return;
-            $('rep-make').disabled = true;
-            const r = await repCall('hw_rep');
-            $('rep-make').disabled = false;
+        $('rep-box').onclose = () => { $('rep-pass').value = ''; const b = document.querySelector('#cl-panel [data-do=rep]'); if (b) b.focus({ preventScroll: true }); };
+        $('rep-form').onsubmit = async e => {
+            e.preventDefault();
+            const username = $('rep-user').value.trim(), password = $('rep-pass').value, fresh = !repInfo.ready;
+            if (!username) { repSay('Type a username.'); return $('rep-user').focus(); }
+            if (password.length < 6) { repSay('Type a password with 6 characters or more.'); return $('rep-pass').focus(); }
+            $('rep-save').disabled = true;
+            const r = await repCall('hw_rep_set', { username, password });
+            $('rep-save').disabled = false;
             if (r.error) return repFail(r);
             if (fresh) { // the page starts with the marks you have already
                 const text = localStorage.getItem('class-list:' + hwTitle(repFor));
@@ -10762,24 +10757,12 @@ window.addEventListener('load', showSow);
             localStorage.setItem('hw-site:' + repFor, '1');
             delete hwTold[repFor];
             repDraw(r.data);
-            $('rep-code').textContent = r.data.code.replace(/(\d{4})(\d{4})/, '$1 $2');
-            $('rep-new').hidden = false;
+            repSay(fresh ? 'Saved. Give the log-in to your rep, and the class link to everyone.' : 'Saved. The old log-in no longer works.');
             hwLive = true;
             tellHw();
         };
         const repCopied = async (b, text) => { const was = b.textContent; let ok = true; try { await navigator.clipboard.writeText(text); } catch (e) { ok = false; } b.textContent = ok ? 'Copied' : 'Not copied'; setTimeout(() => { b.textContent = was; }, 2500); };
-        $('rep-copy').onclick = () => repCopied($('rep-copy'), `${repFor} homework page for the ${HW_SITES[repFor].rep.toLowerCase()}:\n${repLink()}\n\nCode: ${$('rep-code').textContent.replace(/\s/g, '')}\nIt works once, on one device, so use the one you will be marking on. Please don't share it.`);
         $('rep-link').onclick = () => repCopied($('rep-link'), repLink());
-        $('rep-form').onsubmit = async e => {
-            e.preventDefault();
-            const code = $('rep-pass').value.trim();
-            if (!/^[0-9]{6,12}$/.test(code)) { $('rep-view').textContent = 'Use 6 to 12 numbers.'; return; }
-            const r = await repCall('hw_passcode', { code });
-            if (r.error) return repFail(r);
-            $('rep-pass').value = '';
-            repDraw(r.data);
-        };
-        $('rep-hide').onclick = async () => { const r = await repCall('hw_passcode', { code: null }); if (r.error) return repFail(r); repDraw(r.data); };
         $('rep-off').onclick = async () => {
             if (!confirm(`Turn off the ${repFor} page? Its names and marks are deleted there. Your homework table keeps its marks.`)) return;
             const r = await repCall('hw_off');
@@ -10787,7 +10770,6 @@ window.addEventListener('load', showSow);
             localStorage.removeItem('hw-site:' + repFor);
             real.removeItem('ttsync:hw:' + repFor);
             delete hwTold[repFor];
-            $('rep-new').hidden = true;
             repDraw({ ready: false });
         };
 

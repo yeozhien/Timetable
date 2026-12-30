@@ -1,5 +1,5 @@
 // Opens without internet: fresh when online, the saved copy when not
-const CACHE = 'homework-3f-v1';
+const CACHE = 'homework-3f-v2';
 const FILES = ['./', 'manifest.webmanifest', 'icon-192.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('homework-3f-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
