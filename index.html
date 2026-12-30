@@ -6260,7 +6260,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                         if (entry.kind !== 'relief') {
                             const where = [entry.className, entry.room].filter(Boolean).join(' • ');
                             td.innerHTML = `
-                                <div class="folder folder-${entry.kind} ${entry.span === 1 ? 'folder-narrow' : ''}"${folderEdges(entry)}>
+                                <div class="folder folder-${entry.kind} ${entry.span === 1 || (folderEdges(entry) && entry.to - entry.from < 40) ? 'folder-narrow' : ''}"${folderEdges(entry)}>
                                     <span class="folder-tab">${{ meeting: 'Meeting', others: 'Others', event: 'Event' }[entry.kind]}</span>
                                     <div class="folder-body">
                                         <strong>${escapeHtml(entry.subject)}</strong>
@@ -10524,22 +10524,23 @@ window.addEventListener('load', showSow);
             try { await register(await remindKey()); } catch (e) {}
         }
 
+        // One that starts with v2. can also carry each meeting's old title, so that it is renamed rather than added again
         // A link ending in #add=… brings in meetings, after you say yes. The part after # is never sent anywhere
         function addFromLink() {
-            const m = location.hash.match(/^#add=([\w-]+)$/);
+            const m = location.hash.match(/^#add=(?:v2\.)?([\w-]+)$/);
             if (!m || !uid || !window.ttReady) return;
             history.replaceState(null, '', location.pathname);
             let list = [];
             try { list = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))); } catch (e) {}
             const whole = (n, a, b) => Number.isInteger(n) && n >= a && n <= b;
             list = (Array.isArray(list) ? list : []).filter(x => Array.isArray(x) && /^20\d\d-\d\d-\d\d$/.test(x[0]) && whole(x[1], 1, 20) && whole(x[2], 1, 20) && typeof x[3] === 'string').slice(0, 40)
-                .map(([iso, p, span, title, place, from, to, type, details, who, school]) => ({ iso, p, school: whole(school, 1, 24) && `school:${school}`, e: { type: ['event', 'others'].includes(type) ? type : 'meeting', title: title.slice(0, 80), place: String(place || '').slice(0, 80), ...(details && { details: String(details).slice(0, 400) }), ...(type === 'event' && who && { who: String(who).slice(0, 40) }), span, ...(whole(from, 1, 1439) && whole(to, 1, 1439) ? { from, to } : {}) } }));
+                .map(([iso, p, span, title, place, from, to, type, details, who, school, old]) => ({ iso, p, old: typeof old === 'string' && old, school: whole(school, 1, 24) && `school:${school}`, e: { type: ['event', 'others'].includes(type) ? type : 'meeting', title: title.slice(0, 80), place: String(place || '').slice(0, 80), ...(details && { details: String(details).slice(0, 400) }), ...(type === 'event' && who && { who: String(who).slice(0, 40) }), span, ...(whole(from, 1, 1439) && whole(to, 1, 1439) ? { from, to } : {}) } }));
             if (!list.length) return;
             const words = list.map(({ iso, p, e }) => `${formatShortDate(parseISO(iso))}, ${e.from ? formatTime24Hr(e.from) : periodStart(p)}–${e.to ? formatTime24Hr(e.to) : periodStart(p + e.span)}  ${e.title}${e.place ? ` (${e.place})` : ''}${e.details ? `\n    ${e.details}` : ''}`);
             if (!confirm(`Add these to your timetable?\n\n${words.join('\n')}`)) return;
-            list.forEach(({ iso, p, school, e }) => {
+            list.forEach(({ iso, p, school, old, e }) => {
                 if (school) setSlotEntry(iso, school, null); // takes the place of the school's version
-                const at = SLOT_MORE.map(more => p + more), key = at.find(k => (getSlotEntry(iso, k) || {}).title === e.title) || at.find(k => !getSlotEntry(iso, k));
+                const at = SLOT_MORE.map(more => p + more), key = at.find(k => [e.title, old].includes((getSlotEntry(iso, k) || {}).title)) || at.find(k => !getSlotEntry(iso, k));
                 if (key) setSlotEntry(iso, key, e);
             });
             const at = WEEKS_2027.findIndex(w => w.days.some(d => toISODate(d) === list[0].iso));
