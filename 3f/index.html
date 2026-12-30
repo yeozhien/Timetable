@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3F Homework</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f5c4a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="3F Homework">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#f3f7f5;--card:#fff;--ink:#12231d;--soft:#4a5b54;--line:#cfdbd5;--main:#0f5c4a;--onmain:#fff;--in:#d3f0dc;--inink:#0d4a26;--late:#ffe6b0;--lateink:#5c3b00;--out:#fbd3cd;--outink:#7a1a10;--none:#e6ecea;--noneink:#3f4f49}
+@media(prefers-color-scheme:dark){:root{--bg:#101815;--card:#1a2420;--ink:#e6efeb;--soft:#a9bab3;--line:#34443d;--main:#7fd6b8;--onmain:#07261d;--in:#174a2b;--inink:#c9f2d5;--late:#5a4108;--lateink:#ffe6b0;--out:#5f211a;--outink:#ffd5cf;--none:#2a3732;--noneink:#c3d1cb}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}h2:focus{outline:none}
+.wrap{max-width:720px;margin:auto;padding:0 16px calc(32px + env(safe-area-inset-bottom))}
+header{background:#0f5c4a;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 0}
+header .wrap{padding-bottom:0}
+h1{font-size:24px;font-weight:800;line-height:1.2}
+#when{margin-top:2px;color:#d2ebe2;font-size:14px}
+nav{display:flex;gap:6px;margin-top:12px}
+nav button{flex:1;min-height:46px;border:0;border-radius:12px 12px 0 0;background:transparent;color:#fff;font-weight:700}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+header :focus-visible{outline-color:#fff;outline-offset:-4px}
+#old,#editing{padding:9px 16px;font-size:14px;font-weight:700;text-align:center}
+#old{background:#ffd84d;color:#3d2c00}#editing{background:var(--in);color:var(--inink)}
+main{padding-top:16px!important}
+h3{margin:20px 0 8px;font-size:15px;font-weight:700;color:var(--soft)}h3:first-child{margin-top:0}
+.list{display:grid;gap:8px}
+.card{display:block;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:13px 14px;text-align:left}
+button.card:hover{border-color:var(--main)}
+.card strong{display:block;font-size:17px;font-weight:700;line-height:1.3}
+.card small,.sub{display:block;margin-top:2px;color:var(--soft);font-size:14px}
+.sub{white-space:pre-line}
+.over{color:var(--outink);font-weight:700}
+.row{display:flex;align-items:center;gap:12px}.row>:first-child{flex:1}
+.bar{display:flex;height:8px;margin-top:10px;border-radius:9px;overflow:hidden;background:var(--none)}
+.bar i{display:block}.bar .s1{background:#2c9a57}.bar .s2{background:#e2a112}.bar .s3{background:#d2513f}
+.tag{flex:none;border-radius:9px;padding:4px 10px;font-size:14px;font-weight:700;white-space:nowrap}
+.s0.tag{background:var(--none);color:var(--noneink)}.s1.tag{background:var(--in);color:var(--inink)}.s2.tag{background:var(--late);color:var(--lateink)}.s3.tag{background:var(--out);color:var(--outink)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#back{min-height:44px;margin:-8px 0 2px -8px;border:0;border-radius:10px;background:none;padding:0 10px 0 8px;color:var(--main);font-weight:700}
+h2{font-size:22px;font-weight:800;line-height:1.25}
+.filter{display:flex;gap:4px;margin:4px 0 12px;border-radius:12px;background:var(--none);padding:4px}
+.filter button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;font-size:14px;font-weight:700}
+.filter button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.who{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.who li{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px}.who li+li{border-top:1px solid var(--line)}
+.who b{flex:none;width:28px;color:var(--soft);font-size:14px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.who span.name{flex:1;font-weight:600}
+.set{flex:none;display:flex;gap:4px}
+.set button{min-width:46px;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:0 8px;font-size:14px;font-weight:700}
+.set button[aria-pressed=true].s1{border-color:#2c9a57;background:var(--in);color:var(--inink)}.set button[aria-pressed=true].s2{border-color:#e2a112;background:var(--late);color:var(--lateink)}.set button[aria-pressed=true].s3{border-color:#d2513f;background:var(--out);color:var(--outink)}
+.btn{min-height:46px;border:1.5px solid var(--main);border-radius:12px;background:none;padding:0 18px;color:var(--main);font-weight:700}
+.btn.main{background:var(--main);color:var(--onmain)}.btn:disabled{opacity:.55;cursor:default}
+#rest{width:100%;margin-bottom:12px}
+label{display:block;font-weight:700}
+select,input{display:block;width:100%;min-height:48px;margin-top:6px;border:1.5px solid var(--soft);border-radius:12px;background:var(--card);padding:0 12px;font-size:17px}
+#me{margin-bottom:16px}
+.empty{padding:26px 14px;color:var(--soft);text-align:center}
+form.box{max-width:360px;margin:12vh auto 0;padding:24px 20px;text-align:center}
+form.box img{width:88px;border-radius:20px}form.box h1{margin:12px 0 16px}
+form.box input{font-size:22px;font-weight:700;text-align:center;letter-spacing:.1em}
+form.box .btn{width:100%;margin-top:12px}
+.say{min-height:24px;margin-top:10px;color:var(--outink);font-weight:700}
+footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;color:var(--soft);font-size:14px}
+footer summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:700}
+footer form{max-width:340px}footer .btn{margin-top:10px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:5;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%);border-radius:12px;background:#12231d;padding:11px 18px;color:#fff;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+@media(max-width:430px){.who.can li{flex-wrap:wrap;padding:8px 12px}.who.can .set{width:100%;padding-left:38px}.who.can .set button{flex:1}}
+</style>
+</head>
+<body>
+<form class="box" id="lock" hidden>
+  <img src="icon-192.png" alt="">
+  <h1 id="lock-title"></h1>
+  <label id="ask" for="code">Enter your code</label>
+  <input id="code" inputmode="numeric" autocomplete="off" maxlength="12">
+  <button class="btn main">Open</button>
+  <p class="say" id="say" role="alert"></p>
+  <p class="sub" id="lock-tip"></p>
+</form>
+<div id="app" hidden>
+<header><div class="wrap"><h1 id="title"></h1><p id="when"></p>
+<nav role="tablist"><button type="button" role="tab" data-tab="all">Homework</button><button type="button" role="tab" data-tab="me">My homework</button></nav></div></header>
+<p id="old" role="status" hidden>You’re offline. This may be out of date.</p>
+<p id="editing" hidden>You are the chem rep. Your marks go straight to your teacher.</p>
+<main class="wrap"><div id="view"></div>
+<footer><p id="get" hidden></p>
+<details id="claim"><summary>I’m the chem rep</summary>
+<form id="claim-form"><label for="claim-code">Rep code from your teacher</label><input id="claim-code" inputmode="numeric" autocomplete="off" maxlength="8"><p class="sub">A rep code works once, on one device. <span id="claim-tip"></span></p><button class="btn main">Start marking</button><p class="say" id="claim-say" role="alert"></p></form></details></footer></main>
+</div>
+<p id="toast" role="status" hidden></p>
+<script>{
+// One page for one class. No names or homework are in this file: they come from the teacher's account, after the link and the passcode
+const CLASS='3F',REP='chem rep';
+const API='https://emavwpfstxueporrhbct.supabase.co/rest/v1/rpc/',APIKEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtYXZ3cGZzdHh1ZXBvcnJoYmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NjczMDUsImV4cCI6MjExMzI0MzMwNX0.rol4zZJrOwMClTWXk9Y7uIiJYTsoplr9MbwQgzQN3Mw';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const KEEP='homework-'+CLASS,saved=(()=>{try{return JSON.parse(localStorage.getItem(KEEP))||{}}catch(e){return {}}})();
+const LINK=(location.hash.match(/^#([0-9a-f-]{36})$/i)||[])[1]||saved.link;
+// Only the way in, and which student you are, stay on the device
+let mem=saved.link===LINK?saved:{link:LINK};
+const keep=v=>{mem={...mem,...v,link:LINK};try{localStorage.setItem(KEEP,JSON.stringify(mem))}catch(e){}};
+const STATE=['Not marked yet','Submitted','Late','Not submitted'];
+let data=null,tab=mem.me&&!mem.edit?'me':'all',at=null,only='all',saving=0,drawn='';
+const today=()=>new Date(Date.now()+288e5).toISOString().slice(0,10); // always Singapore's day
+const day=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+const mark=(s,t)=>(data.marks[s]||{})[t]||0;
+const students=()=>data.page.students||[],tasks=()=>data.page.tasks||[];
+const due=t=>t.due?`Due ${day(t.due)}`:'No due date';
+const count=t=>students().reduce((n,s)=>{n[mark(s.id,t.id)]++;return n},[0,0,0,0]);
+const tag=(v,n)=>`<span class="tag s${v}">${n===undefined?'':n+' '}${n===undefined?STATE[v]:STATE[v].toLowerCase()}</span>`;
+
+function cards(list){return `<div class="list">${list.map(t=>{const n=count(t),all=students().length||1;return `<button type="button" class="card" data-task="${esc(t.id)}"><span class="row"><span><strong>${esc(t.title)}</strong><small>${due(t)}</small></span><span class="tag s${n[1]+n[2]===students().length?1:0}">${n[1]+n[2]}/${students().length}</span></span><span class="bar" aria-hidden="true">${[1,2,3].map(v=>`<i class="s${v}" style="width:${n[v]/all*100}%"></i>`).join('')}</span></button>`}).join('')}</div>`}
+function home(){
+  const now=today(),next=tasks().filter(t=>!t.due||t.due>=now).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),past=tasks().filter(t=>t.due&&t.due<now).sort((a,b)=>b.due.localeCompare(a.due));
+  if(!tasks().length)return '<p class="empty">No homework yet</p>';
+  return (next.length?`<h3>Due today or later</h3>${cards(next)}`:'')+(past.length?`<h3>Past the due date</h3>${cards(past)}`:'');
+}
+function one(){
+  const t=tasks().find(x=>x.id===at);if(!t){at=null;return home()}
+  const n=count(t),can=data.edit,list=students().filter(s=>only==='all'||[0,3].includes(mark(s.id,t.id)));
+  return `<button type="button" id="back">‹ All homework</button><h2 tabindex="-1">${esc(t.title)}</h2><p class="sub">${due(t)}${t.given?`, given ${day(t.given)}`:''}</p>${t.questions?`<p class="sub">${esc(t.questions)}</p>`:''}
+  <div class="tags">${[1,2,3,0].filter(v=>n[v]||v===1).map(v=>tag(v,n[v])).join('')}</div>
+  <div class="filter"><button type="button" data-only="all" aria-pressed="${only==='all'}">Everyone</button><button type="button" data-only="out" aria-pressed="${only==='out'}">Not in yet (${n[0]+n[3]})</button></div>
+  ${can&&n[0]?`<button type="button" class="btn" id="rest">Mark the other ${n[0]} as submitted</button>`:''}
+  ${list.length?`<ul class="who ${can?'can':''}">${list.map(s=>{const v=mark(s.id,t.id);return `<li><b>${esc(s.no)}</b><span class="name">${esc(s.name)}</span>${can?`<span class="set" role="group" aria-label="${esc(s.name)}">${[[1,'✓'],[2,'Late'],[3,'✗']].map(([k,w])=>`<button type="button" class="s${k}" data-s="${esc(s.id)}" data-v="${k}" aria-pressed="${v===k}" aria-label="${STATE[k]}">${w}</button>`).join('')}</span>`:tag(v)}</li>`}).join('')}</ul>`:'<p class="empty">Everyone has submitted</p>'}`;
+}
+function mine(){
+  const me=students().find(s=>s.id===mem.me),now=today();
+  const list=me?tasks().slice().sort((a,b)=>([1,2].includes(mark(me.id,a.id))-[1,2].includes(mark(me.id,b.id)))||(a.due||'9').localeCompare(b.due||'9')):[];
+  return `<label for="me">Your name</label><select id="me"><option value="">Choose your name</option>${students().map(s=>`<option value="${esc(s.id)}" ${me===s?'selected':''}>${esc(s.no)}. ${esc(s.name)}</option>`).join('')}</select>
+  ${!me?'<p class="empty">Choose your name to see your own homework. This device remembers it.</p>':list.length?`<div class="list">${list.map(t=>{const v=mark(me.id,t.id),late=t.due&&t.due<now&&!(v===1||v===2);return `<div class="card row"><span><strong>${esc(t.title)}</strong><small class="${late?'over':''}">${due(t)}${late?' (overdue)':''}</small>${t.questions?`<span class="sub">${esc(t.questions)}</span>`:''}</span>${tag(v)}</div>`}).join('')}</div>`:'<p class="empty">No homework yet</p>'}`;
+}
+function draw(force){
+  $('when').textContent=data.marked?`Last marked ${new Date(data.marked).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Singapore'})}`:'Nothing marked yet';
+  $('editing').hidden=!data.edit;$('claim').hidden=data.edit;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  const html=tab==='me'?mine():at?one():home();
+  if(html===drawn&&!force)return;
+  const f=document.activeElement,key=f&&$('view').contains(f)&&(f.id?'#'+f.id:f.dataset.s?`[data-s="${f.dataset.s}"][data-v="${f.dataset.v}"]`:f.dataset.only?`[data-only=${f.dataset.only}]`:'');
+  drawn=html;$('view').innerHTML=html;
+  const back=key&&$('view').querySelector(key);if(back)back.focus({preventScroll:true});
+}
+let gone;const toast=w=>{$('toast').textContent=w;$('toast').hidden=false;clearTimeout(gone);gone=setTimeout(()=>{$('toast').hidden=true},4000)};
+
+async function ask(fn,body){
+  const r=await fetch(API+fn,{method:'POST',headers:{apikey:APIKEY,'content-type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});
+  if(!r.ok)throw Error(r.status);return r.json();
+}
+function lock(words){iphoneTip();$('app').hidden=true;$('lock').hidden=false;$('say').textContent=words||'';if(!LINK){$('ask').textContent='Paste the class link from your teacher';$('code').removeAttribute('maxlength');$('code').inputMode='url'}$('code').focus()}
+function take(r){const was=data&&data.edit;if(r.rep)keep({edit:r.rep});if(r.key&&r.key!==mem.key)keep({key:r.key});data={page:r.page||{},marks:r.marks||{},marked:r.marked,edit:r.edit};$('old').hidden=true;if(was&&!r.edit){keep({edit:null});toast(`Someone else is the ${REP} now`)}if(!$('app').hidden)draw()}
+function open(){$('lock').hidden=true;$('app').hidden=false;draw(true)}
+let looking=false;
+async function look(){
+  if(!mem.key||looking||saving||document.hidden)return;
+  looking=true;const n=saves;
+  try{const r=await ask('hw_read',{link:LINK,key:mem.key,edit:mem.edit||null});
+    if(!r){keep({key:null,edit:null});data=null;at=null;lock('Your code no longer works. Ask your teacher for a new one.')}
+    else if(!saving&&n===saves){const first=!data;take(r);if(first)open()} // a mark made meanwhile is newer than this
+  }catch(e){if(data)$('old').hidden=false;else{lock('Can’t connect. Check your internet.');setTimeout(()=>{if(!data){$('lock').hidden=true;look()}},8000)}}
+  looking=false;
+}
+let saves=0,line=Promise.resolve();
+// Shown at once, then saved; if it can't be saved it goes back to what was there
+function put(ids,v){
+  const task=at,undo=ids.map(s=>[s,mark(s,task)]);
+  const set=(s,x)=>{const m=data.marks[s]={...data.marks[s]};if(x)m[task]=x;else delete m[task]};
+  ids.forEach(s=>set(s,v));saving++;saves++;draw();
+  line=line.then(async()=>{
+    let r;try{r=await ask('hw_mark',{link:LINK,key:mem.key,edit:mem.edit,task,students:ids,value:v})}catch(e){r={error:'net'}}
+    saving--;saves++;
+    if(r.error){undo.forEach(([s,x])=>set(s,x));if(r.error==='editor'){data.edit=false;keep({edit:null})}toast({net:'Not saved. Check your internet and try again.',editor:`Not saved. Someone else is the ${REP} now.`}[r.error]||'Not saved. The list has just changed.');draw(true);if(r.error!=='net')look()}
+    else if(!saving)take(r);
+  });
+}
+$('lock').onsubmit=async e=>{
+  e.preventDefault();const code=$('code').value.trim();if(!code)return;
+  if(!LINK){const m=code.match(/#([0-9a-f-]{36})$/i);if(m){location.hash=m[1];location.reload()}else $('say').textContent='That is not the class link. Copy all of it and try again.';return}
+  const go=$('lock').querySelector('button');go.disabled=true;$('say').textContent='';
+  try{const r=await ask('hw_open',{link:LINK,code});
+    if(r.error)$('say').textContent=r.error==='wait'?'Too many wrong tries. Wait 15 minutes, then try again.':'Wrong code, or it has been used already. Check it with your teacher.';
+    else{$('code').value='';take(r);open()}
+  }catch(x){$('say').textContent='Can’t connect. Check your internet and try again.'}
+  go.disabled=false;
+};
+$('claim-form').onsubmit=async e=>{
+  e.preventDefault();const code=$('claim-code').value.trim();if(!code)return;
+  let r;try{r=await ask('hw_claim',{link:LINK,key:mem.key,code})}catch(x){r={error:'net'}}
+  if(r.rep){keep({edit:r.rep});data.edit=true;$('claim-code').value='';$('claim-say').textContent='';$('claim').open=false;draw(true);scrollTo(0,0);toast(`You are now the ${REP}`);return}
+  $('claim-say').textContent={code:'Wrong code. Try again.',wait:'Too many wrong tries. Wait 15 minutes, then try again.',taken:`This class already has a ${REP}. Your teacher can change it.`,none:'Your teacher has not made a rep code yet.',out:'Your code no longer works. Reload this page.'}[r.error]||'Can’t connect. Check your internet and try again.';
+};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;at=null;draw(true)}};
+let from=0;
+$('view').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.task){from=scrollY;at=b.dataset.task;only='all';draw(true);scrollTo(0,0);$('view').querySelector('h2').focus({preventScroll:true});history.pushState({at},'')}
+  else if(b.id==='back')history.back();
+  else if(b.dataset.only){only=b.dataset.only;draw()}
+  else if(b.dataset.s){const v=+b.dataset.v;put([b.dataset.s],mark(b.dataset.s,at)===v?0:v)}
+  else if(b.id==='rest')put(students().filter(s=>!mark(s.id,at)).map(s=>s.id),1);
+};
+$('view').onchange=e=>{if(e.target.id==='me'){keep({me:e.target.value||null});draw(true)}};
+addEventListener('popstate',e=>{if(!data)return;const was=at;at=e.state&&e.state.at||null;draw(true);if(was&&!at)scrollTo(0,from)});
+
+// ---- As an app on the phone ----
+const iphone=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+const isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+// An iPhone keeps the whole address, link included, only when there is no manifest; Android needs one
+if(!iphone){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+function iphoneTip(){if(!isApp&&iphone&&LINK)$('lock-tip').textContent='To use this from your Home Screen, add it there first (tap Share, then Add to Home Screen) and enter the code in it. A rep code works only once.'}
+if(!isApp&&iphone){$('get').textContent='To keep this on your Home Screen, tap Share, then Add to Home Screen.';$('get').hidden=false;$('claim-tip').textContent='If you want this on your Home Screen, add it first, then enter the code there.'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('get').innerHTML='<button type="button" class="btn">Install on this device</button>';$('get').hidden=false;$('get').firstChild.onclick=()=>e.prompt()});
+addEventListener('appinstalled',()=>{$('get').hidden=true});
+
+$('title').textContent=$('lock-title').textContent=CLASS+' Homework';
+if(LINK&&mem.key)look();else lock();
+setInterval(look,15000);document.addEventListener('visibilitychange',look);addEventListener('online',look);addEventListener('focus',look);
+addEventListener('hashchange',()=>{if(location.hash.length===37&&location.hash.slice(1)!==LINK)location.reload()});
+}</script>
+</body>
+</html>

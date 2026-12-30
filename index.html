@@ -3886,6 +3886,14 @@ html.dark #links-list li { border-color: #47505d; background: #2b3037; } html.da
 html.dark #links-list button svg { color: #c0ccd9; } html.dark #links-list button:hover { background: #3a424d; }
 html.dark #links-form:not([hidden]) { border-color: #434a53; } html.dark #links-form label { color: #dee4eb; } html.dark #links-form input { border-color: #5b6470; background: #1e2228; color: #dee4eb; } html.dark #links-form > p { color: #fca5a5; }
 </style>
+<style id="rep-style">
+#rep-code { margin: 2px 0 0 !important; color: inherit !important; font-size: 34px !important; font-weight: 800; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+#rep-new { margin-top: 10px; border-radius: 14px; background: #ecf7ef; padding: 6px 16px 16px; color: #0d4a26; } html.dark #rep-new { background: #17382a; color: #d3f0dc; }
+#rep-box .cl-btn { margin-right: 6px; } #rep-box [hidden] { display: none; }
+#rep-open { display: inline-flex; align-items: center; text-decoration: none; }
+#rep-box details { margin-top: 16px; border-top: 1px solid #cbd5e1; padding-top: 6px; } #rep-box summary { min-height: 40px; line-height: 40px; font-weight: 700; cursor: pointer; }
+#rep-off { display: block; min-height: 44px; margin-top: 8px; color: #b91c1c; font-size: 15px; font-weight: 700; } html.dark #rep-off { color: #fca5a5; }
+</style>
 <style id="sort-style">
 button.grip { flex: none; display: grid; place-items: center; width: 34px; min-height: 40px; border-radius: 10px; padding: 0; color: #64748b; cursor: grab; touch-action: none; }
 button.grip:hover { background: rgba(15, 23, 42, .08); color: #0f172a; }
@@ -4111,6 +4119,21 @@ html.dark #tt-drive-time { color-scheme: dark; }
         <label for="st-text">Class Performance:</label>
         <textarea id="st-text" rows="6"></textarea>
         <button type="button" id="st-save" class="cl-btn main">Save</button>
+    </dialog>
+
+    <dialog id="rep-box" class="st-box" aria-labelledby="rep-title">
+        <div class="st-top"><h2 id="rep-title" tabindex="-1"></h2><button type="button" id="rep-shut" aria-label="Close">&times;</button></div>
+        <p id="rep-say" role="status"></p>
+        <div id="rep-new" hidden><p>Rep code, shown only now:</p><p id="rep-code"></p><button type="button" id="rep-copy" class="cl-btn main">Copy message for the rep</button></div>
+        <div id="rep-on">
+            <button type="button" id="rep-make" class="cl-btn"></button>
+            <a id="rep-open" class="cl-btn" target="_blank" rel="noopener">Open the page</a>
+            <details id="rep-class"><summary>Let the class view it</summary>
+                <p id="rep-view"></p>
+                <form id="rep-form" autocomplete="off"><label for="rep-pass">Class passcode (6 to 12 numbers)</label><input id="rep-pass" inputmode="numeric" maxlength="12" autocomplete="off"><button class="cl-btn">Save passcode</button><button type="button" id="rep-link" class="cl-btn">Copy link</button><button type="button" id="rep-hide" class="cl-btn">Stop viewing</button></form>
+            </details>
+            <button type="button" id="rep-off">Turn off and delete the page</button>
+        </div>
     </dialog>
 
     <dialog id="sn-box" class="st-box" aria-labelledby="sn-name">
@@ -6524,6 +6547,21 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 return `<tr><th scope="row">${d.slice(0, 3)}</th>${html}${p <= last ? `<td colspan="${last + 1 - p}"></td>` : ''}</tr>`;
             }).join('')}</tbody></table></div>${open ? more(open) : '<p class="cl-key">Click a lesson to see its teachers and rooms.</p>'}`;
         }
+        // Classes with a page of their own, where a class rep marks who has submitted. It shares the marks with the homework table here
+        const HW_SITES = { '3F': { path: '3f/', rep: 'Chem rep' } };
+        const cls0 = () => clClasses().find(c => c.title === clTitle) || {};
+        // What that page is sent: names and numbers, and the homework given so far. Nothing else about a student goes there
+        function hwPage(name) {
+            const cls = clClasses().find(c => c.className === name);
+            if (!cls) return null;
+            let d = {};
+            try { d = JSON.parse(localStorage.getItem('class-list:' + cls.title)) || {}; } catch (e) {}
+            const today = toISODate(getToday());
+            return { class: name, students: (d.students || []).map((s, i) => ({ id: s.id, name: s.name, no: i + 1 })), tasks: [
+                ...collectHomework().filter(x => x.cls.title === cls.title && x.iso <= today).map(x => ({ id: 'hw:' + hwKey(x), title: plainText(x.text), questions: plainText(x.questions), given: x.iso, due: x.due })),
+                ...(d.tasks || []).filter(t => t.added <= today).map(t => ({ id: t.id, title: t.title, questions: '', given: t.added, due: t.due || '' }))
+            ] };
+        }
         function clRead() {
             let d = {};
             try { d = JSON.parse(localStorage.getItem('class-list:' + clTitle)) || {}; } catch (e) {}
@@ -6613,7 +6651,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 }).join('')}</tr>`).join('');
             panel.innerHTML = `
                 <div class="cl-head"><h2>${escapeHtml(clHead(cls))}${pill}<small>${d.students.length} ${d.students.length === 1 ? 'student' : 'students'}</small></h2>
-                    <button type="button" class="cl-btn" data-do="undo" ${(clPast['class-list:' + clTitle] || []).length ? '' : 'disabled'}>Undo</button>${d.students.length ? '<button type="button" class="cl-btn" data-do="names">+ Add students</button>' : ''}${part === 'names' ? '' : `<button type="button" class="cl-btn main" data-do="${exam ? 'test' : 'task'}">${exam ? '+ Add assessment' : '+ Add assignment'}</button>`}</div>
+                    <button type="button" class="cl-btn" data-do="undo" ${(clPast['class-list:' + clTitle] || []).length ? '' : 'disabled'}>Undo</button>${d.students.length ? '<button type="button" class="cl-btn" data-do="names">+ Add students</button>' : ''}${part === 'homework' && HW_SITES[cls.className] ? `<button type="button" class="cl-btn" data-do="rep" aria-haspopup="dialog">${HW_SITES[cls.className].rep}</button>` : ''}${part === 'names' ? '' : `<button type="button" class="cl-btn main" data-do="${exam ? 'test' : 'task'}">${exam ? '+ Add assessment' : '+ Add assignment'}</button>`}</div>
                 <div class="cl-parts" role="tablist" aria-label="${escapeHtml(cls.className)}">${tabs}</div>
                 ${form}
                 ${exam && d.students.length && cols.length ? '<p class="cl-key">Type a mark, then press Enter for the next student. AB for absent.</p>' : d.students.length && cols.length ? `<div class="cl-key"><span>Click a box to change it:</span>${[1, 2, 3].map(v => `<span><b class="cl-dot" data-s="${v}">${MARKS[v][0]}</b>${v === 2 ? 'Handed in late' : MARKS[v][1]}</span>`).join('')}</div>` : ''}
@@ -6710,6 +6748,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 else if (x.name) openStudent(x.name);
                 else if (x.star) openSpecial(x.star);
                 else if (x.do === 'task') { clForm = 'task'; drawClasses('[name=title]'); }
+                else if (x.do === 'rep') window.openRep(cls0().className);
                 else if (x.do === 'names') { clForm = 'names'; drawClasses('[name=names]'); }
                 else if (x.do === 'close') { clForm = ''; drawClasses(); }
                 else if (x.do === 'undo') {
@@ -10534,6 +10573,8 @@ window.addEventListener('load', showSow);
         let stale = false, told = null, telling = false;
         async function tellMum() {
             tellRemind();
+            hwLive = true;
+            tellHw();
             if (!uid || !window.ttReady || stale || telling || dirty.size || !localStorage.getItem('mum-on')) return;
             const page = JSON.stringify(window.mumPage());
             if (page === told) return;
@@ -10545,6 +10586,148 @@ window.addEventListener('load', showSow);
             told = page;
             if (JSON.stringify(window.mumPage()) !== page) tellMum();
         }
+        // ---- Class pages for a rep: names and homework go there, and the marks are the same as in the homework table ----
+        // Marks changed here wait in a list until they are sent; for every other box the page has the last word
+        let hwLive = false, hwBusy = false, hwAgain = false, fromRep = false;
+        const hwTold = {}, hwOn = c => !!localStorage.getItem('hw-site:' + c);
+        const hwQueue = (c, v) => { const k = 'ttsync:hw:' + c; if (v) real.setItem(k, JSON.stringify(v)); try { return JSON.parse(real.getItem(k)) || []; } catch (e) { return []; } };
+        const hwTitle = c => (clClasses().find(x => x.className === c) || {}).title;
+        const logged = window.ttSync.log;
+        window.ttSync.log = (k, was, now) => {
+            if (fromRep) return;
+            logged(k, was, now);
+            const c = k.startsWith('class-list:') && Object.keys(HW_SITES).find(x => k === 'class-list:' + hwTitle(x));
+            if (c && hwOn(c)) hwNote(c, was, now);
+        };
+        function hwNote(c, was, now) {
+            const read = t => { try { return JSON.parse(t).marks || {}; } catch (e) { return {}; } }, a = read(was), b = read(now), list = hwQueue(c);
+            const n = list.length;
+            new Set([...Object.keys(a), ...Object.keys(b)]).forEach(s => {
+                const x = a[s] || {}, y = b[s] || {};
+                new Set([...Object.keys(x), ...Object.keys(y)]).forEach(t => { if ((x[t] || 0) !== (y[t] || 0)) list.push([s, t, y[t] || 0]); });
+            });
+            if (list.length > n) { hwQueue(c, list); clearTimeout(hwNote.t); hwNote.t = setTimeout(tellHw, 400); }
+        }
+        function hwTake(c, r) {
+            const key = 'class-list:' + hwTitle(c), text = localStorage.getItem(key), waiting = new Set(hwQueue(c).map(x => x[0] + '|' + x[1])), moved = [];
+            if (!text) return;
+            const put = d => { d.marks = d.marks || {}; moved.forEach(([s, t, v]) => { const m = d.marks[s] = d.marks[s] || {}; if (v) m[t] = v; else delete m[t]; }); return JSON.stringify(d); };
+            const d = JSON.parse(text);
+            (d.students || []).forEach(({ id: s }) => r.tasks.forEach(t => {
+                const v = (r.marks[s] || {})[t] || 0;
+                if (v !== (((d.marks || {})[s] || {})[t] || 0) && !waiting.has(s + '|' + t)) moved.push([s, t, v]);
+            }));
+            if (!moved.length) return;
+            fromRep = true;
+            try { localStorage.setItem(key, put(d)); } finally { fromRep = false; }
+            (clPast[key] || []).forEach(x => { x[0] = put(JSON.parse(x[0])); }); // Undo in the class takes back your own changes, not the rep's
+            window.drawClassesIfIdle();
+        }
+        async function tellHw() {
+            if (hwBusy) { hwAgain = true; return; }
+            if (!uid || !window.ttReady || !hwLive || stale || document.hidden && !dirty.size) return;
+            hwBusy = true;
+            for (const c of Object.keys(HW_SITES).filter(hwOn)) {
+                try {
+                    const page = window.hwPage(c), text = JSON.stringify(page);
+                    if (!page) continue;
+                    if (hwTold[c] !== text) {
+                        const r = await sb.rpc('hw_save', { for_class: c, new_page: page });
+                        if (r.error) continue;
+                        hwTold[c] = text;
+                    }
+                    const sent = hwQueue(c), r = await sb.rpc('hw_sync', { for_class: c, changes: sent });
+                    if (r.error) continue;
+                    if (!r.data) { localStorage.removeItem('hw-site:' + c); real.removeItem('ttsync:hw:' + c); delete hwTold[c]; continue; } // turned off on another device
+                    hwQueue(c, hwQueue(c).slice(sent.length));
+                    hwTake(c, r.data);
+                } catch (e) {}
+            }
+            hwBusy = false;
+            if (hwAgain) { hwAgain = false; tellHw(); }
+        }
+        setInterval(() => { if (Object.keys(HW_SITES).some(hwOn)) tellHw(); }, 15000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) tellHw(); });
+
+        let repFor = '', repInfo = {};
+        const repSay = words => { $('rep-say').textContent = words; };
+        const repLink = () => new URL(HW_SITES[repFor].path + '#' + repInfo.link, location.href.split('#')[0]).href;
+        const repFail = r => repSay(/could not find|does not exist/i.test(r.error.message || '') ? 'The one-time step in Supabase is not done yet.' : 'Connect to the internet and try again.');
+        const repCall = async (fn, more) => { let r; try { r = await sb.rpc(fn, { for_class: repFor, ...more }); } catch (e) { r = { error: e }; } return r; };
+        function repDraw(d) {
+            repInfo = d;
+            const rep = HW_SITES[repFor].rep.toLowerCase();
+            $('rep-on').hidden = false;
+            $('rep-make').textContent = d.rep || d.waiting ? `Change the ${rep}` : `Create a code for the ${rep}`;
+            $('rep-make').classList.toggle('main', !d.rep && !d.waiting);
+            ['rep-class', 'rep-off'].forEach(k => { $(k).hidden = !d.ready; });
+            $('rep-open').hidden = !d.viewing; // you open it with the class passcode; the rep code would be used up
+            if (d.ready) $('rep-open').href = repLink();
+            $('rep-view').textContent = d.viewing ? 'On. Anyone with the link and the passcode can see names and who has submitted, but not change anything.' : `Off. Only the ${rep} can open the page.`;
+            $('rep-link').hidden = $('rep-hide').hidden = !d.viewing;
+            repSay(d.rep ? `The ${rep} is set up${d.since ? `, since ${formatShortDate(new Date(d.since))}` : ''}. Marks made there show in your homework table, and yours show there.` : d.waiting ? `The code has not been used yet.` : `The ${rep} marks who has submitted on a page of their own, and it shows in your homework table.`);
+        }
+        window.openRep = async c => {
+            repFor = c;
+            $('rep-title').textContent = `${c} ${HW_SITES[c].rep.toLowerCase()}`;
+            $('rep-on').hidden = $('rep-new').hidden = true;
+            $('rep-class').open = false;
+            $('rep-pass').value = '';
+            repSay('Checking…');
+            $('rep-box').showModal();
+            $('rep-title').focus();
+            if (!uid) return repSay('Connect to the internet to see this.');
+            const r = await repCall('hw_info');
+            if (r.error) return repFail(r);
+            repDraw(r.data);
+        };
+        $('rep-shut').onclick = () => $('rep-box').close();
+        $('rep-box').onclick = e => { if (e.target === $('rep-box')) $('rep-box').close(); };
+        $('rep-box').onclose = () => { $('rep-code').textContent = ''; const b = document.querySelector('#cl-panel [data-do=rep]'); if (b) b.focus({ preventScroll: true }); };
+        $('rep-make').onclick = async () => {
+            const fresh = !repInfo.ready;
+            if ((repInfo.rep || repInfo.waiting) && !confirm(repInfo.rep ? 'Make a new code? The rep now will not be able to mark any more.' : 'Make a new code? The last one will stop working.')) return;
+            $('rep-make').disabled = true;
+            const r = await repCall('hw_rep');
+            $('rep-make').disabled = false;
+            if (r.error) return repFail(r);
+            if (fresh) { // the page starts with the marks you have already
+                const text = localStorage.getItem('class-list:' + hwTitle(repFor));
+                hwQueue(repFor, []);
+                hwNote(repFor, null, text);
+            }
+            localStorage.setItem('hw-site:' + repFor, '1');
+            delete hwTold[repFor];
+            repDraw(r.data);
+            $('rep-code').textContent = r.data.code.replace(/(\d{4})(\d{4})/, '$1 $2');
+            $('rep-new').hidden = false;
+            hwLive = true;
+            tellHw();
+        };
+        const repCopied = async (b, text) => { const was = b.textContent; let ok = true; try { await navigator.clipboard.writeText(text); } catch (e) { ok = false; } b.textContent = ok ? 'Copied' : 'Not copied'; setTimeout(() => { b.textContent = was; }, 2500); };
+        $('rep-copy').onclick = () => repCopied($('rep-copy'), `${repFor} homework page for the ${HW_SITES[repFor].rep.toLowerCase()}:\n${repLink()}\n\nCode: ${$('rep-code').textContent.replace(/\s/g, '')}\nIt works once, on one device, so use the one you will be marking on. Please don't share it.`);
+        $('rep-link').onclick = () => repCopied($('rep-link'), repLink());
+        $('rep-form').onsubmit = async e => {
+            e.preventDefault();
+            const code = $('rep-pass').value.trim();
+            if (!/^[0-9]{6,12}$/.test(code)) { $('rep-view').textContent = 'Use 6 to 12 numbers.'; return; }
+            const r = await repCall('hw_passcode', { code });
+            if (r.error) return repFail(r);
+            $('rep-pass').value = '';
+            repDraw(r.data);
+        };
+        $('rep-hide').onclick = async () => { const r = await repCall('hw_passcode', { code: null }); if (r.error) return repFail(r); repDraw(r.data); };
+        $('rep-off').onclick = async () => {
+            if (!confirm(`Turn off the ${repFor} page? Its names and marks are deleted there. Your homework table keeps its marks.`)) return;
+            const r = await repCall('hw_off');
+            if (r.error) return repFail(r);
+            localStorage.removeItem('hw-site:' + repFor);
+            real.removeItem('ttsync:hw:' + repFor);
+            delete hwTold[repFor];
+            $('rep-new').hidden = true;
+            repDraw({ ready: false });
+        };
+
         const mumSay = words => { $('mum-site-say').textContent = words; };
         function mumReady(d) {
             $('mum-links').hidden = !d.ready;
