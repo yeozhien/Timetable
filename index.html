@@ -391,14 +391,13 @@
         :where(html.warm) .cube-back:hover {
             background: #f0f5fc;
 }
-        .cube-back:hover svg { transform: rotate(180deg); }
         .cube-back.hidden { display: none; }
         body.fit-screen .cube-back { width: 34px; height: 34px; }
         .cube-back:focus-visible { outline: 2px solid #4f46e5; outline-offset: 1px; }
         :where(html.warm) .cube-back:focus-visible {
             outline: 2px solid #2258b4;
 }
-        [data-reminders="cube"] .reminder-body > .reminder-list, [data-reminders="cube"] .cube-back, [data-reminders="list"] .reminder-cube { display: none; }
+        [data-reminders="cube"] .reminder-body > .reminder-list, [data-reminders="list"] .reminder-cube { display: none; }
         .reminder-body:has(> .reminder-archive:not(.hidden)) .reminder-cube { display: none; }
         .reminder-new { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #7c3aed; color: #ffffff; }
         :where(html.warm) .reminder-new {
@@ -4235,6 +4234,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 <div class="mb-3 flex items-center gap-3">
                     <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-slate-900">Reminder/To-do</h2>
                     <button type="button" class="reminder-new" onclick="openReminder(null, false)" aria-label="Add a reminder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                    <button type="button" class="cube-back reminder-expand" aria-haspopup="dialog" title="Show all" aria-label="Show all reminders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h5v5M20 4l-6.5 6.5M9 20H4v-5M4 20l6.5-6.5"/></svg></button>
                     <button type="button" id="reminder-archive-btn" class="reminder-archive-btn" aria-haspopup="dialog" aria-label="Archive"></button>
                 </div>
                 <div id="reminder-body" class="reminder-body">
@@ -4351,6 +4351,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 <div class="reminder-head">
                     <h2>Reminder/To-do</h2>
                     <button type="button" class="reminder-new" onclick="openReminder(null, ccaArea === 'strat' ? 'strat' : true)" aria-label="Add a reminder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                    <button type="button" class="cube-back reminder-expand" aria-haspopup="dialog" title="Show all" aria-label="Show all reminders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h5v5M20 4l-6.5 6.5M9 20H4v-5M4 20l6.5-6.5"/></svg></button>
                     <button type="button" class="reminder-archive-btn" aria-haspopup="dialog" aria-label="Archive"></button>
                 </div>
                 <div class="reminder-body">
@@ -5161,7 +5162,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
         function cubeFace(r, at, total) {
             const [words, colour] = r.due ? daysLeft(r.due, toISODate(getToday()), r.also) : [];
             const day = r.due ? `${DAY_NAMES_FULL[parseISO(r.due).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(r.due))}` : 'No due date';
-            return `<button type="button" class="cube-face ${r.cca ? ccaFrom(r) : ''} ${r.also ? 'is-also' : ''}" data-cube aria-haspopup="dialog" aria-label="${escapeHtml(`${r.text}, ${r.due ? `${day}, ${words}` : day}. Show all ${total} reminder${total === 1 ? '' : 's'}`)}">
+            return `<button type="button" class="cube-face ${r.cca ? ccaFrom(r) : ''} ${r.also ? 'is-also' : ''}" data-open="${r.id}" aria-haspopup="dialog" aria-label="${escapeHtml(`${r.text}, ${r.due ? `${day}, ${words}` : day}. Edit`)}">
                 <span><span>${day}</span>${words ? `<i class="${colour}">${words}</i>` : ''}</span><strong><span>${r.cca ? ccaTag(r) : ''}${markDate(r.text, r.mark)}</span></strong>${r.note ? `<span class="cube-note">${richHtml(r.note)}</span>` : ''}${total > 1 || r.also ? `<small>${[r.also && `Due ${DAY_NAMES_FULL[parseISO(r.also).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(r.also))}`, total > 1 && `${at + 1} of ${total}`].filter(Boolean).join(' • ')}</small>` : ''}</button>`;
         }
 
@@ -5227,7 +5228,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             return true;
         }
 
-        // ---- All the reminders in a pop-up, opened by clicking the cube; the corner of the section opens the archive in the same way ----
+        // ---- All the reminders in a pop-up, opened by the button beside +; clicking the cube opens the one reminder it shows, and the corner of the section opens the archive in the same way ----
         let todoFrom = null; // { id of the section, archive } while open
         const todoHtml = {}; // what each section's pop-up holds, as [current, archived]
         function drawTodo() {
@@ -5251,13 +5252,12 @@ html.dark #tt-drive-time { color-scheme: dark; }
             const { id, archive } = todoFrom, box = document.getElementById(id);
             todoFrom = null;
             document.getElementById('todo-modal').classList.replace('flex', 'hidden');
-            // Back to the corner button; not to the cube, which stands still while it is focused
             if (archive) box.querySelector('.reminder-archive-btn').focus({ preventScroll: true });
-            else box.querySelector('.reminder-new').focus({ preventScroll: true });
+            else box.querySelector('.reminder-expand').focus({ preventScroll: true });
         }
         document.addEventListener('click', e => {
-            const face = e.target.closest('[data-cube]'), corner = e.target.closest('.reminder-archive-btn');
-            if (face || corner) openTodo((face || corner).closest('[data-reminders]').id, !!corner);
+            const all = e.target.closest('.reminder-expand'), corner = e.target.closest('.reminder-archive-btn');
+            if (all || corner) openTodo((all || corner).closest('[data-reminders]').id, !!corner);
             else if (e.target.closest('#todo-close')) closeTodo();
             else if (e.target.closest('#todo-new')) openReminder(null, todoFrom.id === 'reminders' ? false : ccaArea === 'strat' ? 'strat' : true);
         });
