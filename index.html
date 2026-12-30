@@ -268,6 +268,18 @@
             border-top-color: #dc2626;
             border-bottom: 0;
         }
+        /* Possible times for a meeting: one dashed box over the periods it covers, each still tapped on its own */
+        #timetable-table td.maybe { position: relative; }
+        .maybe-box { position: absolute; inset: 5px -1px 5px 0; border: 2px dashed #0f766e; border-width: 2px 0; background: #f0fdfa; }
+        .maybe-box.first { left: 4px; border-left-width: 2px; border-radius: 12px 0 0 12px; } .maybe-box.last { right: 4px; border-right-width: 2px; border-radius: 0 12px 12px 0; }
+        .maybe-words { position: absolute; z-index: 2; top: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; width: calc(var(--n) * 100%); height: 100%; padding: 0 6px; color: #115e59; font-size: 11px; line-height: 1.3; text-align: center; pointer-events: none; }
+        .maybe-words b { font-size: 13px; } .maybe-words time { font-weight: 600; }
+        td.maybe:hover .maybe-box { background: #ccfbf1; }
+        body.mobile-view-mode #timetable-table td.maybe { overflow: visible; } body.mobile-view-mode #timetable-table td.maybe:has(.maybe-words) { z-index: 2; }
+        body.mobile-view-mode .maybe-box { inset: 0 8px 0 var(--gutter, 0); margin-left: 6px; border-width: 0 2px; }
+        body.mobile-view-mode .maybe-box.first { top: 4px; border-top-width: 2px; border-radius: 12px 12px 0 0; } body.mobile-view-mode .maybe-box.last { bottom: 4px; border-bottom-width: 2px; border-radius: 0 0 12px 12px; }
+        body.mobile-view-mode .maybe-words { width: 100%; height: calc(var(--n) * 100%); align-items: flex-start; padding: 0 40px 0 calc(var(--gutter, 0px) + 20px); text-align: left; font-size: 13px; } body.mobile-view-mode .maybe-words b { font-size: 15px; }
+        html.dark .maybe-box { border-color: #5eead4; background: #12302f; } html.dark .maybe-words { color: #99f6e4; } html.dark td.maybe:hover .maybe-box { background: #17403e; }
         /* What is over keeps its own colours, only softer; saturate stops the words turning grey */
         .now-past > *, #timetable-body tr.day-over:not(.day-words) > td:first-child > * {
             opacity: 0.55;
@@ -6287,6 +6299,20 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     if (!recurringCls) {
                         td.className = 'slot h-24 p-1 border-r border-slate-200 last:border-r-0 align-middle group cursor-pointer';
                         td.onclick = () => openSlotModal(DAY_NAMES[dayIdx], dayDate, slot, week, lessonDay);
+                        const p = slot.periodNum, maybe = POSSIBLE_TIMES && hasLessons(week) && !kind && POSSIBLE_TIMES.blocks.find(b => b[0] === lessonDay && p >= b[1] && p <= b[2]);
+                        if (maybe) {
+                            // The part of the block around this period that is still free; under an hour is no use
+                            const free = q => q >= maybe[1] && q <= maybe[2] && !lessonShown(toISODate(dayDate), week, lessonDay, q) && !entries.some(x => !x.tucked && q >= x.startPeriodNum && q < x.startPeriodNum + x.span);
+                            let a = p, b = p;
+                            while (free(a - 1)) a--;
+                            while (free(b + 1)) b++;
+                            if (b > a) {
+                                td.classList.add('maybe');
+                                td.innerHTML = `<span class="maybe-box ${p === a ? 'first' : ''} ${p === b ? 'last' : ''}"></span>${p === a ? `<span class="maybe-words" style="--n:${b - a + 1}"><b>${escapeHtml(POSSIBLE_TIMES.title)}?</b><span>${escapeHtml(POSSIBLE_TIMES.who)}, <time>${periodStart(a)}–${periodStart(b + 1)}</time></span>${maybe[3] ? `<span>${escapeHtml(maybe[3])}</span>` : ''}</span>` : ''}`;
+                                tr.appendChild(td);
+                                return;
+                            }
+                        }
                         td.innerHTML = '<div class="w-full h-full min-h-[2rem] rounded-lg border border-transparent group-hover:border-indigo-200 group-hover:bg-indigo-50/50 transition-all"></div>';
                         tr.appendChild(td);
                         return;
@@ -7948,6 +7974,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
         const slotEntries = {};
         let activeSlot = null;
         // School events that sit in the grid like a lesson (from the school calendar)
+        // A weekly meeting still being arranged: its possible times, as [day, first period, last period, note]. Only a sketch on the timetable, so it never counts as busy
+        const POSSIBLE_TIMES = TT.possible || null;
         const TIMED_EVENTS = TT.timed;
         // Each can be edited like your own entries: it is then kept as one of those, and the school's version is put away
         const timedGone = (iso, p) => `slot-gone:${iso}:${p}`;
