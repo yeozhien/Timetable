@@ -7026,7 +7026,19 @@ html.dark #tt-drive-time { color-scheme: dark; }
             requestAnimationFrame(step);
         }
 
+        // The first screen is as tall as the window; when the week needs more than that, it grows, so nothing below lies under the timetable
+        function fitWeek() {
+            const el = document.getElementById('first-screen'), at = scrollY;
+            el.style.height = '';
+            if (!document.body.classList.contains('fit-screen')) return;
+            const week = document.getElementById('week-block').getBoundingClientRect(), top = el.getBoundingClientRect(), zoom = top.width / el.offsetWidth || 1;
+            const need = (week.bottom - top.top) / zoom;
+            if (need > el.offsetHeight + 1) el.style.height = `${Math.ceil(need)}px`;
+            if (scrollY !== at) scrollTo(0, at);
+        }
+
         function drawNow() {
+            fitWeek();
             const table = document.getElementById('timetable-table');
             const headerRow = document.getElementById('timetable-header-row');
             document.querySelectorAll('.now-tag, .now-line').forEach(t => t.remove());
