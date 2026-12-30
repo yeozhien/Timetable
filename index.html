@@ -26,7 +26,7 @@
         let ts = {};
         try { ts = JSON.parse(real.getItem('ttsync:ts')) || {}; } catch (e) {}
         const keepTs = () => { try { real.setItem('ttsync:ts', JSON.stringify(ts)); } catch (e) {} };
-        const sync = window.ttSync = { real, P, ts, keepTs, LOCAL, dirty: new Set(), changed: () => {} };
+        const sync = window.ttSync = { real, P, ts, keepTs, LOCAL, dirty: new Set(), changed: () => {}, log: () => {} };
         const touch = k => {
             if (LOCAL.test(k)) return;
             ts[k] = Math.max(Date.now(), (ts[k] || 0) + 1);
@@ -37,8 +37,8 @@
         const names = () => Object.keys(real).filter(k => k.startsWith(P)).map(k => k.slice(P.length));
         const api = {
             getItem: k => real.getItem(P + k),
-            setItem: (k, v) => { v = String(v); if (!window.ttReady && !sync.bringing && !LOCAL.test(k)) return; /* nothing is kept until your own data is here */ if (real.getItem(P + k) === v) return; real.setItem(P + k, v); touch(k); },
-            removeItem: k => { if (!window.ttReady && !sync.bringing) return; if (real.getItem(P + k) === null) return; real.removeItem(P + k); touch(k); }
+            setItem: (k, v) => { v = String(v); if (!window.ttReady && !sync.bringing && !LOCAL.test(k)) return; /* nothing is kept until your own data is here */ const was = real.getItem(P + k); if (was === v) return; real.setItem(P + k, v); touch(k); sync.log(k, was, v); },
+            removeItem: k => { if (!window.ttReady && !sync.bringing) return; const was = real.getItem(P + k); if (was === null) return; real.removeItem(P + k); touch(k); sync.log(k, was, null); }
         };
         sync.names = names;
         Object.defineProperty(window, 'localStorage', { configurable: true, value: new Proxy(api, {
@@ -3875,6 +3875,12 @@ html.dark #links-list li { border-color: #47505d; background: #2b3037; } html.da
 html.dark #links-list button svg { color: #c0ccd9; } html.dark #links-list button:hover { background: #3a424d; }
 html.dark #links-form:not([hidden]) { border-color: #434a53; } html.dark #links-form label { color: #dee4eb; } html.dark #links-form input { border-color: #5b6470; background: #1e2228; color: #dee4eb; } html.dark #links-form > p { color: #fca5a5; }
 </style>
+<style id="undo-style">
+#undo-say { position: fixed; left: 50%; bottom: 24px; z-index: 90; max-width: calc(100vw - 32px); transform: translate(-50%, 12px); border-radius: 12px; background: #0f172a; padding: 11px 18px; color: #ffffff; font-size: 15px; font-weight: 600; box-shadow: 0 8px 24px rgba(15, 23, 42, .3); opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; }
+#undo-say.on { opacity: 1; transform: translate(-50%, 0); }
+html.dark #undo-say { background: #e2e8f0; color: #0f172a; }
+body.mobile-view-mode #undo-say { bottom: calc(96px + env(safe-area-inset-bottom)); }
+</style>
 <style id="rich-text">
 /* Text boxes that take bold, italics and underline, and the three buttons that show while one is in use */
 rt-box { display: block; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; cursor: text; -webkit-user-select: text; user-select: text; }
@@ -6927,6 +6933,82 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 linkEl('new').focus();
             };
         });
+
+        // ---- Ctrl+Z takes back the last change saved on this page, and Ctrl+Y (or Ctrl+Shift+Z) puts it back ----
+        // In a text box they work on the typing first, as usual. Changes from other devices are never taken back
+        (function () {
+            const KEEP = /^(slot|slot-gone|event|classSession|sow|class-list|skill-page|skill-ok|timed-gone):|^links|^(reminders|hw-completed|hw-template|cca-entries|cca-upcoming-text|strat-upcoming-text|lab-sessions|sow-hidden|lunch-log)$/;
+            const TYPED = /^(event|sow|skill-page):|upcoming-text$|^(lab-sessions|hw-template)$/; // saved letter by letter, so one go at typing is one change
+            const back = [], again = [];
+            let armed = false, applying = false;
+            ['pointerdown', 'keydown'].forEach(k => document.addEventListener(k, () => { armed = true; }, { capture: true, once: true })); // what the page does by itself on opening is not yours
+            window.ttSync.log = (k, was, now) => {
+                if (!armed || applying || !KEEP.test(k)) return;
+                const t = performance.now(), last = back[back.length - 1];
+                again.length = 0;
+                // Everything one click saves goes together
+                if (last && !last.done && (t - last.t < 80 || (TYPED.test(k) && last.keys.has(k) && t - last.t < 1500))) {
+                    last.t = t;
+                    const had = last.keys.get(k);
+                    last.keys.set(k, { was: had ? had.was : was, now });
+                    return;
+                }
+                back.push({ t, keys: new Map([[k, { was, now }]]) });
+                if (back.length > 80) back.shift();
+            };
+            const day = iso => `${DAY_NAMES_FULL[parseISO(iso).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(iso))}`;
+            function nameOf(step) {
+                const k = [...step.keys.keys()][0], iso = (k.match(/20\d\d-\d\d-\d\d/) || [''])[0], on = iso ? `, ${day(iso)}` : '';
+                const names = [[/^(slot|slot-gone|timed-gone):/, 'timetable entry'], [/^event:/, 'day events'], [/^classSession:/, 'lesson'], [/^sow/, 'scheme of work'], [/^class-list:/, 'class list'], [/^skill/, 'Skill Unlocked page'], [/^links/, 'link'], [/^reminders/, 'reminder'], [/^hw-template/, 'homework template'], [/^hw/, 'homework'], [/^cca-entries/, 'calendar entry'], [/upcoming/, 'Upcoming Events'], [/^lab/, 'practical'], [/^lunch/, 'lunch time']];
+                return names.find(([m]) => m.test(k))[1] + on;
+            }
+            function say(text) {
+                let el = document.getElementById('undo-say');
+                if (!el) { el = document.createElement('div'); el.id = 'undo-say'; el.setAttribute('role', 'status'); document.body.append(el); }
+                el.textContent = text;
+                el.classList.add('on');
+                clearTimeout(say.t);
+                say.t = setTimeout(() => el.classList.remove('on'), 3500);
+            }
+            // A pop-up that is being filled in holds its own copy, so it is left alone
+            const busy = () => !!document.querySelector('dialog[open]') || [...document.querySelectorAll('[role="dialog"].flex')].some(d => !(d.id === 'todo-modal' || (d.id === 'links-modal' && !linkNow) || (d.id === 'class-modal' && !document.getElementById('class-view').classList.contains('hidden'))));
+            function go(redo) {
+                if (!window.ttReady) return;
+                if (document.getElementById('skill-box').open && !document.getElementById('skill-undo').disabled && !redo) { document.getElementById('skill-undo').click(); return; }
+                if (busy()) return say('Close this pop-up first');
+                const from = redo ? again : back, to = redo ? back : again, step = from.pop();
+                if (!step) return say(redo ? 'Nothing to redo' : 'Nothing to undo');
+                const pairs = [...step.keys].map(([k, v]) => [k, redo ? v.was : v.now, redo ? v.now : v.was]);
+                if (pairs.some(([k, now]) => localStorage.getItem(k) !== now)) return say(`Not ${redo ? 'redone' : 'undone'}: the ${nameOf(step)} has changed since`);
+                applying = true;
+                try { pairs.forEach(([k, , v]) => (v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v))); }
+                finally { applying = false; }
+                step.done = true;
+                to.push(step);
+                lastPeriods.clear();
+                applying = true;
+                try {
+                    window.ttRefresh();
+                    const tpl = localStorage.getItem('hw-template');
+                    if (step.keys.has('hw-template')) document.getElementById('hw-template').value = tpl || HW_TEMPLATE;
+                    closeDayEvents();
+                    if (activeClassSessionKey) setClassMode(false);
+                } finally { applying = false; }
+                say(`${redo ? 'Redone' : 'Undone'}: ${nameOf(step)}${redo ? '' : ' (Ctrl+Y puts it back)'}`);
+            }
+            let typed = false;
+            document.addEventListener('input', () => { typed = true; }, true);
+            window.addEventListener('keydown', e => {
+                if (!(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing) return;
+                const k = e.key.toLowerCase(), redo = k === 'y' ? !e.shiftKey : k === 'z' && e.shiftKey;
+                if (!redo && !(k === 'z' && !e.shiftKey)) return;
+                const a = document.activeElement, box = a && (a.isContentEditable || a.matches('textarea, input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"])'));
+                if (!box) { e.preventDefault(); go(redo); return; }
+                // In a text box the browser goes first; when it has nothing left to take back, the last saved change is next
+                typed = false;
+                setTimeout(() => { if (!typed && !busy()) go(redo); }, 30);
+            }, true);
+        })();
 
         // ---- Summary: every reflection, by class, then by the learning outcomes tagged to the lesson ----
         let summaryRows = [];
