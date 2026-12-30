@@ -3863,6 +3863,7 @@ html body.antialiased #note-days button.is-also[aria-pressed="true"] { backgroun
 rt-box { display: block; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; cursor: text; -webkit-user-select: text; user-select: text; }
 rt-box:not(#x):is([id="note-text-rt"], [id="cca-upcoming-text-rt"]) { overflow-y: auto; }
 #note-text-rt { max-height: 46vh; }
+#sn-write rt-box { min-height: 0; }
 rt-box :is(b, strong), f-b { font-weight: 800; } rt-box :is(i, em), f-i { font-style: italic; } f-u { text-decoration: underline; text-underline-offset: 2px; }
 textarea.rt-off { display: none !important; }
 #rt-bar { position: absolute; z-index: 40; display: flex; gap: 2px; margin: 0 !important; border: 1px solid #94a3b8; border-radius: 10px; background: #ffffff; padding: 2px; box-shadow: 0 2px 8px rgba(15, 23, 42, .18); }
@@ -4067,7 +4068,10 @@ html.dark #tt-drive-time { color-scheme: dark; }
     <dialog id="sn-box" class="st-box" aria-labelledby="sn-name">
         <div class="st-top"><h2 id="sn-name" tabindex="-1"></h2><button type="button" id="sn-shut" aria-label="Close">&times;</button></div>
         <form id="sn-form" autocomplete="off">
-            <div id="sn-write"><label for="sn-text">Special Needs:</label><textarea id="sn-text" rows="6" autocomplete="off"></textarea></div>
+            <div id="sn-write">
+                <label for="sn-need">Special Need(s):</label><textarea id="sn-need" rows="2" autocomplete="off"></textarea>
+                <label for="sn-desc">Description:</label><textarea id="sn-desc" rows="4" autocomplete="off"></textarea>
+                <label for="sn-plan">Strategies:</label><textarea id="sn-plan" rows="4" autocomplete="off"></textarea></div>
             <div id="sn-ask"><label for="sn-pass" id="sn-pass-name">Password</label><input id="sn-pass" type="password" autocomplete="new-password"></div>
             <div id="sn-again"><label for="sn-pass2">Password again</label><input id="sn-pass2" type="password" autocomplete="new-password">
                 <p>This password opens all your special needs notes. Keep it safe, because a forgotten password can’t be recovered and the notes can’t be read without it.</p></div>
@@ -6035,7 +6039,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             s.place();
         }
 
-        ['st-text', 'sn-text', 'cca-upcoming-text', 'slot-info', 'reflect-well', 'reflect-improve', 'cca-notes', 'note-text', 'class-input-le', 'class-input-plan', 'class-input-hw', 'class-input-hw-q', 'class-input-notes'].forEach(id => richBox(document.getElementById(id)));
+        ['st-text', 'sn-need', 'sn-desc', 'sn-plan', 'cca-upcoming-text', 'slot-info', 'reflect-well', 'reflect-improve', 'cca-notes', 'note-text', 'class-input-le', 'class-input-plan', 'class-input-hw', 'class-input-hw-q', 'class-input-notes'].forEach(id => richBox(document.getElementById(id)));
 
         function escapeHtml(str) {
             return String(str)
@@ -6746,6 +6750,10 @@ html.dark #tt-drive-time { color-scheme: dark; }
             };
 
             // Once the password has been given, notes can be added for more students without it; reading one always asks
+            // The three parts are locked together as one note. One written before there were three opens under Special Need(s)
+            const SN_BOXES = ['sn-need', 'sn-desc', 'sn-plan'];
+            const snRead = () => { const [a, b, c] = SN_BOXES.map(k => $(k).value.trim()); return b || c ? `${a}\n\u001eDescription:\n${b}\n\u001eStrategies:\n${c}` : a; };
+            const snFill = text => { const parts = text.split(/\n\u001e(?:Description|Strategies):\n/); SN_BOXES.forEach((k, i) => { $(k).value = parts[i] || ''; }); };
             let held = null, snWho = '', step = '', was = '', leaving = false, turn = 0;
             function show(next, text = '') {
                 step = next;
@@ -6754,10 +6762,10 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 $('sn-again').hidden = next !== 'new';
                 $('sn-pass-name').textContent = next === 'new' ? 'Choose a password' : 'Password';
                 $('sn-go').textContent = next === 'ask' ? 'Open' : 'Save';
-                $('sn-text').value = was = text;
+                snFill(text); was = snRead();
                 $('sn-pass').value = $('sn-pass2').value = $('sn-say').textContent = '';
                 leaving = false;
-                $(next === 'ask' ? 'sn-pass' : 'sn-text').focus();
+                $(next === 'ask' ? 'sn-pass' : 'sn-need').focus();
             }
             openSpecial = id => {
                 const s = find(id), any = anyNote();
@@ -6770,7 +6778,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             };
             function snShut() {
                 const b = snWho && !st.open && document.querySelector(`#cl-panel [data-star="${snWho}"]`);
-                turn++; snWho = was = $('sn-text').value = $('sn-pass').value = $('sn-pass2').value = '';
+                turn++; snFill(''); snWho = was = $('sn-pass').value = $('sn-pass2').value = '';
                 $('sn-go').disabled = false;
                 if (sn.open) sn.close();
                 if (b) b.focus({ preventScroll: true });
@@ -6778,11 +6786,11 @@ html.dark #tt-drive-time { color-scheme: dark; }
             const say = (t, at) => { $('sn-say').textContent = t; if (at) $(at).focus(); };
             $('sn-form').onsubmit = async e => {
                 e.preventDefault();
-                const now = turn, pass = $('sn-pass').value, text = $('sn-text').value.trim();
+                const now = turn, pass = $('sn-pass').value, text = snRead();
                 if ($('sn-go').disabled) return;
                 if (!(window.crypto && crypto.subtle)) return say('This browser can’t lock notes, so nothing was saved.');
                 if (step === 'new') {
-                    if (!text) return say('Type the note first.', 'sn-text');
+                    if (!text) return say('Type the note first.', 'sn-need');
                     if (pass.length < 6) return say('Use at least 6 characters.', 'sn-pass');
                     if (pass !== $('sn-pass2').value) return say('The two passwords are different.', 'sn-pass2');
                 } else if (step === 'ask' && !pass) return say('Type your password.', 'sn-pass');
@@ -6809,10 +6817,10 @@ html.dark #tt-drive-time { color-scheme: dark; }
             };
             // Closing with words not saved asks once first
             const leave = () => {
-                if (step !== 'ask' && $('sn-text').value !== was && !leaving) { leaving = true; return say('Not saved yet. Press Save, or close again to leave without saving.'); }
+                if (step !== 'ask' && snRead() !== was && !leaving) { leaving = true; return say('Not saved yet. Press Save, or close again to leave without saving.'); }
                 snShut();
             };
-            $('sn-text').oninput = () => { leaving = false; $('sn-say').textContent = ''; };
+            SN_BOXES.forEach(k => { $(k).oninput = () => { leaving = false; $('sn-say').textContent = ''; }; });
             $('sn-shut').onclick = leave;
             sn.oncancel = e => { e.preventDefault(); leave(); };
             sn.onclose = () => { if (!sn.open) snShut(); };
