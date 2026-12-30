@@ -10611,6 +10611,7 @@ window.addEventListener('load', showSow);
             addFromLink();
             lessonsFromLink();
             timesFromLink();
+            swapsFromLink();
             checkRemind();
         }
 
@@ -10800,6 +10801,22 @@ window.addEventListener('load', showSow);
             localStorage.setItem('setup', JSON.stringify({ ...JSON.parse(localStorage.getItem('setup')), classes }));
             flush().finally(() => location.reload());
         }
+        // So do the days that run on another day's timetable: { date: 0 for Monday to 4 for Friday }. The list takes the place of the one before
+        function swapsFromLink() {
+            const m = location.hash.match(/^#swaps=([\w-]+)$/);
+            if (!m || !uid || !window.ttReady) return;
+            history.replaceState(null, '', location.pathname);
+            let list = null;
+            try { list = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) {}
+            const days = list && typeof list === 'object' && !Array.isArray(list) ? Object.entries(list) : null;
+            if (!days || days.length > 40 || !days.every(([iso, d]) => /^20\d\d-\d\d-\d\d$/.test(iso) && Number.isInteger(d) && d >= 0 && d <= 4)) return;
+            const now = TT.swaps || {}, line = iso => `${DAY_NAMES_FULL[parseISO(iso).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(iso))}`;
+            const back = Object.keys(now).filter(iso => !(iso in list)).sort(), set = days.filter(([iso, d]) => now[iso] !== d).sort();
+            if (!back.length && !set.length) return alert('These days are up to date already.');
+            if (!confirm(`Change these days?\n\n${[...back.map(iso => `${line(iso)}: back to its normal timetable`), ...set.map(([iso, d]) => `${line(iso)}: ${DAY_NAMES_FULL[d + 1]}'s timetable`)].join('\n')}`)) return;
+            localStorage.setItem('setup', JSON.stringify({ ...JSON.parse(localStorage.getItem('setup')), swaps: list }));
+            flush().finally(() => location.reload());
+        }
         // Whole-class timetables come the same way, squeezed small as they are long
         async function timesFromLink() {
             const m = location.hash.match(/^#classtimes=([\w-]+)$/);
@@ -10816,7 +10833,7 @@ window.addEventListener('load', showSow);
             drawClasses();
             switchTab('classes');
         }
-        window.addEventListener('hashchange', () => { addFromLink(); lessonsFromLink(); timesFromLink(); });
+        window.addEventListener('hashchange', () => { addFromLink(); lessonsFromLink(); timesFromLink(); swapsFromLink(); });
 
         function listen() {
             if (live) return;
