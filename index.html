@@ -6607,7 +6607,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             }).join('')}</tbody></table></div>${open ? more(open) : '<p class="cl-key">Click a lesson to see its teachers and rooms.</p>'}`;
         }
         // Classes with a page of their own, where a class rep marks who has submitted. It shares the marks with the homework table here
-        const HW_SITES = { '3F': { path: '3f/', rep: 'Chem rep' } };
+        const HW_SITES = { '3F': { path: '3f/', rep: 'Chem rep' }, '3C': { path: '3c/', rep: 'Physics rep' }, '1R2': { path: '1r2/', rep: 'Science rep' }, '1U4': { path: '1u4/', rep: 'Science rep' } };
         const cls0 = () => clClasses().find(c => c.title === clTitle) || {};
         // What that page is sent: names and numbers, and the homework given so far. Nothing else about a student goes there
         function hwPage(name) {
@@ -6615,20 +6615,22 @@ html.dark #tt-drive-time { color-scheme: dark; }
             if (!cls) return null;
             let d = {};
             try { d = JSON.parse(localStorage.getItem('class-list:' + cls.title)) || {}; } catch (e) {}
-            const today = toISODate(getToday());
-            return { class: name, students: (d.students || []).map((s, i) => ({ id: s.id, name: s.name, no: i + 1 })), tasks: [
+            const today = toISODate(getToday()), mixed = /^\d[A-Z]\d/.test(name), own = name === '3C';
+            if (own) clSplitReg(d);
+            return { class: name, ...(mixed ? { col: 'Class (Reg. no.)' } : {}), students: (d.students || []).map((s, i) => ({ id: s.id, name: s.name, no: mixed ? clBand(s) : own ? s.reg || '' : i + 1 })), tasks: [
                 ...collectHomework().filter(x => x.cls.title === cls.title && x.iso <= today).map(x => ({ id: 'hw:' + hwKey(x), title: plainText(x.text), given: x.iso, due: x.due })),
                 ...(d.tasks || []).filter(t => t.added <= today).map(t => ({ id: t.id, title: t.title, given: t.added, due: t.due || '' }))
             ] };
         }
+        // In 3C, a register number typed in front of a name (12 Tan Mei Ling) is kept as the number
+        const clSplitReg = d => (d.students || []).forEach(s => {
+            const m = s.name.match(/^\s*\(?(\d{1,3})\)?[\s.):,-]*(\D.*)$/);
+            if (m && (!s.reg || Number(s.reg) === Number(m[1]))) Object.assign(s, { reg: s.reg || m[1], name: m[2].trim() });
+        });
         function clRead() {
             let d = {};
             try { d = JSON.parse(localStorage.getItem('class-list:' + clTitle)) || {}; } catch (e) {}
-            // In 3C, a register number typed in front of a name (12 Tan Mei Ling) is kept as the number
-            if (clRegOnly()) (d.students || []).forEach(s => {
-                const m = s.name.match(/^\s*\(?(\d{1,3})\)?[\s.):,-]*(\D.*)$/);
-                if (m && (!s.reg || Number(s.reg) === Number(m[1]))) Object.assign(s, { reg: s.reg || m[1], name: m[2].trim() });
-            });
+            if (clRegOnly()) clSplitReg(d);
             return { ...d, students: d.students || [], tasks: d.tasks || [], marks: d.marks || {}, tests: d.tests || [], scores: d.scores || {} };
         }
         // Every change starts from what is saved now, as another device may have added to it

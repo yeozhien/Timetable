@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>3C Physics homework</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1a4a9e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="3C Physics">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:#eaf2fd;--card:#fff;--head:#eef3fb;--ink:#0f172a;--soft:#475569;--line:#d3deee;--main:#1a4a9e;--onmain:#fff;--in:#dcfce7;--inink:#14532d;--late:#fef3c7;--lateink:#78350f;--out:#fee2e2;--outink:#7f1d1d}
+@media(prefers-color-scheme:dark){:root{--bg:#14181d;--card:#1e2329;--head:#262d36;--ink:#e2e8f0;--soft:#b6c2d1;--line:#3b4552;--main:#a8caf0;--onmain:#10243f;--in:#215031;--inink:#c9f5da;--late:#574d24;--lateink:#fbe3a6;--out:#4e2020;--outink:#f6c4c4}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 Inter,system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2,p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+header{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{color:var(--main);font-size:28px;font-weight:800;line-height:1.2}
+.pill{flex:none;min-height:44px;border:0;border-radius:99px;background:var(--main);padding:0 20px;color:var(--onmain);font-weight:700}
+.pill.off{border:1.5px solid var(--main);background:none;color:var(--main)}
+#old{flex:none;margin-bottom:12px;border-radius:12px;background:var(--late);padding:9px 14px;color:var(--lateink);font-weight:600}
+#box{flex:0 1 auto;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{--no:64px;border-collapse:separate;border-spacing:0;width:100%}
+th,td{border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:0;text-align:center}
+tr>:first-child{border-left:0}tbody tr:last-child>*{border-bottom:0}
+thead th{position:sticky;top:0;z-index:2;background:var(--head);padding:10px;vertical-align:top;font-weight:700}
+.hw{min-width:150px}.hw small{display:block;margin-top:2px;color:var(--soft);font-size:14px;font-weight:400}
+.no{position:sticky;left:0;z-index:1;width:var(--no);min-width:var(--no);background:var(--card);color:var(--soft);font-variant-numeric:tabular-nums}
+.name{position:sticky;left:var(--no);z-index:1;width:260px;min-width:190px;background:var(--card);padding:0 14px;text-align:left;font-weight:600;overflow-wrap:anywhere}
+table.mixed{--no:120px}
+thead .no,thead .name{z-index:3;background:var(--head);color:var(--ink);vertical-align:middle}
+.all{min-height:40px;margin-top:8px;border:1.5px solid var(--main);border-radius:10px;background:var(--card);padding:0 14px;color:var(--main);font-size:15px;font-weight:700}
+.m{display:grid;place-items:center;width:100%;height:46px;border:0;background:none;color:var(--soft);font-weight:700}
+button.m:hover{background:var(--head)}button.m:focus-visible,.all:focus-visible{outline-offset:-3px}
+.m[data-v="1"]{background:var(--in)!important;color:var(--inink)}.m[data-v="2"]{background:var(--late)!important;color:var(--lateink)}.m[data-v="3"]{background:var(--out)!important;color:var(--outink)}
+.empty{padding:32px 16px;color:var(--soft);text-align:center}
+dialog{width:min(380px,calc(100vw - 32px));border:0;border-radius:20px;background:var(--card);padding:22px;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(15,23,42,.5)}
+h2{color:var(--main);font-size:21px;font-weight:800}
+label{display:block;margin-top:14px;font-weight:600}
+input{display:block;width:100%;min-height:48px;margin-top:5px;border:1.5px solid var(--soft);border-radius:12px;background:var(--card);padding:0 12px;font-size:17px}
+#say{min-height:22px;margin-top:10px;color:var(--outink);font-weight:600}
+.go{display:flex;gap:8px;margin-top:8px}.go .pill{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%);border-radius:14px;background:#0f172a;padding:6px 18px;min-height:52px;color:#fff;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#toast button{min-height:40px;border:0;background:none;color:#a8caf0;font-weight:700;text-decoration:underline}
+@media(max-width:600px){h1{font-size:22px}.pill{padding:0 14px}table{--no:46px}table.mixed{--no:78px}.no{font-size:14px}.name{min-width:120px;width:120px;padding:4px 8px;font-size:15px}.hw{min-width:120px}thead th{padding:8px 6px;font-size:15px}}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><button type="button" class="pill" id="log" hidden></button></header>
+<p id="old" role="status" hidden>You’re offline. This may be out of date.</p>
+<main id="box" tabindex="-1"><p class="empty" id="wait">Loading…</p></main>
+<dialog id="login" aria-labelledby="login-title"><form id="form"><h2 id="login-title"></h2>
+<label for="user">Username</label><input id="user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" required>
+<label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" maxlength="60" required>
+<p id="say" role="alert"></p><div class="go"><button type="button" class="pill off" id="shut">Cancel</button><button class="pill" id="go">Log in</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>{
+// One page for one class. No names or homework are in this file: they come from the teacher's account, through the link
+const CLASS='3C',TITLE='3C Physics',REP='Physics rep';
+const API='https://emavwpfstxueporrhbct.supabase.co/rest/v1/rpc/',APIKEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtYXZ3cGZzdHh1ZXBvcnJoYmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NjczMDUsImV4cCI6MjExMzI0MzMwNX0.rol4zZJrOwMClTWXk9Y7uIiJYTsoplr9MbwQgzQN3Mw';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const KEEP='homework-'+CLASS,saved=(()=>{try{return JSON.parse(localStorage.getItem(KEEP))||{}}catch(e){return {}}})();
+const LINK=(location.hash.match(/^#([0-9a-f-]{36})$/i)||[])[1]||saved.link;
+// Only the link, and whether the rep is logged in here, stay on the device. The password never does
+let rep=saved.link===LINK&&saved.rep||null;
+const keep=r=>{rep=r;try{localStorage.setItem(KEEP,JSON.stringify({link:LINK,rep}))}catch(e){}};
+let data=null,saving=0,saves=0,drawn='';
+const SIGN=['','✓','Late','✗'],WORDS=['Not submitted yet','Submitted','Submitted late','Not submitted'];
+const day=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const mark=(s,t)=>(data.marks[s]||{})[t]||0,people=()=>data.page.students||[];
+// Latest first, so the newest is beside the names
+const tasks=()=>(data.page.tasks||[]).slice().sort((a,b)=>(b.due||b.given||'').localeCompare(a.due||a.given||''));
+const left=t=>people().filter(s=>![1,2].includes(mark(s.id,t)));
+
+function draw(){
+  const can=data.edit,all=people(),list=tasks();
+  $('log').hidden=false;$('log').textContent=can?'Log out':REP+' log in';$('log').classList.toggle('off',can);
+  const html=!all.length?'<p class="empty">No names yet</p>':`<table class="${data.page.col?'mixed':''}"><thead><tr><th scope="col" class="no">${esc(data.page.col||'Reg. no.')}</th><th scope="col" class="name">Name</th>${list.map(t=>{const n=left(t.id).length;return `<th scope="col" class="hw">${esc(t.title)}<small>${t.due?'Due '+day(t.due):'No due date'}</small><small>${all.length-n}/${all.length}</small>${can?`<button type="button" class="all" data-all="${esc(t.id)}" aria-label="${n?'Tick':'Untick'} all: ${esc(t.title)}">${n?'Tick all':'Untick all'}</button>`:''}</th>`}).join('')||'<th scope="col" class="hw">No homework yet</th>'}</tr></thead><tbody>${all.map(s=>`<tr><td class="no">${esc(s.no)}</td><th scope="row" class="name">${esc(s.name)}</th>${list.map(t=>{const v=mark(s.id,t.id),say=`aria-label="${esc(s.name)}, ${esc(t.title)}: ${WORDS[v]}"`;return `<td>${can?`<button type="button" class="m" data-v="${v}" data-s="${esc(s.id)}" data-t="${esc(t.id)}" ${say}>${SIGN[v]}</button>`:`<span class="m" data-v="${v}" role="img" ${say}>${SIGN[v]}</span>`}</td>`}).join('')||'<td></td>'}</tr>`).join('')}</tbody></table>`;
+  if(html===drawn)return;
+  const f=document.activeElement,was=f&&$('box').contains(f)?[f.dataset.s,f.dataset.t,f.dataset.all].join():'',at=[$('box').scrollLeft,$('box').scrollTop];
+  drawn=html;$('box').innerHTML=html;[$('box').scrollLeft,$('box').scrollTop]=at;
+  const back=was&&[...$('box').querySelectorAll('button')].find(b=>[b.dataset.s,b.dataset.t,b.dataset.all].join()===was);if(back)back.focus({preventScroll:true});
+}
+let gone;const toast=(words,undo)=>{const b=$('toast');b.textContent=words;if(undo){const u=document.createElement('button');u.type='button';u.textContent='Undo';u.onclick=()=>{b.hidden=true;undo()};b.append(u)}b.hidden=false;clearTimeout(gone);gone=setTimeout(()=>{b.hidden=true},undo?8000:4000)};
+const tell=words=>{data=null;drawn='';$('log').hidden=true;$('box').innerHTML=`<p class="empty">${esc(words)}</p>`};
+
+async function ask(fn,body){
+  const r=await fetch(API+fn,{method:'POST',headers:{apikey:APIKEY,'content-type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});
+  if(!r.ok)throw Error(r.status);return r.json();
+}
+function take(r){
+  data={page:r.page||{},marks:r.marks||{},edit:r.edit};$('old').hidden=true;
+  if(rep&&!r.edit){keep(null);toast('You have been logged out. The password was changed.')}
+  draw();
+}
+let looking=false;
+async function look(){
+  if(!LINK||looking||saving||document.hidden)return;
+  looking=true;const n=saves;
+  try{const r=await ask('hw_look',{link:LINK,rep});
+    if(!saving&&n===saves){if(r)take(r);else tell('This page is no longer in use. Ask your teacher for the new link.')} // a tick made meanwhile is newer than this
+  }catch(e){if(data)$('old').hidden=false;else{tell('Can’t connect. Check your internet.');setTimeout(()=>{if(!data)look()},8000)}}
+  looking=false;
+}
+let line=Promise.resolve();
+// Shown at once, then saved; if it can't be saved it goes back to what was there
+function put(task,ids,v){
+  const was=ids.map(s=>[s,mark(s,task)]);
+  const set=(s,x)=>{const m=data.marks[s]={...data.marks[s]};if(x)m[task]=x;else delete m[task]};
+  ids.forEach(s=>set(s,v));saving++;saves++;draw();
+  line=line.then(async()=>{
+    let r;try{r=await ask('hw_tick',{link:LINK,rep,task,students:ids,value:v})}catch(e){r={error:'net'}}
+    saving--;saves++;
+    if(r.error){
+      if(!data)return;
+      was.forEach(([s,x])=>set(s,x));
+      if(r.error==='out'){data.edit=false;keep(null)}
+      toast({net:'Not saved. Check your internet and try again.',out:'Not saved. Please log in again.'}[r.error]||'Not saved. The list has just changed.');draw();if(r.error!=='net')look();
+    }else if(!saving)take(r);
+  });
+}
+$('box').onclick=e=>{
+  const b=e.target.closest('button');if(!b||!data||!data.edit)return;
+  if(b.dataset.s){
+    const v=mark(b.dataset.s,b.dataset.t);
+    if(v===2)return toast('Your teacher marked this as late.');
+    put(b.dataset.t,[b.dataset.s],v===1?0:1);
+  }else if(b.dataset.all){
+    const t=b.dataset.all,todo=left(t),on=todo.length>0,ids=(on?todo:people().filter(s=>mark(s.id,t)===1)).map(s=>s.id);
+    if(!ids.length)return toast('Your teacher marked these as late.');
+    const old=[0,1,3].map(v=>[v,ids.filter(s=>mark(s,t)===v)]);
+    put(t,ids,on?1:0);toast(on?'All ticked':'All unticked',()=>{if(data&&data.edit)old.forEach(([v,x])=>{if(x.length)put(t,x,v)})});
+  }
+};
+$('log').onclick=()=>{
+  if(data.edit){keep(null);data.edit=false;draw();toast('Logged out');return}
+  $('say').textContent='';$('login').showModal();$('user').focus();
+};
+$('shut').onclick=()=>$('login').close();
+$('login').onclose=()=>{$('pass').value='';$('log').focus()};
+$('form').onsubmit=async e=>{
+  e.preventDefault();$('go').disabled=true;$('say').textContent='';
+  let r;try{r=await ask('hw_login',{link:LINK,username:$('user').value,password:$('pass').value})}catch(x){r={error:'net'}}
+  $('go').disabled=false;
+  if(r.error){$('say').textContent={wrong:'Wrong username or password.',wait:'Too many wrong tries. Wait 15 minutes, then try again.',gone:'This page is no longer in use.'}[r.error]||'Can’t connect. Check your internet and try again.';if(r.error==='wrong'){$('pass').value='';$('pass').focus()}return}
+  keep(r.rep);saves++;take(r);$('login').close();toast('Logged in. Tap a box to tick it.');
+};
+
+$('title').textContent=TITLE;$('login-title').textContent=REP+' log in';
+// An iPad keeps the whole address, link included, only when there is no manifest; Android needs one
+if(!(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
+if(LINK){if(saved.link!==LINK)keep(null);look()}else tell('Open this page with the link from your teacher.');
+setInterval(look,15000);document.addEventListener('visibilitychange',look);addEventListener('online',look);addEventListener('focus',look);
+addEventListener('hashchange',()=>{if(location.hash.length===37&&location.hash.slice(1)!==LINK)location.reload()});
+}</script>
+</body>
+</html>

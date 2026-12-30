@@ -26,13 +26,14 @@ h1{color:var(--main);font-size:28px;font-weight:800;line-height:1.2}
 .pill.off{border:1.5px solid var(--main);background:none;color:var(--main)}
 #old{flex:none;margin-bottom:12px;border-radius:12px;background:var(--late);padding:9px 14px;color:var(--lateink);font-weight:600}
 #box{flex:0 1 auto;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
-table{border-collapse:separate;border-spacing:0;width:100%}
+table{--no:64px;border-collapse:separate;border-spacing:0;width:100%}
 th,td{border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:0;text-align:center}
 tr>:first-child{border-left:0}tbody tr:last-child>*{border-bottom:0}
 thead th{position:sticky;top:0;z-index:2;background:var(--head);padding:10px;vertical-align:top;font-weight:700}
 .hw{min-width:150px}.hw small{display:block;margin-top:2px;color:var(--soft);font-size:14px;font-weight:400}
-.no{position:sticky;left:0;z-index:1;width:64px;min-width:64px;background:var(--card);color:var(--soft);font-variant-numeric:tabular-nums}
-.name{position:sticky;left:64px;z-index:1;width:260px;min-width:190px;background:var(--card);padding:0 14px;text-align:left;font-weight:600;overflow-wrap:anywhere}
+.no{position:sticky;left:0;z-index:1;width:var(--no);min-width:var(--no);background:var(--card);color:var(--soft);font-variant-numeric:tabular-nums}
+.name{position:sticky;left:var(--no);z-index:1;width:260px;min-width:190px;background:var(--card);padding:0 14px;text-align:left;font-weight:600;overflow-wrap:anywhere}
+table.mixed{--no:120px}
 thead .no,thead .name{z-index:3;background:var(--head);color:var(--ink);vertical-align:middle}
 .all{min-height:40px;margin-top:8px;border:1.5px solid var(--main);border-radius:10px;background:var(--card);padding:0 14px;color:var(--main);font-size:15px;font-weight:700}
 .m{display:grid;place-items:center;width:100%;height:46px;border:0;background:none;color:var(--soft);font-weight:700}
@@ -48,24 +49,24 @@ input{display:block;width:100%;min-height:48px;margin-top:5px;border:1.5px solid
 .go{display:flex;gap:8px;margin-top:8px}.go .pill{flex:1}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%);border-radius:14px;background:#0f172a;padding:6px 18px;min-height:52px;color:#fff;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 #toast button{min-height:40px;border:0;background:none;color:#a8caf0;font-weight:700;text-decoration:underline}
-@media(max-width:600px){h1{font-size:22px}.pill{padding:0 14px}.no{width:46px;min-width:46px;font-size:14px}.name{left:46px;min-width:120px;width:120px;padding:4px 8px;font-size:15px}.hw{min-width:120px}thead th{padding:8px 6px;font-size:15px}}
+@media(max-width:600px){h1{font-size:22px}.pill{padding:0 14px}table{--no:46px}table.mixed{--no:78px}.no{font-size:14px}.name{min-width:120px;width:120px;padding:4px 8px;font-size:15px}.hw{min-width:120px}thead th{padding:8px 6px;font-size:15px}}
 </style>
 </head>
 <body>
-<header><h1 id="title"></h1><button type="button" class="pill" id="log" hidden>Chem rep log in</button></header>
+<header><h1 id="title"></h1><button type="button" class="pill" id="log" hidden></button></header>
 <p id="old" role="status" hidden>You’re offline. This may be out of date.</p>
 <main id="box" tabindex="-1"><p class="empty" id="wait">Loading…</p></main>
-<dialog id="login" aria-labelledby="login-title"><form id="form"><h2 id="login-title">Chem rep log in</h2>
+<dialog id="login" aria-labelledby="login-title"><form id="form"><h2 id="login-title"></h2>
 <label for="user">Username</label><input id="user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" required>
 <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" maxlength="60" required>
 <p id="say" role="alert"></p><div class="go"><button type="button" class="pill off" id="shut">Cancel</button><button class="pill" id="go">Log in</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 <script>{
 // One page for one class. No names or homework are in this file: they come from the teacher's account, through the link
-const TITLE='3F Chemistry';
+const CLASS='3F',TITLE='3F Chemistry',REP='Chem rep';
 const API='https://emavwpfstxueporrhbct.supabase.co/rest/v1/rpc/',APIKEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtYXZ3cGZzdHh1ZXBvcnJoYmN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2NjczMDUsImV4cCI6MjExMzI0MzMwNX0.rol4zZJrOwMClTWXk9Y7uIiJYTsoplr9MbwQgzQN3Mw';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
-const KEEP='homework-3F',saved=(()=>{try{return JSON.parse(localStorage.getItem(KEEP))||{}}catch(e){return {}}})();
+const KEEP='homework-'+CLASS,saved=(()=>{try{return JSON.parse(localStorage.getItem(KEEP))||{}}catch(e){return {}}})();
 const LINK=(location.hash.match(/^#([0-9a-f-]{36})$/i)||[])[1]||saved.link;
 // Only the link, and whether the rep is logged in here, stay on the device. The password never does
 let rep=saved.link===LINK&&saved.rep||null;
@@ -80,8 +81,8 @@ const left=t=>people().filter(s=>![1,2].includes(mark(s.id,t)));
 
 function draw(){
   const can=data.edit,all=people(),list=tasks();
-  $('log').hidden=false;$('log').textContent=can?'Log out':'Chem rep log in';$('log').classList.toggle('off',can);
-  const html=!all.length?'<p class="empty">No names yet</p>':`<table><thead><tr><th scope="col" class="no">Reg. no.</th><th scope="col" class="name">Name</th>${list.map(t=>{const n=left(t.id).length;return `<th scope="col" class="hw">${esc(t.title)}<small>${t.due?'Due '+day(t.due):'No due date'}</small><small>${all.length-n}/${all.length}</small>${can?`<button type="button" class="all" data-all="${esc(t.id)}" aria-label="${n?'Tick':'Untick'} all: ${esc(t.title)}">${n?'Tick all':'Untick all'}</button>`:''}</th>`}).join('')||'<th scope="col" class="hw">No homework yet</th>'}</tr></thead><tbody>${all.map(s=>`<tr><td class="no">${esc(s.no)}</td><th scope="row" class="name">${esc(s.name)}</th>${list.map(t=>{const v=mark(s.id,t.id),say=`aria-label="${esc(s.name)}, ${esc(t.title)}: ${WORDS[v]}"`;return `<td>${can?`<button type="button" class="m" data-v="${v}" data-s="${esc(s.id)}" data-t="${esc(t.id)}" ${say}>${SIGN[v]}</button>`:`<span class="m" data-v="${v}" role="img" ${say}>${SIGN[v]}</span>`}</td>`}).join('')||'<td></td>'}</tr>`).join('')}</tbody></table>`;
+  $('log').hidden=false;$('log').textContent=can?'Log out':REP+' log in';$('log').classList.toggle('off',can);
+  const html=!all.length?'<p class="empty">No names yet</p>':`<table class="${data.page.col?'mixed':''}"><thead><tr><th scope="col" class="no">${esc(data.page.col||'Reg. no.')}</th><th scope="col" class="name">Name</th>${list.map(t=>{const n=left(t.id).length;return `<th scope="col" class="hw">${esc(t.title)}<small>${t.due?'Due '+day(t.due):'No due date'}</small><small>${all.length-n}/${all.length}</small>${can?`<button type="button" class="all" data-all="${esc(t.id)}" aria-label="${n?'Tick':'Untick'} all: ${esc(t.title)}">${n?'Tick all':'Untick all'}</button>`:''}</th>`}).join('')||'<th scope="col" class="hw">No homework yet</th>'}</tr></thead><tbody>${all.map(s=>`<tr><td class="no">${esc(s.no)}</td><th scope="row" class="name">${esc(s.name)}</th>${list.map(t=>{const v=mark(s.id,t.id),say=`aria-label="${esc(s.name)}, ${esc(t.title)}: ${WORDS[v]}"`;return `<td>${can?`<button type="button" class="m" data-v="${v}" data-s="${esc(s.id)}" data-t="${esc(t.id)}" ${say}>${SIGN[v]}</button>`:`<span class="m" data-v="${v}" role="img" ${say}>${SIGN[v]}</span>`}</td>`}).join('')||'<td></td>'}</tr>`).join('')}</tbody></table>`;
   if(html===drawn)return;
   const f=document.activeElement,was=f&&$('box').contains(f)?[f.dataset.s,f.dataset.t,f.dataset.all].join():'',at=[$('box').scrollLeft,$('box').scrollTop];
   drawn=html;$('box').innerHTML=html;[$('box').scrollLeft,$('box').scrollTop]=at;
@@ -152,7 +153,7 @@ $('form').onsubmit=async e=>{
   keep(r.rep);saves++;take(r);$('login').close();toast('Logged in. Tap a box to tick it.');
 };
 
-$('title').textContent=TITLE;
+$('title').textContent=TITLE;$('login-title').textContent=REP+' log in';
 // An iPad keeps the whole address, link included, only when there is no manifest; Android needs one
 if(!(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});
