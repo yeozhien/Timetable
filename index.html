@@ -3887,6 +3887,22 @@ html.dark #links-list li { border-color: #47505d; background: #2b3037; } html.da
 html.dark #links-list button svg { color: #c0ccd9; } html.dark #links-list button:hover { background: #3a424d; }
 html.dark #links-form:not([hidden]) { border-color: #434a53; } html.dark #links-form label { color: #dee4eb; } html.dark #links-form input { border-color: #5b6470; background: #1e2228; color: #dee4eb; } html.dark #links-form > p { color: #fca5a5; }
 </style>
+<style id="lunch-plan-style">
+.slot-date { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: -10px 0; }
+#lunch-mark { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 1.5px solid #b45309; border-radius: 50%; color: #92400e; }
+#lunch-mark:hover { background: #fef3c7; } #lunch-mark[aria-pressed="true"] { background: #fbbf24; color: #451a03; } #lunch-mark[hidden], #lunch-plan [hidden] { display: none; }
+:is(.slot-date, .lunch-words, .lunch-chip) svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#lunch-mark:focus-visible, #lunch-plan input:focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+#lunch-plan { margin-bottom: 14px; border-radius: 14px; background: #fffbeb; padding: 10px 12px; color: #78350f; font-size: 15px; } #lunch-plan p { font-weight: 600; } #lunch-plan p:empty { display: none; }
+#lunch-plan-times { display: flex; align-items: center; gap: 8px; } #lunch-plan p:not(:empty) + #lunch-plan-times { margin-top: 8px; }
+#lunch-plan input { flex: 1; min-width: 0; min-height: 44px; border: 1px solid #b45309; border-radius: 10px; background: #ffffff; padding: 0 8px; color: #0f172a; font-size: 16px; }
+.maybe-box.lunch { border-color: #b45309; background: #fffbeb; } td.maybe:hover .maybe-box.lunch { background: #fef3c7; } .maybe-words.lunch-words { z-index: 3; color: #78350f; } .lunch-words svg { width: 18px; height: 18px; } .lunch-words time { font-size: 11.5px; }
+body.mobile-view-mode .lunch-words { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; } body.mobile-view-mode .lunch-words time { font-size: 14px; }
+.lunch-chip { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 4px; color: #92400e; font-size: 11px; font-weight: 700; } .lunch-chip svg { flex: none; width: 13px; height: 13px; } .lunch-chip { white-space: nowrap; letter-spacing: -.02em; }
+html.dark #lunch-mark { border-color: #fcd34d; color: #fcd34d; } html.dark #lunch-mark:hover { background: #46391b; } html.dark #lunch-mark[aria-pressed="true"] { background: #fbbf24; color: #451a03; }
+html.dark #lunch-plan { background: #3a3018; color: #fde9b0; } html.dark #lunch-plan input { border-color: #d6a83c; background: #171a1f; color: #e2e8f0; color-scheme: dark; }
+html.dark .maybe-box.lunch { border-color: #fcd34d; background: #352c17; } html.dark td.maybe:hover .maybe-box.lunch { background: #46391b; } html.dark .maybe-words.lunch-words, html.dark .lunch-chip { color: #fde08a; }
+</style>
 <style id="lab-style">
 .lab-btns { display: flex; gap: 4px; align-self: end; }
 .lab-row.is-locked .lab-btns { align-self: center; }
@@ -4461,12 +4477,18 @@ html.dark #tt-drive-time { color-scheme: dark; }
         <form id="slot-form" class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full max-h-full overflow-y-auto p-6">
             <div class="flex items-start justify-between mb-4">
                 <div>
-                    <h3 id="modal-slot-title" class="text-base font-bold text-slate-900"></h3>
+                    <div class="slot-date"><h3 id="modal-slot-title" class="text-base font-bold text-slate-900"></h3>
+                        <button type="button" id="lunch-mark" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></button></div>
                     <p id="modal-slot-subtitle" class="text-xs text-slate-600"></p>
                 </div>
                 <button type="button" onclick="leaveSlotModal()" aria-label="Close" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
+            </div>
+
+            <div id="lunch-plan" hidden>
+                <p id="lunch-plan-say" role="status"></p>
+                <div id="lunch-plan-times"><b>Lunch</b><input id="lunch-from" type="time" aria-label="Lunch starts"><span>to</span><input id="lunch-to" type="time" aria-label="Lunch ends"></div>
             </div>
 
             <div class="slot-types" role="group" aria-label="What is this slot for?">
@@ -6342,6 +6364,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 rail.innerHTML = `<div class="rail-rows">${slots.map(s => `<div data-rail="${s.isAssembly ? 0 : s.periodNum}"><p><b>${s.isAssembly ? 0 : s.periodNum}</b><span>${s.timeRange.replace(/\s/g, '')}</span></p></div>`).join('')}</div>`;
                 tr.appendChild(rail);
 
+                const lunch = lunchPlan(toISODate(dayDate));
+                let lunchDrawn = false;
                 slots.forEach(slot => {
                     const td = document.createElement('td');
                     td.setAttribute('data-label', slot.timeRange);
@@ -6381,6 +6405,19 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     if (!recurringCls) {
                         td.className = 'slot h-24 p-1 border-r border-slate-200 last:border-r-0 align-middle group cursor-pointer';
                         td.onclick = () => openSlotModal(DAY_NAMES[dayIdx], dayDate, slot, week, lessonDay);
+                        // Lunch is drawn over the half hours of it that are free
+                        const [l1, l2] = lunch ? lunchSpan(lunch) : [0, -1], at = slot.periodNum;
+                        if (at >= l1 && at <= l2) {
+                            const free = q => q >= l1 && q <= l2 && q <= lastPeriod(week) && !lessonShown(toISODate(dayDate), week, lessonDay, q) && !entries.some(x => !x.tucked && q >= x.startPeriodNum && q < x.startPeriodNum + x.span);
+                            let a = at, b = at;
+                            while (free(a - 1)) a--;
+                            while (free(b + 1)) b++;
+                            td.classList.add('maybe');
+                            td.innerHTML = `<span class="maybe-box lunch ${at === a ? 'first' : ''} ${at === b ? 'last' : ''}"></span>${at === a && !lunchDrawn ? `<span class="maybe-words lunch-words" style="--n:${b - a + 1}">${LUNCH_ICON}<b>Lunch</b><time>${formatTime24Hr(lunch.from)}–<wbr>${formatTime24Hr(lunch.to)}</time></span>` : ''}`;
+                            if (at === a) lunchDrawn = true;
+                            tr.appendChild(td);
+                            return;
+                        }
                         const p = slot.periodNum, maybe = POSSIBLE_TIMES && hasLessons(week) && !kind && POSSIBLE_TIMES.blocks.find(b => b[0] === lessonDay && p >= b[1] && p <= b[2]);
                         if (maybe) {
                             // The part of the block around this period that is still free; under an hour is no use
@@ -6418,6 +6455,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
                     `;
                     tr.appendChild(td);
                 });
+                // Lunch at the same time as something else shows under the date instead
+                if (lunch && !lunchDrawn) dayBtn.insertAdjacentHTML('beforeend', `<span class="lunch-chip" title="Lunch">${LUNCH_ICON}<span class="sr-only">Lunch </span>${lunchWords(lunch)}</span>`);
                 // One that overlaps a lesson or another entry has a full block of its own underneath, at its own times, and the day grows to fit
                 entries.filter(x => x.tucked).forEach(x => {
                     const cells = [...tr.cells].filter(c => c.dataset.p), td = cells.find(c => x.startPeriodNum >= Number(c.dataset.p) && x.startPeriodNum < Number(c.dataset.p) + c.colSpan) || cells[cells.length - 1];
@@ -7165,7 +7204,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
         // ---- Ctrl+Z takes back the last change saved on this page, and Ctrl+Y (or Ctrl+Shift+Z) puts it back ----
         // In a text box they work on the typing first, as usual. Changes from other devices are never taken back
         (function () {
-            const KEEP = /^(slot|slot-gone|event|classSession|sow|class-list|skill-page|skill-ok|timed-gone):|^links|^(reminders|hw-completed|hw-template|cca-entries|cca-upcoming-text|strat-upcoming-text|lab-sessions|sow-hidden|lunch-log)$/;
+            const KEEP = /^(lunch-plan|slot|slot-gone|event|classSession|sow|class-list|skill-page|skill-ok|timed-gone):|^links|^(reminders|hw-completed|hw-template|cca-entries|cca-upcoming-text|strat-upcoming-text|lab-sessions|sow-hidden|lunch-log)$/;
             const TYPED = /^(event|sow|skill-page):|upcoming-text$|^(lab-sessions|hw-template)$/; // saved letter by letter, so one go at typing is one change
             const back = [], again = [];
             let armed = false, applying = false;
@@ -8248,6 +8287,45 @@ html.dark #tt-drive-time { color-scheme: dark; }
             slotEl('slot-error').classList.add('hidden');
         }
 
+        // A lunch time you would like that day. Only a note on the timetable: it does not count as busy, and Mum is not shown it
+        const LUNCH_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>';
+        function lunchPlan(iso) {
+            try { const v = JSON.parse(localStorage.getItem('lunch-plan:' + iso)); return v && v.to > v.from ? v : null; } catch (e) { return null; }
+        }
+        const lunchSpan = v => [Math.floor((v.from - 450) / 30), Math.ceil((v.to - 450) / 30) - 1]; // first and last period it touches
+        const lunchWords = v => `${formatTime24Hr(v.from)}–${formatTime24Hr(v.to)}`;
+        function drawLunchPlan() {
+            const v = lunchPlan(activeSlot.iso), on = !!v && activeSlot.lunchHere, mark = slotEl('lunch-mark');
+            mark.hidden = !activeSlot.isNew;
+            mark.setAttribute('aria-pressed', String(on));
+            mark.title = on ? 'Remove lunch' : v ? 'Move lunch here' : 'Have lunch at this time';
+            mark.setAttribute('aria-label', mark.title);
+            slotEl('lunch-plan').hidden = !activeSlot.isNew || !v;
+            slotEl('lunch-plan-times').hidden = !on;
+            slotEl('lunch-plan-say').textContent = v && !on ? `Lunch is at ${lunchWords(v)}. Tap the lunch symbol to move it here.` : '';
+            if (on) { slotEl('lunch-from').value = formatTime24Hr(v.from); slotEl('lunch-to').value = formatTime24Hr(v.to); }
+        }
+        function setLunchPlan(v) {
+            try { if (v) localStorage.setItem('lunch-plan:' + activeSlot.iso, JSON.stringify(v)); else localStorage.removeItem('lunch-plan:' + activeSlot.iso); } catch (e) {}
+            renderTimetable();
+            drawLunchPlan();
+        }
+        slotEl('lunch-mark').onclick = () => {
+            const v = lunchPlan(activeSlot.iso);
+            if (v && activeSlot.lunchHere) { activeSlot.lunchHere = false; return setLunchPlan(null); }
+            const from = 450 + 30 * activeSlot.p;
+            activeSlot.lunchHere = true;
+            setLunchPlan({ from, to: Math.min(1439, from + (v ? v.to - v.from : 30)) });
+        };
+        ['lunch-from', 'lunch-to'].forEach(id => slotEl(id).addEventListener('change', () => {
+            const v = lunchPlan(activeSlot.iso), from = slotMins('lunch-from');
+            let to = slotMins('lunch-to');
+            if (!v || from === null || to === null) return;
+            if (id === 'lunch-from') to = Math.min(1439, from + v.to - v.from); // moving the start keeps the length
+            if (to <= from) { slotEl('lunch-plan-say').textContent = 'The end has to be after the start.'; return; }
+            setLunchPlan({ from, to });
+        }));
+
         function openSlotModal(dayName, dateObj, slot, week, lessonDay) {
             const iso = toISODate(dateObj);
             const p = slot.periodNum;
@@ -8274,6 +8352,9 @@ html.dark #tt-drive-time { color-scheme: dark; }
             slotEl('slot-delete').classList.toggle('hidden', !entry);
             chooseSlotType(entry?.type || null);
             activeSlot.isNew = !entry;
+            const lunch = lunchPlan(iso);
+            activeSlot.lunchHere = !!lunch && p >= lunchSpan(lunch)[0] && p <= lunchSpan(lunch)[1];
+            drawLunchPlan();
             activeSlot.before = slotNow();
 
             const modal = slotEl('slot-modal');
