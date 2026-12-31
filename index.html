@@ -6641,7 +6641,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 <h2 id="tos-${paper.id}">${escapeHtml(paper.subject)} ${escapeHtml(paper.name)}</h2>
                 <h3>Table of Specifications</h3>
                 <table><thead>
-                    <tr><th scope="col" rowspan="2" class="tos-lo">LOs</th>${TOS_PARTS.map(([s, name, kind]) => `<th scope="colgroup" colspan="2" class="tos-${s}">${name} (${kind})</th>`).join('')}<th scope="col" rowspan="2">Total</th></tr>
+                    <tr><th scope="col" rowspan="2" class="tos-lo">Learning Outcomes</th>${TOS_PARTS.map(([s, name, kind]) => `<th scope="colgroup" colspan="2" class="tos-${s}">${name} (${kind})</th>`).join('')}<th scope="col" rowspan="2">Total</th></tr>
                     <tr>${TOS_COLS.map(c => `<th scope="col" class="tos-${c[0]}"><abbr title="${TOS_SKILLS[c.slice(1)][1]}">${TOS_SKILLS[c.slice(1)][0]}</abbr></th>`).join('')}</tr>
                 </thead>${tosTopics(paper).map(t => `<tbody>
                     <tr class="tos-topic"><th scope="rowgroup" colspan="6">Topic ${t.no}: ${escapeHtml(t.name)}</th></tr>
