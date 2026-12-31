@@ -6646,9 +6646,9 @@ html.dark #tt-drive-time { color-scheme: dark; }
             });
             return topics.filter(t => paper.topics.includes(t.no)).sort((a, b) => a.no - b.no);
         }
-        // The tab opens with a password of its own. It is asked again after the page is closed, or after ten minutes without a touch.
+        // The tab opens with a password of its own. It is asked again after the page is closed, or after five minutes without a touch.
         // Only a scrambled form of the password is kept, with your other data, so every device asks for the same one
-        const ASSESS_REST = 10 * 60000;
+        const ASSESS_REST = 5 * 60000;
         let assessOpen = null, assessMode = '', assessUsed = 0, assessBusy = false; // assessOpen is the lock it was opened with
         const assessLock = () => localStorage.getItem('assess-lock');
         const assessIsOpen = () => !!assessLock() && assessOpen === assessLock();
@@ -6660,7 +6660,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
         async function assessMatches(pass) { const l = JSON.parse(assessLock()); return await assessHash(pass, l.salt) === l.hash; }
         const ASSESS_FORMS = {
             new: ['Set a password for Assessment', 'You will need it to open this tab on any device.', [['next', 'New password (6 characters or more)'], ['again', 'Type it again']], 'Save password'],
-            ask: ['Assessment is locked', '', [['now', 'Password']], 'Open'],
+            ask: ['Assessment tab is locked', '', [['now', 'Password']], 'Open'],
             change: ['Change the password', '', [['now', 'Current password'], ['next', 'New password (6 characters or more)'], ['again', 'Type it again']], 'Save password'],
             forgot: ['Set a new password', 'Type the password you use to sign in to this timetable, then choose a new one for Assessment. Your marks stay as they are.', [['account', 'Timetable sign-in password'], ['next', 'New password (6 characters or more)'], ['again', 'Type it again']], 'Save password']
         };
@@ -6678,9 +6678,9 @@ html.dark #tt-drive-time { color-scheme: dark; }
             assessOpen = null; assessMode = '';
             drawAssess();
         }
-        setInterval(() => { if (assessOpen && Date.now() - assessUsed > ASSESS_REST) lockAssess(); }, 15000);
+        setInterval(() => { if (assessOpen && Date.now() - assessUsed > ASSESS_REST) lockAssess(); }, 5000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden && assessOpen && Date.now() - assessUsed > ASSESS_REST) lockAssess(); });
-        ['pointerdown', 'keydown'].forEach(k => document.addEventListener(k, () => { if (assessOpen && Date.now() - assessUsed <= ASSESS_REST) assessUsed = Date.now(); }, true));
+        ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(k => document.addEventListener(k, () => { if (assessOpen && Date.now() - assessUsed <= ASSESS_REST) assessUsed = Date.now(); }, { capture: true, passive: true }));
         document.getElementById('view-assess').addEventListener('click', e => {
             const act = (e.target.closest('[data-as]') || { dataset: {} }).dataset.as;
             if (!act || assessBusy) return;
