@@ -3888,6 +3888,16 @@ html.dark #links-list button svg { color: #c0ccd9; } html.dark #links-list butto
 html.dark #links-form:not([hidden]) { border-color: #434a53; } html.dark #links-form label { color: #dee4eb; } html.dark #links-form input { border-color: #5b6470; background: #1e2228; color: #dee4eb; } html.dark #links-form > p { color: #fca5a5; }
 </style>
 <style id="tos-style">
+#as-form { width: 100%; max-width: 400px; margin: 24px auto; border: 1px solid #cbd9ee; border-radius: 20px; background: #ffffff; padding: 24px; color: #0f172a; }
+#as-form h2 { color: #1a4a9e; font-size: 21px; font-weight: 800; } #as-form p { margin-top: 6px; color: #475569; font-size: 15px; line-height: 1.5; }
+#as-form label { display: block; margin: 14px 0 5px; font-size: 15px; font-weight: 600; } #as-form input { display: block; width: 100%; min-height: 48px; border: 1px solid #64748b; border-radius: 12px; background: #ffffff; padding: 0 12px; color: #0f172a; font-size: 16px; }
+#as-form #as-say { color: #b91c1c; font-weight: 600; } #as-say:empty { display: none; }
+#as-go { width: 100%; min-height: 48px; margin-top: 16px; border-radius: 12px; background: #1a4a9e; color: #ffffff; font-size: 16px; font-weight: 700; } #as-go:hover { background: #153c7f; } #as-go:disabled { opacity: .6; }
+.as-plain { width: 100%; min-height: 44px; margin-top: 6px; border-radius: 12px; color: #1a4a9e; font-size: 15px; font-weight: 600; } .as-plain:hover { background: #e5eefa; }
+#as-bar { display: flex; justify-content: flex-end; gap: 8px; } #as-bar button { min-height: 40px; border: 1px solid #9db8de; border-radius: 12px; background: #ffffff; padding: 0 14px; color: #1a4a9e; font-size: 15px; font-weight: 600; } #as-bar button:hover { background: #e5eefa; } body.mobile-view-mode #as-bar button { min-height: 44px; }
+#view-assess :is(button, #as-form input):focus-visible { outline: 3px solid #1a4a9e; outline-offset: 2px; }
+html.dark #as-form { border-color: #4a5059; background: #22262c; color: #dee4eb; } html.dark #as-form h2, html.dark .as-plain { color: #a8caf0; } html.dark #as-form p { color: #c0ccd9; } html.dark #as-form #as-say { color: #fca5a5; }
+html.dark #as-form input { border-color: #7b8794; background: #171a1f; color: #e2e8f0; } html.dark .as-plain:hover { background: #2c3745; } html.dark #as-bar button { border-color: #5a6675; background: #22262c; color: #a8caf0; } html.dark #as-bar button:hover { background: #2c3745; }
 @media (max-width: 375px) { body.mobile-view-mode #sub-nav { gap: 0; padding: 3px; } body.mobile-view-mode #sub-nav button { padding: 8px 1px; font-size: 12px; letter-spacing: -.02em; } }
 #view-assess { container-type: inline-size; }
 .tos { border: 1px solid #cbd9ee; border-radius: 20px; background: #ffffff; padding: 18px; color: #0f172a; }
@@ -6636,10 +6646,86 @@ html.dark #tt-drive-time { color-scheme: dark; }
             });
             return topics.filter(t => paper.topics.includes(t.no)).sort((a, b) => a.no - b.no);
         }
+        // The tab opens with a password of its own. It is asked again after the page is closed, or after ten minutes without a touch.
+        // Only a scrambled form of the password is kept, with your other data, so every device asks for the same one
+        const ASSESS_REST = 10 * 60000;
+        let assessOpen = null, assessMode = '', assessUsed = 0, assessBusy = false; // assessOpen is the lock it was opened with
+        const assessLock = () => localStorage.getItem('assess-lock');
+        const assessIsOpen = () => !!assessLock() && assessOpen === assessLock();
+        async function assessHash(pass, salt) {
+            const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+            const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: Uint8Array.from(atob(salt), c => c.charCodeAt(0)), iterations: 600000 }, key, 256);
+            return btoa(String.fromCharCode(...new Uint8Array(bits)));
+        }
+        async function assessMatches(pass) { const l = JSON.parse(assessLock()); return await assessHash(pass, l.salt) === l.hash; }
+        const ASSESS_FORMS = {
+            new: ['Set a password for Assessment', 'You will need it to open this tab on any device.', [['next', 'New password (6 characters or more)'], ['again', 'Type it again']], 'Save password'],
+            ask: ['Assessment is locked', '', [['now', 'Password']], 'Open'],
+            change: ['Change the password', '', [['now', 'Current password'], ['next', 'New password (6 characters or more)'], ['again', 'Type it again']], 'Save password'],
+            forgot: ['Set a new password', 'Type the password you use to sign in to this timetable, then choose a new one for Assessment. Your marks stay as they are.', [['account', 'Timetable sign-in password'], ['next', 'New password (6 characters or more)'], ['again', 'Type it again']], 'Save password']
+        };
+        function drawAssessLock(mode, focus) {
+            const view = document.getElementById('view-assess'), [title, words, boxes, go] = ASSESS_FORMS[mode];
+            assessMode = mode;
+            view.innerHTML = `<form id="as-form" data-mode="${mode}" autocomplete="off"><h2>${title}</h2>${words ? `<p>${words}</p>` : ''}
+                ${boxes.map(([id, label]) => `<label for="as-${id}">${label}</label><input type="password" id="as-${id}" autocomplete="${id === 'now' || id === 'account' ? 'off' : 'new-password'}">`).join('')}
+                <p id="as-say" role="alert"></p><button type="submit" id="as-go">${go}</button>
+                ${mode === 'ask' ? '<button type="button" class="as-plain" data-as="forgot">Forgot password?</button>' : mode === 'new' ? '' : '<button type="button" class="as-plain" data-as="back">Cancel</button>'}</form>`;
+            if (focus) view.querySelector('input').focus();
+        }
+        function lockAssess() {
+            if (!assessOpen) return;
+            assessOpen = null; assessMode = '';
+            drawAssess();
+        }
+        setInterval(() => { if (assessOpen && Date.now() - assessUsed > ASSESS_REST) lockAssess(); }, 15000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && assessOpen && Date.now() - assessUsed > ASSESS_REST) lockAssess(); });
+        ['pointerdown', 'keydown'].forEach(k => document.addEventListener(k, () => { if (assessOpen && Date.now() - assessUsed <= ASSESS_REST) assessUsed = Date.now(); }, true));
+        document.getElementById('view-assess').addEventListener('click', e => {
+            const act = (e.target.closest('[data-as]') || { dataset: {} }).dataset.as;
+            if (!act || assessBusy) return;
+            if (act === 'lock') { lockAssess(); document.getElementById('as-now').focus(); }
+            else if (act === 'back') { assessMode = ''; drawAssess(); }
+            else drawAssessLock(act, true);
+        });
+        document.getElementById('view-assess').addEventListener('submit', async e => {
+            e.preventDefault();
+            const el = id => document.getElementById('as-' + id), val = id => (el(id) ? el(id).value : ''), mode = assessMode, form = e.target;
+            const say = (t, at) => { if (!form.isConnected) return; el('say').textContent = t; if (at) { el(at).value = ''; el(at).focus(); } };
+            if (assessBusy) return;
+            if (!(window.crypto && crypto.subtle)) return say('This browser can’t check the password.');
+            if (el('now') && !val('now')) return say('Type your password.', 'now');
+            if (el('account') && !val('account')) return say('Type your timetable sign-in password.', 'account');
+            if (el('next') && val('next').length < 6) return say('Use at least 6 characters.', 'next');
+            if (el('next') && val('next') !== val('again')) return say('The two passwords are different.', 'again');
+            const now = val('now'), next = val('next'), account = val('account');
+            assessBusy = el('go').disabled = true; say('');
+            try {
+                if (el('now') && !await assessMatches(now)) return say('That password is not right.', 'now');
+                if (el('account')) {
+                    const right = window.ttCheckAccount ? await window.ttCheckAccount(account) : null;
+                    if (right === null) return say('This needs the internet. Connect, wait a moment, then try again.');
+                    if (!right) return say('That is not your timetable sign-in password.', 'account');
+                }
+                if (next) {
+                    if (mode === 'new' && assessLock()) { drawAssessLock('ask', true); return; } // set on another device meanwhile
+                    const salt = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+                    localStorage.setItem('assess-lock', JSON.stringify({ salt, hash: await assessHash(next, salt) }));
+                }
+                assessOpen = assessLock(); assessUsed = Date.now(); assessMode = '';
+                drawAssess();
+            } catch (x) { say('That did not work. Try again.'); }
+            finally { assessBusy = false; if (form.isConnected) el('go').disabled = false; }
+        });
         function drawAssess() {
+            const base = assessIsOpen() ? '' : assessLock() ? 'ask' : 'new';
+            // A password being typed is left alone when the page redraws
+            if (assessMode && document.getElementById('as-form') && (assessMode === 'change' ? !base : assessMode === 'forgot' ? base === 'ask' : assessMode === base)) return;
+            if (base) { assessOpen = null; return drawAssessLock(base); }
+            assessMode = '';
             const view = document.getElementById('view-assess'), at = view.contains(document.activeElement) && document.activeElement.dataset.tos;
             const colLabel = c => `${c[0].toUpperCase()} ${TOS_SKILLS[c.slice(1)][0]}`;
-            view.innerHTML = ASSESSMENTS.map(paper => `<section class="tos" data-paper="${paper.id}" aria-labelledby="tos-${paper.id}">
+            view.innerHTML = '<div id="as-bar"><button type="button" data-as="change">Change password</button><button type="button" data-as="lock">Lock</button></div>' + ASSESSMENTS.map(paper => `<section class="tos" data-paper="${paper.id}" aria-labelledby="tos-${paper.id}">
                 <h2 id="tos-${paper.id}">${paper.year} ${escapeHtml(paper.subject)} ${escapeHtml(paper.name)}</h2>
                 <h3>Table of Specifications</h3>
                 <table><thead>
@@ -11422,6 +11508,18 @@ function backupFolder() {
             drawDrive();
         };
         drawDrive();
+        // For a forgotten Assessment password: is this the password of the account signed in here? null when that can't be checked
+        window.ttCheckAccount = async password => {
+            try {
+                const { data } = await sb.auth.getSession(), email = data.session && data.session.user.email;
+                if (!email) return null;
+                const once = window.supabase.createClient(URL_, KEY, { auth: { storageKey: 'ttcheck', persistSession: false, autoRefreshToken: false } });
+                const r = await once.auth.signInWithPassword({ email, password });
+                if (!r.error) { once.auth.signOut({ scope: 'local' }).catch(() => {}); return true; }
+                return r.error.status === 400 ? false : null;
+            } catch (e) { return null; }
+        };
+
         $('tt-again').onclick = () => { menu.hidden = true; $('tt-bring-cancel').hidden = false; screen('bring'); };
         $('tt-bring-cancel').onclick = () => screen('');
         $('tt-signout').onclick = async () => {
