@@ -905,7 +905,7 @@
             outline: 2px solid #2258b4;
 }
         body:not(.area-cca) #cca-nav { display: none; }
-        body.area-cca #sub-nav, body.area-cca #view-timetable, body.area-cca #view-sow, body.area-cca #view-classes, body.area-cca #view-summary, body:not(.area-cca) #view-cca { display: none !important; }
+        body.area-cca #sub-nav, body.area-cca #view-timetable, body.area-cca #view-sow, body.area-cca #view-classes, body.area-cca #view-summary, body.area-cca #view-assess, body:not(.area-cca) #view-cca { display: none !important; }
 
         /* CCA calendar */
         #view-cca { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; }
@@ -3887,6 +3887,30 @@ html.dark #links-list li { border-color: #47505d; background: #2b3037; } html.da
 html.dark #links-list button svg { color: #c0ccd9; } html.dark #links-list button:hover { background: #3a424d; }
 html.dark #links-form:not([hidden]) { border-color: #434a53; } html.dark #links-form label { color: #dee4eb; } html.dark #links-form input { border-color: #5b6470; background: #1e2228; color: #dee4eb; } html.dark #links-form > p { color: #fca5a5; }
 </style>
+<style id="tos-style">
+@media (max-width: 375px) { body.mobile-view-mode #sub-nav { gap: 0; padding: 3px; } body.mobile-view-mode #sub-nav button { padding: 8px 1px; font-size: 12px; letter-spacing: -.02em; } }
+#view-assess { container-type: inline-size; }
+.tos { border: 1px solid #cbd9ee; border-radius: 20px; background: #ffffff; padding: 18px; color: #0f172a; }
+.tos h2 { color: #1a4a9e; font-size: 21px; font-weight: 800; line-height: 1.3; } .tos h3 { margin: 2px 0 14px; font-size: 16px; font-weight: 600; color: #475569; }
+.tos table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #cbd9ee; border-radius: 14px; overflow: hidden; font-size: 15px; line-height: 1.45; }
+.tos :is(th, td) { border-right: 1px solid #d8e2f0; border-bottom: 1px solid #d8e2f0; text-align: center; } .tos tr > :last-child, .tos thead tr:first-child > :last-child { border-right: 0; } .tos tfoot tr > * { border-bottom: 0; }
+.tos thead tr:last-child > :last-child { border-right: 1px solid #d8e2f0; }
+.tos thead th { width: 88px; background: #e8f0fc; padding: 9px 6px; font-weight: 700; } .tos thead .tos-b { background: #dce8fa; } .tos abbr { text-decoration: none; }
+.tos .tos-lo { width: auto; padding: 9px 14px; text-align: left; font-weight: 400; } .tos :is(thead, tfoot) .tos-lo { font-weight: 700; }
+.tos .tos-topic th { background: #1a4a9e; padding: 9px 14px; color: #ffffff; text-align: left; font-weight: 700; } .tos .tos-sub th { background: #f3f7fd; padding: 7px 14px; text-align: left; font-weight: 700; }
+.tos td { position: relative; height: 44px; } .tos tbody td.tos-b { background: #f6f9fe; } .tos .tos-sum { background: #eef4fc; font-weight: 700; } .tos tfoot :is(th, td) { background: #dce8fa; }
+.tos input { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; text-align: center; font: 600 16px Inter, sans-serif; color: inherit; } .tos input:hover { background: #e5eefa; } .tos input:focus { outline: 2.5px solid #1a4a9e; outline-offset: -2.5px; background: #ffffff; }
+@container (max-width: 720px) {
+    .tos { padding: 14px; } .tos thead { display: none; } .tos table, .tos tbody, .tos tfoot { display: block; }
+    .tos tr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } .tos tr > th { grid-column: 1 / -1; border-right: 0; }
+    .tos td { display: flex; flex-direction: column; align-items: center; min-height: 66px; padding-top: 5px; } .tos td::before { content: attr(data-label); color: #475569; font-size: 13px; font-weight: 600; white-space: nowrap; } .tos .tos-sum { gap: 7px; font-size: 16px; }
+    .tos input { inset: 26px 5px 5px; width: auto; height: auto; width: calc(100% - 10px); border: 1px solid #94a3b8; border-radius: 8px; background: #ffffff; }
+}
+html.dark .tos { border-color: #4a5059; background: #22262c; color: #dee4eb; } html.dark .tos h2 { color: #a8caf0; } html.dark .tos h3, html.dark .tos td::before { color: #c0ccd9; } html.dark .tos table, html.dark .tos :is(th, td), html.dark .tos thead tr:last-child > :last-child { border-color: #434a54; }
+html.dark .tos thead th { background: #2c3745; } html.dark .tos thead .tos-b { background: #344254; } html.dark .tos .tos-topic th { background: #2b4a78; } html.dark .tos .tos-sub th { background: #292e35; }
+html.dark .tos tbody td.tos-b { background: #262b32; } html.dark .tos .tos-sum { background: #2c343f; } html.dark .tos tfoot :is(th, td) { background: #344254; }
+html.dark .tos input:hover, html.dark .tos input:focus { background: #171a1f; } html.dark .tos input:focus { outline-color: #a8caf0; } @container (max-width: 720px) { html.dark .tos input { border-color: #7b8794; background: #171a1f; } }
+</style>
 <style id="lunch-plan-style">
 .slot-date { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: -10px 0; }
 #lunch-mark { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border: 1.5px solid #b45309; border-radius: 50%; color: #92400e; }
@@ -4229,6 +4253,10 @@ html.dark #tt-drive-time { color-scheme: dark; }
                         <i data-lucide="book-open-check" class="tab-icon w-4 h-4"></i>
                         <span class="nav-long">Scheme of Work</span><span class="nav-short" aria-label="Scheme of Work">SOW</span>
                     </button>
+                    <button onclick="switchTab('assess')" id="tab-assess" class="flex items-center gap-2 px-2 sm:px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-600 hover:text-indigo-700 hover:bg-white/70 transition-all whitespace-nowrap">
+                        <i data-lucide="clipboard-list" class="tab-icon w-4 h-4"></i>
+                        <span>Assessment</span>
+                    </button>
                     <button onclick="switchTab('summary')" id="tab-summary" class="flex items-center gap-2 px-2 sm:px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl text-slate-600 hover:text-indigo-700 hover:bg-white/70 transition-all whitespace-nowrap">
                         <i data-lucide="notebook-pen" class="tab-icon w-4 h-4"></i>
                         <span>Summary</span>
@@ -4474,6 +4502,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
         </section>
 
         <!-- VIEW 3: REFLECTIONS ON LEARNING EXPERIENCES, BY CLASS -->
+        <section id="view-assess" class="hidden flex-col gap-4" aria-label="Assessment"></section>
+
         <section id="view-summary" class="hidden flex-col gap-4" aria-label="Summary of reflections"></section>
 
 
@@ -6570,7 +6600,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
         function switchTab(tabName) {
             if (tabName === 'summary') renderSummary();
             if (tabName === 'classes') drawClasses();
-            const tabs = ['timetable', 'classes', 'sow', 'summary'];
+            if (tabName === 'assess') drawAssess();
+            const tabs = ['timetable', 'classes', 'sow', 'assess', 'summary'];
             tabs.forEach(t => {
                 const btn = document.getElementById(`tab-${t}`);
                 const view = document.getElementById(`view-${t}`);
@@ -6587,6 +6618,68 @@ html.dark #tt-drive-time { color-scheme: dark; }
                 }
             });
         }
+
+        // ---- Assessment: a Table of Specifications for each paper. The outcomes come from the Scheme of Work, so the two always match ----
+        const ASSESSMENTS = [{ id: '3g3chem-wa1', subject: 'Sec 3 G3 Chemistry', name: 'WA1', topics: [1, 2, 3] }];
+        const TOS_SKILLS = { ku: ['KU', 'Knowledge with Understanding'], hisp: ['HISP', 'Handling Information and Solving Problems'] };
+        const TOS_PARTS = [['a', 'Section A', 'MCQ'], ['b', 'Section B', 'SQ']], TOS_COLS = TOS_PARTS.flatMap(([s]) => Object.keys(TOS_SKILLS).map(k => s + k));
+        const tosNumber = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; }, tosShow = n => (n ? String(Math.round(n * 100) / 100) : '');
+        function tosTopics(paper) {
+            const topics = [];
+            ((window.SOW_LEARNING_OUTCOMES || {})[paper.subject] || []).forEach(g => {
+                const label = g.groupLabel.replace(/^#/, ''), code = (label.match(/^[\d.]+/) || [''])[0];
+                if (!g.isSubtopic) topics.push({ no: Number(code), name: label.replace(/^[\d.]+\s*/, ''), groups: [] });
+                const topic = topics[topics.length - 1];
+                if (topic && g.items.length) topic.groups.push({ label: g.isSubtopic ? label : '', items: g.items.map(text => ({ text, code: (g.isSubtopic ? code : Number(code)) + (text.match(/^\((\w+)\)/) || ['', ''])[1] })) });
+            });
+            return topics.filter(t => paper.topics.includes(t.no)).sort((a, b) => a.no - b.no);
+        }
+        function drawAssess() {
+            const view = document.getElementById('view-assess'), at = view.contains(document.activeElement) && document.activeElement.dataset.tos;
+            const colLabel = c => `${c[0].toUpperCase()} ${TOS_SKILLS[c.slice(1)][0]}`;
+            view.innerHTML = ASSESSMENTS.map(paper => `<section class="tos" data-paper="${paper.id}" aria-labelledby="tos-${paper.id}">
+                <h2 id="tos-${paper.id}">${escapeHtml(paper.subject)} ${escapeHtml(paper.name)}</h2>
+                <h3>Table of Specifications</h3>
+                <table><thead>
+                    <tr><th scope="col" rowspan="2" class="tos-lo">LOs</th>${TOS_PARTS.map(([s, name, kind]) => `<th scope="colgroup" colspan="2" class="tos-${s}">${name} (${kind})</th>`).join('')}<th scope="col" rowspan="2">Total</th></tr>
+                    <tr>${TOS_COLS.map(c => `<th scope="col" class="tos-${c[0]}"><abbr title="${TOS_SKILLS[c.slice(1)][1]}">${TOS_SKILLS[c.slice(1)][0]}</abbr></th>`).join('')}</tr>
+                </thead>${tosTopics(paper).map(t => `<tbody>
+                    <tr class="tos-topic"><th scope="rowgroup" colspan="6">Topic ${t.no}: ${escapeHtml(t.name)}</th></tr>
+                    ${t.groups.map(g => (g.label ? `<tr class="tos-sub"><th scope="rowgroup" colspan="6">${escapeHtml(g.label)}</th></tr>` : '') + g.items.map(lo => `<tr data-lo="${lo.code}"><th scope="row" class="tos-lo">${escapeHtml(lo.text)}</th>${TOS_COLS.map(c => {
+                        const key = `tos:${paper.id}:${lo.code}:${c}`;
+                        return `<td class="tos-${c[0]}" data-label="${colLabel(c)}"><input type="text" inputmode="decimal" maxlength="5" autocomplete="off" data-tos="${key}" aria-label="${lo.code}, ${colLabel(c)} marks" value="${escapeHtml(localStorage.getItem(key) || '')}"></td>`;
+                    }).join('')}<td class="tos-sum" data-label="Total"></td></tr>`).join('')).join('')}</tbody>`).join('')}
+                <tfoot><tr><th scope="row" class="tos-lo">Total marks</th>${TOS_COLS.map(c => `<td class="tos-sum" data-col="${c}" data-label="${colLabel(c)}"></td>`).join('')}<td class="tos-sum" data-col="all" data-label="Total"></td></tr></tfoot></table>
+            </section>`).join('');
+            view.querySelectorAll('.tos').forEach(addTos);
+            if (at) { const box = view.querySelector(`[data-tos="${at}"]`); if (box) box.focus(); }
+        }
+        function addTos(paper) {
+            const sums = { all: 0 };
+            paper.querySelectorAll('tr[data-lo]').forEach(tr => {
+                let row = 0;
+                tr.querySelectorAll('input').forEach(i => { const n = tosNumber(i.value), c = i.dataset.tos.split(':').pop(); row += n; sums[c] = (sums[c] || 0) + n; });
+                sums.all += row;
+                tr.querySelector('.tos-sum').textContent = tosShow(row);
+            });
+            paper.querySelectorAll('tfoot [data-col]').forEach(td => { td.textContent = tosShow(sums[td.dataset.col]) || '0'; });
+        }
+        document.getElementById('view-assess').addEventListener('input', e => {
+            const box = e.target, key = box.dataset.tos;
+            if (!key) return;
+            const clean = box.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
+            if (clean !== box.value) box.value = clean;
+            try { if (clean) localStorage.setItem(key, clean); else localStorage.removeItem(key); } catch (x) {}
+            addTos(box.closest('.tos'));
+        });
+        // Enter and the up and down arrows go to the same column in the next row, as in a spreadsheet
+        document.getElementById('view-assess').addEventListener('keydown', e => {
+            const step = { Enter: 1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+            if (!step || !e.target.dataset.tos) return;
+            e.preventDefault();
+            const col = [...e.target.closest('.tos').querySelectorAll(`input[data-tos$=":${e.target.dataset.tos.split(':').pop()}"]`)], next = col[col.indexOf(e.target) + step];
+            if (next) { next.focus(); next.select(); }
+        });
 
         // ---- Classes: who has handed in what. Homework set in a lesson comes in as a column by itself ----
         const MARKS = { 1: ['✓', 'Handed in'], 2: ['Late', 'Late'], 3: ['✗', 'Not handed in'] };
@@ -7211,8 +7304,8 @@ html.dark #tt-drive-time { color-scheme: dark; }
         // ---- Ctrl+Z takes back the last change saved on this page, and Ctrl+Y (or Ctrl+Shift+Z) puts it back ----
         // In a text box they work on the typing first, as usual. Changes from other devices are never taken back
         (function () {
-            const KEEP = /^(lunch-plan|slot|slot-gone|event|classSession|sow|class-list|skill-page|skill-ok|timed-gone):|^links|^(reminders|hw-completed|hw-template|cca-entries|cca-upcoming-text|strat-upcoming-text|lab-sessions|sow-hidden|lunch-log)$/;
-            const TYPED = /^(event|sow|skill-page):|upcoming-text$|^(lab-sessions|hw-template)$/; // saved letter by letter, so one go at typing is one change
+            const KEEP = /^(tos|lunch-plan|slot|slot-gone|event|classSession|sow|class-list|skill-page|skill-ok|timed-gone):|^links|^(reminders|hw-completed|hw-template|cca-entries|cca-upcoming-text|strat-upcoming-text|lab-sessions|sow-hidden|lunch-log)$/;
+            const TYPED = /^(tos|event|sow|skill-page):|upcoming-text$|^(lab-sessions|hw-template)$/; // saved letter by letter, so one go at typing is one change
             const back = [], again = [];
             let armed = false, applying = false;
             ['pointerdown', 'keydown'].forEach(k => document.addEventListener(k, () => { armed = true; }, { capture: true, once: true })); // what the page does by itself on opening is not yours
@@ -7233,7 +7326,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             const day = iso => `${DAY_NAMES_FULL[parseISO(iso).getDay()].slice(0, 3)}, ${formatShortDate(parseISO(iso))}`;
             function nameOf(step) {
                 const k = [...step.keys.keys()][0], iso = (k.match(/20\d\d-\d\d-\d\d/) || [''])[0], on = iso ? `, ${day(iso)}` : '';
-                const names = [[/^(slot|slot-gone|timed-gone):/, 'timetable entry'], [/^event:/, 'day events'], [/^classSession:/, 'lesson'], [/^sow/, 'scheme of work'], [/^class-list:/, 'class list'], [/^skill/, 'Mission page'], [/^links/, 'link'], [/^reminders/, 'reminder'], [/^hw-template/, 'homework template'], [/^hw/, 'homework'], [/^cca-entries/, 'calendar entry'], [/upcoming/, 'Upcoming Events'], [/^lab/, 'practical'], [/^lunch/, 'lunch time']];
+                const names = [[/^(slot|slot-gone|timed-gone):/, 'timetable entry'], [/^event:/, 'day events'], [/^classSession:/, 'lesson'], [/^sow/, 'scheme of work'], [/^class-list:/, 'class list'], [/^skill/, 'Mission page'], [/^links/, 'link'], [/^reminders/, 'reminder'], [/^hw-template/, 'homework template'], [/^hw/, 'homework'], [/^cca-entries/, 'calendar entry'], [/upcoming/, 'Upcoming Events'], [/^lab/, 'practical'], [/^lunch/, 'lunch time'], [/^tos:/, 'Table of Specifications']];
                 return names.find(([m]) => m.test(k))[1] + on;
             }
             function say(text) {
@@ -10574,6 +10667,7 @@ window.addEventListener('load', showSow);
         renderHomework();
         renderTodaysAgenda();
         renderSummary();
+        drawAssess();
         drawCca();
         window.syncSowTimeline();
         window.drawSowIdeas();
