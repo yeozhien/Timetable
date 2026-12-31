@@ -6620,7 +6620,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
         }
 
         // ---- Assessment: a Table of Specifications for each paper. The outcomes come from the Scheme of Work, so the two always match ----
-        const ASSESSMENTS = [{ id: '3g3chem-wa1', subject: 'Sec 3 G3 Chemistry', year: 2027, name: 'WA1', topics: [1, 2, 3] }];
+        const ASSESSMENTS = [{ id: '3g3chem-wa1', subject: 'Sec 3 G3 Chemistry', year: 2027, name: 'WA1', topics: [1, 2, 3, 4] }];
         const TOS_SKILLS = { ku: ['KU', 'Knowledge with Understanding'], hisp: ['HISP', 'Handling Information and Solving Problems'] };
         const TOS_PARTS = [['a', 'Section A', 'MCQ'], ['b', 'Section B', 'SQ']], TOS_COLS = TOS_PARTS.flatMap(([s]) => Object.keys(TOS_SKILLS).map(k => s + k));
         const tosNumber = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; }, tosShow = n => (n ? String(Math.round(n * 100) / 100) : '');
