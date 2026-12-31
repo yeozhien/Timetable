@@ -6620,7 +6620,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
         }
 
         // ---- Assessment: a Table of Specifications for each paper. The outcomes come from the Scheme of Work, so the two always match ----
-        const ASSESSMENTS = [{ id: '3g3chem-wa1', subject: 'Sec 3 G3 Chemistry', name: 'WA1', topics: [1, 2, 3] }];
+        const ASSESSMENTS = [{ id: '3g3chem-wa1', subject: 'Sec 3 G3 Chemistry', year: 2027, name: 'WA1', topics: [1, 2, 3] }];
         const TOS_SKILLS = { ku: ['KU', 'Knowledge with Understanding'], hisp: ['HISP', 'Handling Information and Solving Problems'] };
         const TOS_PARTS = [['a', 'Section A', 'MCQ'], ['b', 'Section B', 'SQ']], TOS_COLS = TOS_PARTS.flatMap(([s]) => Object.keys(TOS_SKILLS).map(k => s + k));
         const tosNumber = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; }, tosShow = n => (n ? String(Math.round(n * 100) / 100) : '');
@@ -6638,7 +6638,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
             const view = document.getElementById('view-assess'), at = view.contains(document.activeElement) && document.activeElement.dataset.tos;
             const colLabel = c => `${c[0].toUpperCase()} ${TOS_SKILLS[c.slice(1)][0]}`;
             view.innerHTML = ASSESSMENTS.map(paper => `<section class="tos" data-paper="${paper.id}" aria-labelledby="tos-${paper.id}">
-                <h2 id="tos-${paper.id}">${escapeHtml(paper.subject)} ${escapeHtml(paper.name)}</h2>
+                <h2 id="tos-${paper.id}">${paper.year} ${escapeHtml(paper.subject)} ${escapeHtml(paper.name)}</h2>
                 <h3>Table of Specifications</h3>
                 <table><thead>
                     <tr><th scope="col" rowspan="2" class="tos-lo">Learning Outcomes</th>${TOS_PARTS.map(([s, name, kind]) => `<th scope="colgroup" colspan="2" class="tos-${s}">${name} (${kind})</th>`).join('')}<th scope="col" rowspan="2">Total</th></tr>
