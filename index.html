@@ -3916,23 +3916,26 @@ html.dark #as-form input { border-color: #7b8794; background: #171a1f; color: #e
 .tos table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #cbd9ee; border-radius: 14px; overflow: hidden; font-size: 15px; line-height: 1.45; }
 .tos :is(th, td) { border-right: 1px solid #d8e2f0; border-bottom: 1px solid #d8e2f0; text-align: center; } .tos tr > :last-child, .tos thead tr:first-child > :last-child { border-right: 0; } .tos tfoot tr:last-child > * { border-bottom: 0; }
 .tos thead tr:last-child > :last-child { border-right: 1px solid #d8e2f0; }
-.tos thead th { width: 88px; background: #e8f0fc; padding: 9px 6px; font-weight: 700; } .tos thead .tos-b { background: #dce8fa; } .tos abbr { text-decoration: none; }
+.tos thead th { width: 112px; background: #e8f0fc; padding: 9px 6px; font-weight: 700; } .tos thead .tos-b { background: #dce8fa; } .tos abbr { text-decoration: none; }
 .tos .tos-lo { width: auto; padding: 9px 14px; text-align: left; font-weight: 400; } .tos :is(thead, tfoot) .tos-lo { font-weight: 700; }
 .tos .tos-topic th { background: #1a4a9e; padding: 9px 14px; color: #ffffff; text-align: left; font-weight: 700; } .tos .tos-sub th { background: #f3f7fd; padding: 7px 14px; text-align: left; font-weight: 700; }
 .tos td { position: relative; height: 44px; } .tos tbody td.tos-b { background: #f6f9fe; } .tos .tos-sum { background: #eef4fc; font-weight: 700; } .tos tfoot :is(th, td) { background: #dce8fa; }
 .tos .tos-share :is(th, td) { background: #cfdff6; } .tos-share span { display: block; white-space: nowrap; font-size: 14px; }
-.tos input { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; text-align: center; font: 600 16px Inter, sans-serif; color: inherit; } .tos input:hover { background: #e5eefa; } .tos input:focus { outline: 2.5px solid #1a4a9e; outline-offset: -2.5px; background: #ffffff; }
+.tos .tos-how { margin: -8px 0 14px; color: #475569; font-size: 15px; } html.dark .tos .tos-how { color: #c0ccd9; }
+.tos-cell { display: grid; align-content: center; height: 100%; min-height: 44px; } .tos-cell::after { content: attr(data-v) " "; visibility: hidden; } .tos-cell > *, .tos-cell::after { grid-area: 1 / 1; min-width: 0; padding: 11px 6px; font: 600 16px/1.4 Inter, sans-serif; text-align: center; white-space: pre-wrap; overflow-wrap: anywhere; } .tos tbody td:not(.tos-sum) { cursor: text; }
+.tos textarea { display: block; width: 100%; height: 100%; margin: 0; border: 0; border-radius: 0; background: transparent; color: inherit; overflow: hidden; resize: none; } .tos textarea:focus { outline: none; } .tos tbody td:not(.tos-sum):hover { background: #e5eefa; } .tos tbody td:focus-within { outline: 2.5px solid #1a4a9e; outline-offset: -2.5px; background: #ffffff !important; }
 @container (max-width: 720px) {
     .tos { padding: 14px; } .tos thead { display: none; } .tos table, .tos tbody, .tos tfoot { display: block; }
     .tos tr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } .tos tr > th { grid-column: 1 / -1; border-right: 0; }
     .tos td { display: flex; flex-direction: column; align-items: center; min-height: 66px; padding-top: 5px; } .tos td::before { content: attr(data-label); color: #475569; font-size: 13px; font-weight: 600; white-space: nowrap; } .tos .tos-sum { gap: 7px; font-size: 16px; }
     .tos .tos-share { grid-template-columns: repeat(4, minmax(0, 1fr)); } .tos-share td:last-child { grid-column: 1 / -1; min-height: 44px; flex-direction: row; justify-content: center; gap: 16px; padding: 0; border-top: 1px solid #b9cdea; } .tos .tos-share span { font-size: 16px; }
-    .tos input { inset: 26px 5px 5px; width: auto; height: auto; width: calc(100% - 10px); border: 1px solid #94a3b8; border-radius: 8px; background: #ffffff; }
+    .tos .tos-cell { flex: 1; width: calc(100% - 8px); height: auto; margin: 3px 0 5px; min-height: 38px; align-content: stretch; } .tos-cell > *, .tos-cell::after { padding: 6px 2px; border: 1px solid transparent; } .tos textarea { border: 1px solid #94a3b8; border-radius: 8px; background: #ffffff; }
+    .tos td { height: auto; }
 }
 html.dark .tos { border-color: #4a5059; background: #22262c; color: #dee4eb; } html.dark .tos h2 { color: #a8caf0; } html.dark .tos h3, html.dark .tos td::before { color: #c0ccd9; } html.dark .tos table, html.dark .tos :is(th, td), html.dark .tos thead tr:last-child > :last-child { border-color: #434a54; }
 html.dark .tos thead th { background: #2c3745; } html.dark .tos thead .tos-b { background: #344254; } html.dark .tos .tos-topic th { background: #2b4a78; } html.dark .tos .tos-sub th { background: #292e35; }
 html.dark .tos tbody td.tos-b { background: #262b32; } html.dark .tos .tos-sum { background: #2c343f; } html.dark .tos tfoot :is(th, td) { background: #344254; } html.dark .tos .tos-share :is(th, td) { background: #3d4f66; }
-html.dark .tos input:hover, html.dark .tos input:focus { background: #171a1f; } html.dark .tos input:focus { outline-color: #a8caf0; } @container (max-width: 720px) { html.dark .tos input { border-color: #7b8794; background: #171a1f; } }
+html.dark .tos tbody td:not(.tos-sum):hover, html.dark .tos tbody td:focus-within { background: #171a1f !important; } html.dark .tos tbody td:focus-within { outline-color: #a8caf0; } @container (max-width: 720px) { html.dark .tos textarea { border-color: #7b8794; background: #171a1f; } }
 </style>
 <style id="lunch-plan-style">
 .slot-date { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: -10px 0; }
@@ -6951,7 +6954,10 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
         const ASSESSMENTS = [{ id: '3g3chem-wa1', subject: 'Sec 3 G3 Chemistry', year: 2027, name: 'WA1', topics: [1, 2, 3, 4] }];
         const TOS_SKILLS = { ku: ['KU', 'Knowledge with Understanding'], hisp: ['HISP', 'Handling Information and Solving Problems'] };
         const TOS_PARTS = [['a', 'Section A', 'MCQ'], ['b', 'Section B', 'SQ']], TOS_COLS = TOS_PARTS.flatMap(([s]) => Object.keys(TOS_SKILLS).map(k => s + k));
-        const tosNumber = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; }, tosShow = n => (n ? String(Math.round(n * 100) / 100) : '');
+        // A cell lists question numbers or parts, as in "1, 4, 7a", and each one is a mark. 1-5 is the five questions from 1 to 5
+        const tosList = v => String(v || '').split(',').map(x => x.trim()).filter(x => /[\da-z]/i.test(x));
+        const tosMarks = v => tosList(v).reduce((n, x) => { const r = x.match(/^(\d{1,3})\s*[-–]\s*(\d{1,3})$/); return n + (r && Number(r[2]) > Number(r[1]) ? r[2] - r[1] + 1 : 1); }, 0);
+        const tosShow = n => (n ? String(Math.round(n * 100) / 100) : '');
         function tosTopics(paper) {
             const topics = [];
             ((window.SOW_LEARNING_OUTCOMES || {})[paper.subject] || []).forEach(g => {
@@ -7046,6 +7052,7 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
             view.innerHTML = '<div id="as-bar"><button type="button" data-as="change">Change password</button><button type="button" data-as="lock">Lock</button></div>' + ASSESSMENTS.map(paper => `<section class="tos" data-paper="${paper.id}" aria-labelledby="tos-${paper.id}">
                 <h2 id="tos-${paper.id}">${paper.year} ${escapeHtml(paper.subject)} ${escapeHtml(paper.name)}</h2>
                 <h3>Table of Specifications</h3>
+                <p class="tos-how">In each cell, type the question numbers or parts, separated by commas, such as 1, 4, 7a. Each one counts as 1 mark.</p>
                 <table><thead>
                     <tr><th scope="col" rowspan="2" class="tos-lo">Learning Outcomes</th>${TOS_PARTS.map(([s, name, kind]) => `<th scope="colgroup" colspan="2" class="tos-${s}">${name} (${kind})</th>`).join('')}<th scope="col" rowspan="2">Total</th></tr>
                     <tr>${TOS_COLS.map(c => `<th scope="col" class="tos-${c[0]}"><abbr title="${TOS_SKILLS[c.slice(1)][1]}">${TOS_SKILLS[c.slice(1)][0]}</abbr></th>`).join('')}</tr>
@@ -7053,7 +7060,8 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
                     <tr class="tos-topic"><th scope="rowgroup" colspan="6">Topic ${t.no}: ${escapeHtml(t.name)}</th></tr>
                     ${t.groups.map(g => (g.label ? `<tr class="tos-sub"><th scope="rowgroup" colspan="6">${escapeHtml(g.label)}</th></tr>` : '') + g.items.map(lo => `<tr data-lo="${lo.code}"><th scope="row" class="tos-lo">${escapeHtml(lo.text)}</th>${TOS_COLS.map(c => {
                         const key = `tos:${paper.id}:${lo.code}:${c}`;
-                        return `<td class="tos-${c[0]}" data-label="${colLabel(c)}"><input type="text" inputmode="decimal" maxlength="5" autocomplete="off" data-tos="${key}" aria-label="${lo.code}, ${colLabel(c)} marks" value="${escapeHtml(localStorage.getItem(key) || '')}"></td>`;
+                        const has = escapeHtml(localStorage.getItem(key) || '');
+                        return `<td class="tos-${c[0]}" data-label="${colLabel(c)}"><div class="tos-cell" data-v="${has}"><textarea rows="1" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" data-tos="${key}" aria-label="${lo.code}, ${colLabel(c)}, question numbers">${has}</textarea></div></td>`;
                     }).join('')}<td class="tos-sum" data-label="Total"></td></tr>`).join('')).join('')}</tbody>`).join('')}
                 <tfoot><tr><th scope="row" class="tos-lo">Total marks</th>${TOS_COLS.map(c => `<td class="tos-sum" data-col="${c}" data-label="${colLabel(c)}"></td>`).join('')}<td class="tos-sum" data-col="all" data-label="Total"></td></tr>
                     <tr class="tos-share"><th scope="row" class="tos-lo">% KU and HISP</th>${TOS_COLS.map(c => `<td class="tos-sum" data-share="${c}" data-label="${colLabel(c)}"></td>`).join('')}<td class="tos-sum" data-share="all" data-label="Overall"></td></tr></tfoot></table>
@@ -7065,7 +7073,7 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
             const sums = { all: 0 };
             paper.querySelectorAll('tr[data-lo]').forEach(tr => {
                 let row = 0;
-                tr.querySelectorAll('input').forEach(i => { const n = tosNumber(i.value), c = i.dataset.tos.split(':').pop(); row += n; sums[c] = (sums[c] || 0) + n; });
+                tr.querySelectorAll('textarea').forEach(i => { const n = tosMarks(i.value), c = i.dataset.tos.split(':').pop(); row += n; sums[c] = (sums[c] || 0) + n; });
                 sums.all += row;
                 tr.querySelector('.tos-sum').textContent = tosShow(row);
             });
@@ -7079,17 +7087,30 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
         document.getElementById('view-assess').addEventListener('input', e => {
             const box = e.target, key = box.dataset.tos;
             if (!key) return;
-            const clean = box.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
-            if (clean !== box.value) box.value = clean;
-            try { if (clean) localStorage.setItem(key, clean); else localStorage.removeItem(key); } catch (x) {}
+            const clean = box.value.replace(/[^\w ,.()–-]/g, '');
+            if (clean !== box.value) { const at = box.selectionStart - (box.value.length - clean.length); box.value = clean; box.setSelectionRange(at, at); }
+            keepTos(box);
+        });
+        function keepTos(box) {
+            box.parentElement.dataset.v = box.value; // the cell grows with what is in it
+            const words = box.value.trim(), key = box.dataset.tos;
+            try { if (words) localStorage.setItem(key, words); else localStorage.removeItem(key); } catch (x) {}
             addTos(box.closest('.tos'));
+        }
+        document.getElementById('view-assess').addEventListener('click', e => { const box = e.target.matches('td, .tos-cell') && e.target.querySelector('textarea'); if (box) box.focus(); });
+        // On leaving a cell, "1,2 ,3," becomes "1, 2, 3"
+        document.getElementById('view-assess').addEventListener('focusout', e => {
+            const box = e.target;
+            if (!box.dataset || !box.dataset.tos || !box.isConnected) return;
+            const tidy = tosList(box.value).join(', ');
+            if (tidy !== box.value) { box.value = tidy; keepTos(box); }
         });
         // Enter and the up and down arrows go to the same column in the next row, as in a spreadsheet
         document.getElementById('view-assess').addEventListener('keydown', e => {
             const step = { Enter: 1, ArrowDown: 1, ArrowUp: -1 }[e.key];
             if (!step || !e.target.dataset.tos) return;
             e.preventDefault();
-            const col = [...e.target.closest('.tos').querySelectorAll(`input[data-tos$=":${e.target.dataset.tos.split(':').pop()}"]`)], next = col[col.indexOf(e.target) + step];
+            const col = [...e.target.closest('.tos').querySelectorAll(`textarea[data-tos$=":${e.target.dataset.tos.split(':').pop()}"]`)], next = col[col.indexOf(e.target) + step];
             if (next) { next.focus(); next.select(); }
         });
 
