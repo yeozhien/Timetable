@@ -4095,6 +4095,12 @@ html.dark #tt-drive .dr-error { color: #fca5a5; }
 #tt-drive-when { margin-top: 14px; } #tt-drive #tt-drive-time { width: 170px; font-weight: 600; }
 html.dark #tt-drive-time { color-scheme: dark; }
 </style>
+<style id="snack-style">
+#timetable-table .rounded-2xl:has(> .snack-heart) { position: relative; }
+.snack-heart { position: absolute; top: 5px; right: 6px; display: block; } .snack-heart svg { display: block; width: 17px; height: 17px; fill: #e11d48; stroke: #ffffff; stroke-width: 1.5; paint-order: stroke; }
+body.mobile-view-mode .snack-heart { top: 7px; right: 9px; } body.mobile-view-mode .snack-heart svg { width: 20px; height: 20px; }
+html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
+</style>
 </head>
 <body class="text-slate-800 font-sans antialiased selection:bg-fuchsia-100 selection:text-fuchsia-900 min-h-screen flex flex-col">
     <!-- Shown until you are signed in and your timetable is here -->
@@ -5152,7 +5158,10 @@ html.dark #tt-drive-time { color-scheme: dark; }
         const SPECIAL_DAYS = TT.special;
         // HBL days, celebrations and events all show as no lesson.
         // onlySec1: the day is normal except that Sec 1 lessons are off (Chapel still runs)
+        // No classes at all on the first three days of school, so none are drawn then, not even as off
+        const noClasses = iso => iso >= '2027-01-04' && iso <= '2027-01-06';
         function isLessonBlocked(iso, cls) {
+            if (noClasses(iso)) return true;
             const s = SPECIAL_DAYS[iso];
             if (!s) return false;
             if (s.onlySec1) return cls.className.startsWith('1') && cls.subject !== 'Chapel';
@@ -6511,6 +6520,7 @@ html.dark #tt-drive-time { color-scheme: dark; }
                             <div class="text-[15px] font-bold ${lessonColour(recurringCls).text} leading-tight">${recurringCls.subject}</div>
                             <div class="mt-0.5 text-[13px] font-semibold text-slate-800 leading-snug">${recurringCls.className}</div>
                             ${isOff ? '<div class="text-[11px] font-semibold text-fuchsia-900 leading-snug">No lesson</div>' : recurringCls.room ? `<div class="text-[11px] text-slate-700 leading-snug">${lessonRoom(toISODate(dayDate), recurringCls)}</div>` : ''}
+                            ${isOff ? '' : snackHeart(snackBreak(recurringCls, lessonDay))}
                         </div>
                     `;
                     tr.appendChild(td);
@@ -8400,9 +8410,17 @@ html.dark #tt-drive-time { color-scheme: dark; }
             } catch (e) {}
         }
 
+        // The well-being and snack break, by level and the day's timetable (0=Mon): Sec 3 has it at 12:30 from Monday to Wednesday, the rest at 9:00. None on Friday
+        function snackBreak(cls, lessonDay) {
+            if (lessonDay > 3) return null;
+            const from = cls.className.startsWith('3') && lessonDay < 3 ? 750 : 540, a = cls.from || 450 + 30 * cls.startPeriodNum, b = cls.to || 450 + 30 * (cls.startPeriodNum + cls.span);
+            return a <= from && b >= from + 10 ? [from, from + 10] : null;
+        }
+        const snackHeart = at => at ? `<span class="snack-heart" role="img" title="Well-being and snack break, ${at.map(formatTime24Hr).join('–')}" aria-label="Well-being and snack break, ${at.map(formatTime24Hr).join('–')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.500 2 12.200 2 8.300A5.300 5.300 0 0 1 12 5.800 5.300 5.300 0 0 1 22 8.300C22 12.200 19 15.500 12 21z"/></svg></span>` : '';
+
         // The lesson in a period. One that is off that day makes way for anything you have put at its time
         function lessonShown(iso, week, lessonDay, p) {
-            const cls = hasLessons(week) ? getRecurringClassAt(lessonDay, p) : null;
+            const cls = hasLessons(week) && !noClasses(iso) ? getRecurringClassAt(lessonDay, p) : null;
             if (!cls || !isLessonBlocked(iso, cls)) return cls;
             const a = 450 + 30 * cls.startPeriodNum, b = a + 30 * cls.span;
             return slotsOn(iso).some(x => { const [from, to] = slotTimes(x.p, x.e); return from < b && to > a; }) ? null : cls;
