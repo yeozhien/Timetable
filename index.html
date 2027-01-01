@@ -6951,7 +6951,7 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
         }
 
         // ---- Assessment: a Table of Specifications for each paper. The outcomes come from the Scheme of Work, so the two always match ----
-        const ASSESSMENTS = [{ id: '3g3chem-wa1', subject: 'Sec 3 G3 Chemistry', year: 2027, name: 'WA1', topics: [1, 2, 3, 4] }];
+        const ASSESSMENTS = [{ id: '3g3chem-wa1', subject: 'Sec 3 G3 Chemistry', year: 2027, name: 'WA1', topics: [1, 2, 3, 4], without: ['4.1c', '4.1d', '4.2c', '4.2d', '4.3a', '4.3b'] }];
         const TOS_SKILLS = { ku: ['KU', 'Knowledge with Understanding'], hisp: ['HISP', 'Handling Information and Solving Problems'] };
         const TOS_PARTS = [['a', 'Section A', 'MCQ'], ['b', 'Section B', 'SQ']], TOS_COLS = TOS_PARTS.flatMap(([s]) => Object.keys(TOS_SKILLS).map(k => s + k));
         // A cell lists question numbers or parts, as in "1, 4, 7a", and each one is a mark. 1-5 is the five questions from 1 to 5
@@ -6966,7 +6966,9 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
                 const topic = topics[topics.length - 1];
                 if (topic && g.items.length) topic.groups.push({ label: g.isSubtopic ? label : '', items: g.items.map(text => ({ text, code: (g.isSubtopic ? code : Number(code)) + (text.match(/^\((\w+)\)/) || ['', ''])[1] })) });
             });
-            return topics.filter(t => paper.topics.includes(t.no)).sort((a, b) => a.no - b.no);
+            // Learning outcomes this paper does not test are left out, and a heading with none left goes too
+            const tested = t => ({ ...t, groups: t.groups.map(g => ({ ...g, items: g.items.filter(lo => !(paper.without || []).includes(lo.code)) })).filter(g => g.items.length) });
+            return topics.filter(t => paper.topics.includes(t.no)).sort((a, b) => a.no - b.no).map(tested);
         }
         // The tab opens with a password of its own. It is asked again after the page is closed, or after five minutes without a touch.
         // Only a scrambled form of the password is kept, with your other data, so every device asks for the same one
