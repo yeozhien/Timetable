@@ -6845,7 +6845,7 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
                     td.style.setProperty('--own', td.colSpan);
                     for (let q = 0; q < td.colSpan; q++) { const line = rail.querySelector(`[data-rail="${Number(td.dataset.p) + q}"]`); if (line) line.style.height = `calc(${tall / td.colSpan} * var(--slot))`; }
                 });
-                if (hasLessons(week) && !kind) addRecess(tr, lessonDay);
+                if (hasLessons(week) && !kind) addRecess(tr, lessonDay, toISODate(dayDate));
                 [...tr.cells].forEach(c => { if (c.dataset.label) c.dataset.start = c.dataset.label.slice(0, 5); }); // used to tell the assembly cell apart
 
                 tbody.appendChild(tr);
@@ -8774,9 +8774,10 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
         const RECESS = TT.recess;
 
         // Always the top right corner of its own period, even partway through a longer lesson
-        function addRecess(tr, lessonDay) {
+        function addRecess(tr, lessonDay, iso) {
             tr.classList.add('has-recess');
             RECESS[lessonDay].forEach(([level, p]) => {
+                if (level === 1 && (iso === '2027-01-07' || iso === '2027-01-08')) return; // Sec 1 orientation has its own recess
                 const td = [...tr.cells].find(c => c.dataset.p && p >= Number(c.dataset.p) && p < Number(c.dataset.p) + c.colSpan);
                 if (!td) return;
                 const tag = document.createElement('div');
