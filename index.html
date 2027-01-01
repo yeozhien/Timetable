@@ -11713,32 +11713,38 @@ window.addEventListener('load', showSow);
             localStorage.setItem('setup', JSON.stringify({ ...JSON.parse(localStorage.getItem('setup')), swaps: list }));
             flush().finally(() => location.reload());
         }
-        // Students' form classes and register numbers too, as { c: class, m: [[class now, number now, class to be, number to be]] }, with no names in the link.
-        // All of them must be found as they stand, so a list changed since is left alone
+        // Students' form classes and register numbers too, as { c: class, m: [[student, class, number]] }. A student is known by a short sum worked out
+        // from the name, so there are no names in the link, and how the class or number was written before makes no difference
+        const regTail = /[\s,(]+S?\d\s?-?\s?[A-Z]\)?(?:[\s,(]+\d{1,3}\)?)?\s*$/i;
+        const regSum = name => { let h = 0x811c9dc5; for (const c of name.replace(regTail, '').toUpperCase().replace(/[^A-Z]/g, '')) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0; return h.toString(36); };
         function regsFromLink() {
             const m = location.hash.match(/^#regs=([\w-]+)$/);
             if (!m || !uid || !window.ttReady) return;
             history.replaceState(null, '', location.pathname);
             let t = null;
             try { t = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) {}
-            const fine = v => /^\d[A-Z]$/.test(v), no = v => Number.isInteger(v) && v > 0 && v < 100;
-            if (!t || !Array.isArray(t.m) || !t.m.length || t.m.length > 60 || !t.m.every(x => Array.isArray(x) && fine(x[0]) && no(x[1]) && fine(x[2]) && no(x[3]))) return;
+            if (t && Array.isArray(t.m) && t.m[0] && t.m[0].length === 4) return alert('This is an older link. Please use the newest one.');
+            if (!t || !Array.isArray(t.m) || !t.m.length || t.m.length > 60 || !t.m.every(x => Array.isArray(x) && /^\w{1,8}$/.test(x[0]) && /^\d[A-Z]$/.test(x[1]) && Number.isInteger(x[2]) && x[2] > 0 && x[2] < 100)) return;
             const cls = clClasses().find(c => c.className === t.c && !c.form);
             if (!cls) return alert(`${t.c} is not in your Classes tab.`);
             clTitle = cls.title;
             clPart = 'names';
-            const now = clRead().students, at = (from, reg) => now.filter(s => s.from === from && Number(s.reg) === reg);
-            const found = t.m.map(x => at(x[0], x[1]));
             switchTab('classes');
             drawClasses();
-            if (found.some(f => f.length !== 1)) return alert(t.m.every(x => at(x[2], x[3]).length === 1) ? 'These are up to date already.' : 'Your list has changed since this link was made, so nothing was changed.');
-            if (!confirm(`Change these in ${t.c}?\n\n${t.m.map((x, i) => `${found[i][0].name}: ${x[0]} (${x[1]}) to ${x[2]} (${x[3]})`).join('\n')}`)) return;
+            const want = new Map(t.m.map(x => [x[0], x])), now = clRead().students, seen = new Set(now.map(s => regSum(s.name)));
+            const right = (s, x) => s.from === x[1] && String(s.reg) === String(x[2]), wrong = now.filter(s => { const x = want.get(regSum(s.name)); return x && !right(s, x); });
+            const extra = now.filter(s => !want.has(regSum(s.name))).map(s => s.name), gone = t.m.filter(x => !seen.has(x[0])).map(x => `${x[1]} (${x[2]})`);
+            const odd = (extra.length ? `\n\nNot on the school list, left as they are:\n${extra.join('\n')}` : '') + (gone.length ? `\n\nOn the school list but not found here:\n${gone.join('\n')}` : '');
+            if (!wrong.length) return alert(`${t.c}: ${now.length - extra.length} students match the school list already.${odd}`);
+            const line = s => { const x = want.get(regSum(s.name)), to = `S${x[1][0]}-${x[1][1]} (${x[2]})`, was = clBand(s) || 'nothing'; return was === to ? '' : `${s.name.replace(regTail, '')}: ${was} to ${to}`; };
+            const lines = wrong.map(line).filter(Boolean);
+            if (!confirm(`Change ${t.c} to match the school list?\n\n${lines.join('\n') || 'Only how the classes are stored changes.'}${odd}`)) return;
             clChange(d => {
-                const rank = (p, q) => String(p.from || '').localeCompare(String(q.from || '')) || Number(p.reg) - Number(q.reg), tidy = d.students.every((s, i, l) => !i || rank(l[i - 1], s) <= 0);
-                t.m.forEach((x, i) => Object.assign(d.students.find(s => s.id === found[i][0].id), { from: x[2], reg: String(x[3]) }));
-                if (tidy) d.students.sort(rank); // kept in order of class and number, if it was
+                const rank = (p, q) => String(p.from || '').localeCompare(String(q.from || '')) || Number(p.reg) - Number(q.reg);
+                d.students.forEach(s => { const x = want.get(regSum(s.name)); if (x) Object.assign(s, { name: s.name.replace(regTail, ''), from: x[1], reg: String(x[2]) }); });
+                if (!extra.length) d.students.sort(rank);
             });
-            fileSay(`${t.c} updated: ${t.m.length} students changed.`);
+            fileSay(`${t.c} updated: ${lines.length} student${lines.length === 1 ? '' : 's'} changed.`);
         }
         // Whole-class timetables come the same way, squeezed small as they are long
         async function timesFromLink() {
