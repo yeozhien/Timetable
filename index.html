@@ -6845,8 +6845,7 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
                     td.style.setProperty('--own', td.colSpan);
                     for (let q = 0; q < td.colSpan; q++) { const line = rail.querySelector(`[data-rail="${Number(td.dataset.p) + q}"]`); if (line) line.style.height = `calc(${tall / td.colSpan} * var(--slot))`; }
                 });
-                const recess = RECESS_ON[toISODate(dayDate)] || (hasLessons(week) && !kind && RECESS[lessonDay]);
-                if (recess) addRecess(tr, recess);
+                if (hasLessons(week) && !kind) addRecess(tr, lessonDay);
                 [...tr.cells].forEach(c => { if (c.dataset.label) c.dataset.start = c.dataset.label.slice(0, 5); }); // used to tell the assembly cell apart
 
                 tbody.appendChild(tr);
@@ -8773,13 +8772,11 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
 
         // Recess by day (Mon to Fri): [level, period]
         const RECESS = TT.recess;
-        // Days with recess at times of their own: [level, period, exact time]
-        const RECESS_ON = { '2027-01-05': [[1, 8, '11:35–12:00'], [1, 9, '12:00–12:30']] };
 
         // Always the top right corner of its own period, even partway through a longer lesson
-        function addRecess(tr, list) {
+        function addRecess(tr, lessonDay) {
             tr.classList.add('has-recess');
-            list.forEach(([level, p, at]) => {
+            RECESS[lessonDay].forEach(([level, p]) => {
                 const td = [...tr.cells].find(c => c.dataset.p && p >= Number(c.dataset.p) && p < Number(c.dataset.p) + c.colSpan);
                 if (!td) return;
                 const tag = document.createElement('div');
@@ -8787,7 +8784,7 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
                 tag.style.left = `${(p - Number(td.dataset.p)) / td.colSpan * 100}%`;
                 tag.style.width = `${100 / td.colSpan}%`;
                 tag.style.setProperty('--at', p - Number(td.dataset.p));
-                tag.innerHTML = `<span class="recess-${level}"><b class="sr-only">S${level} recess ${at || `${periodStart(p)}–${periodStart(p + 1)}`}</b></span>`;
+                tag.innerHTML = `<span class="recess-${level}"><b class="sr-only">S${level} recess ${periodStart(p)}–${periodStart(p + 1)}</b></span>`;
                 td.appendChild(tag);
             });
         }
