@@ -3362,7 +3362,7 @@ html.dark:where(.warm) #lesson-head { background: #273448
     <style id="idea-theme">
         /* Learning experiences suggested by AI, each with its own show and hide button */
         body.mobile-view-mode .sow-table :is(textarea, rt-box) { line-height: 1.4; }
-        body:not(.mobile-view-mode) .sow-table td[data-label="Est. Timeline"] { padding: 6px; }
+        body:not(.mobile-view-mode) .sow-table td:is(.est-cell, .taught-cell) { padding: 6px; vertical-align: middle; }
         .sow-table .lo-timeline { min-height: 54px; field-sizing: content; }
         .idea { font-size: 15px; line-height: 1.45; color: #1e293b; }
         .idea[data-state="shown"] { margin-top: 6px; border: 1.5px dashed #64748b; border-radius: 12px; padding: 12px; background: #f8fafc; }
@@ -3886,6 +3886,14 @@ html.dark #links-heads { color: #c0ccd9; }
 html.dark #links-list li { border-color: #47505d; background: #2b3037; } html.dark #links-list a { color: #dee4eb; } html.dark #links-list a > span:last-child, html.dark #links-list svg { color: #a8caf0; }
 html.dark #links-list button svg { color: #c0ccd9; } html.dark #links-list button:hover { background: #3a424d; }
 html.dark #links-form:not([hidden]) { border-color: #434a53; } html.dark #links-form label { color: #dee4eb; } html.dark #links-form input { border-color: #5b6470; background: #1e2228; color: #dee4eb; } html.dark #links-form > p { color: #fca5a5; }
+</style>
+<style id="est-style">
+.topic-est { display: block; width: 100%; min-height: 40px; field-sizing: content; resize: none; border: 1px solid #b9c9e2; border-radius: 10px; background: #ffffff; padding: 8px; color: #0f172a; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.topic-est::placeholder, .lo-timeline::placeholder { color: #64748b; font-weight: 400; opacity: 1; } .topic-est:focus-visible { outline: 2px solid #1a4a9e; outline-offset: 1px; }
+body:not(.mobile-view-mode) .taught-cell::before { content: "Taught"; display: block; padding-left: 5px; color: #475569; font-size: 13px; font-weight: 600; }
+body:not(.mobile-view-mode) .sow-table tr.sow-topic-row > td:last-child { height: 1px; } body:not(.mobile-view-mode) .topic-line { height: 100%; }
+body.mobile-view-mode .sow-table .sow-topic-row { display: flex; flex-direction: column; } body.mobile-view-mode .sow-table .sow-topic-row td.est-cell { order: 1; padding: 2px 16px 14px; } body.mobile-view-mode .sow-topic-row:has([aria-expanded="false"]):has(.topic-est:placeholder-shown) .est-cell { display: none; }
+html.dark .topic-est { border-color: #56616f; background: #171a1f; color: #e2e8f0; } html.dark :is(.topic-est, .lo-timeline)::placeholder { color: #a8b5c4; } html.dark body:not(.mobile-view-mode) .taught-cell::before { color: #c0ccd9; } html.dark .topic-est:focus-visible { outline-color: #a8caf0; }
 </style>
 <style id="tos-style">
 /* The hidden password shows as chemistry symbols. It is still a real password box; the font (tools/password-symbols.py) only redraws its dots */
@@ -10590,7 +10598,15 @@ window.SKILL_FONTS = {"title":"d09GMgABAAAAAF0UABAAAAAA2fwAAFyyAAEAAAAAAAAAAAAAA
       currentSubNum = '';
       currentGroup = { groupLabel: topic, isSubtopic: false, items: [] };
       groups.push(currentGroup);
-      cell('');
+      // When the whole topic is meant to be taught. When each outcome really was is kept beside it, below
+      const estCell = cell('', 'est-cell'), est = document.createElement('textarea'), estKey = 'sow:' + key + ':' + topic.replace(/^#/, '') + ':est';
+      estCell.setAttribute('data-label', 'Est. Timeline');
+      est.rows = 1; est.className = 'topic-est'; est.placeholder = 'e.g. T1W3';
+      est.setAttribute('aria-label', 'Est. Timeline, ' + topic.replace(/^#/, ''));
+      est.dataset.sowKey = estKey;
+      est.value = localStorage.getItem(estKey) || '';
+      est.oninput = () => { try { if (est.value.trim()) localStorage.setItem(estKey, est.value); else localStorage.removeItem(estKey); } catch (e) {} };
+      estCell.appendChild(est);
       const topicCell = cell('', 'font-bold text-indigo-900');
       topicCell.colSpan = 3;
       // Each topic folds open and shut
@@ -10658,11 +10674,13 @@ window.SKILL_FONTS = {"title":"d09GMgABAAAAAF0UABAAAAAA2fwAAFyyAAEAAAAAAAAAAAAAA
         currentGroup.items.push(line);
       }
       const timelineCell = cell('');
-      timelineCell.setAttribute('data-label', 'Est. Timeline');
-      // Filled in from the outcomes ticked as taught, one lesson per line, and free to be edited
+      timelineCell.setAttribute('data-label', 'Taught');
+      timelineCell.classList.add('taught-cell');
+      // The term, week and lesson it was taught: filled in from the outcomes ticked as taught, one lesson per line, and free to be edited
       const timelineBox = document.createElement('textarea');
       timelineBox.rows = 2;
-      timelineBox.setAttribute('aria-label', 'Est. Timeline');
+      timelineBox.setAttribute('aria-label', 'Taught in');
+      timelineBox.placeholder = 'Not yet';
       timelineBox.className = 'lo-timeline block w-full resize-y rounded-md border border-transparent bg-transparent p-1 font-semibold text-slate-900 hover:border-slate-300 focus:border-indigo-400 focus:outline-none';
       timelineBox.dataset.when = id + ':when';
       timelineBox.oninput = () => {
