@@ -11260,6 +11260,13 @@ window.addEventListener('load', showSow);
             tellMum();
         }
 
+        // Something changed in another tab of this browser shows here too
+        window.addEventListener('storage', e => {
+            if (!uid || !window.ttReady || !e.key || !e.key.startsWith(P) || e.newValue === e.oldValue) return;
+            clearTimeout(refresh.t);
+            refresh.t = setTimeout(refresh, 300);
+        });
+
         // ---- Mum's website: free and busy times only, sent once this device is up to date and only when they change ----
         let stale = false, told = null, telling = false;
         async function tellMum() {
@@ -11731,6 +11738,7 @@ window.addEventListener('load', showSow);
                 t.m.forEach((x, i) => Object.assign(d.students.find(s => s.id === found[i][0].id), { from: x[2], reg: String(x[3]) }));
                 if (tidy) d.students.sort(rank); // kept in order of class and number, if it was
             });
+            fileSay(`${t.c} updated: ${t.m.length} students changed.`);
         }
         // Whole-class timetables come the same way, squeezed small as they are long
         async function timesFromLink() {
