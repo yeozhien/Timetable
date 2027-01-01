@@ -1269,7 +1269,7 @@
         .now-arrow { bottom: auto; left: calc(var(--gutter) - 1px); width: 0; height: 0; transform: translateY(-50%); border: solid transparent; border-width: 6px 0 6px 8px; border-left-color: #dc2626; border-radius: 0; background: none; padding: 0; }
         .now-arrow::after { display: none; }
         body.mobile-view-mode #timetable-table td > div:not(.recess):not(.wash-cover):not(.rail-rows) { position: relative; z-index: 1; height: 100%; min-height: 0; }
-        body.mobile-view-mode #timetable-table td[data-start="07:40"] > div { display: flex; align-items: center; padding: 0 10px; font-size: 13px; }
+        body.mobile-view-mode #timetable-table td[data-start="07:40"] > div:not(.folder) { display: flex; align-items: center; padding: 0 10px; font-size: 13px; }
         body.mobile-view-mode #timetable-table td.assembly-merged-away { display: block; }
         /* Lesson: subject on one line, class and room beneath */
         body.mobile-view-mode #timetable-table td > .rounded-2xl { flex-flow: row wrap; align-content: center; justify-content: flex-start; column-gap: 8px; overflow: hidden; border-radius: 12px; padding: 2px 12px; text-align: left; }
@@ -6724,6 +6724,7 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
 
                 const lunch = lunchPlan(toISODate(dayDate));
                 let lunchDrawn = false;
+                const early = !hasAssembly[dayIdx] && entries.find(x => x.to <= 480);
                 slots.forEach(slot => {
                     const td = document.createElement('td');
                     td.setAttribute('data-label', slot.timeRange);
@@ -6741,6 +6742,11 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
                             }
                         }
                         if (hasAssembly[dayIdx]) td.innerHTML = '<div class="px-2 py-2 text-center text-[11px] font-medium text-slate-600">Morning Assembly</div>';
+                        else if (early) { // over before period 1, so it goes here
+                            td.classList.add('cursor-pointer');
+                            td.onclick = () => openSlotModal(DAY_NAMES[dayIdx], dayDate, { periodNum: early.startPeriodNum, key: early.key }, week, lessonDay);
+                            td.innerHTML = slotBlock(early, true);
+                        }
                         tr.appendChild(td);
                         return;
                     }
@@ -6817,7 +6823,7 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
                 // Lunch at the same time as something else shows under the date instead
                 if (lunch && !lunchDrawn) dayBtn.insertAdjacentHTML('beforeend', `<span class="lunch-chip" title="Lunch">${LUNCH_ICON}<span class="sr-only">Lunch </span>${lunchWords(lunch)}</span>`);
                 // One that overlaps a lesson or another entry has a full block of its own underneath, at its own times, and the day grows to fit
-                entries.filter(x => x.tucked).forEach(x => {
+                entries.filter(x => x.tucked && x !== early).forEach(x => {
                     const cells = [...tr.cells].filter(c => c.dataset.p), td = cells.find(c => x.startPeriodNum >= Number(c.dataset.p) && x.startPeriodNum < Number(c.dataset.p) + c.colSpan) || cells[cells.length - 1];
                     const start = 450 + 30 * Number(td.dataset.p), long = Math.max(30, x.to - x.from), after = cells.slice(cells.indexOf(td) + 1);
                     let room = 30 * td.colSpan; // it may run on over the empty half hours that follow
@@ -6839,7 +6845,8 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
                     td.style.setProperty('--own', td.colSpan);
                     for (let q = 0; q < td.colSpan; q++) { const line = rail.querySelector(`[data-rail="${Number(td.dataset.p) + q}"]`); if (line) line.style.height = `calc(${tall / td.colSpan} * var(--slot))`; }
                 });
-                if (hasLessons(week) && !kind) addRecess(tr, lessonDay);
+                const recess = RECESS_ON[toISODate(dayDate)] || (hasLessons(week) && !kind && RECESS[lessonDay]);
+                if (recess) addRecess(tr, recess);
                 [...tr.cells].forEach(c => { if (c.dataset.label) c.dataset.start = c.dataset.label.slice(0, 5); }); // used to tell the assembly cell apart
 
                 tbody.appendChild(tr);
@@ -8735,7 +8742,7 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
             for (const { key, p, e, from, to } of all) {
                 if (e.type === 'relief' && lessonAt(p)) continue;
                 // One that starts during a lesson or another entry is tucked into that box; otherwise it gets its own
-                const tucked = !!lessonAt(p) || p > last || !!before && (from < before.to || p === before.startPeriodNum);
+                const tucked = to <= 480 || !!lessonAt(p) || p > last || !!before && (from < before.to || p === before.startPeriodNum);
                 let span = 1;
                 const end = Math.min(last + 1, Math.ceil((to - 450) / 30));
                 while (p + span < end && !lessonAt(p + span)) span++;
@@ -8766,11 +8773,13 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
 
         // Recess by day (Mon to Fri): [level, period]
         const RECESS = TT.recess;
+        // Days with recess at times of their own: [level, period, exact time]
+        const RECESS_ON = { '2027-01-05': [[1, 8, '11:35–12:00'], [1, 9, '12:00–12:30']] };
 
         // Always the top right corner of its own period, even partway through a longer lesson
-        function addRecess(tr, lessonDay) {
+        function addRecess(tr, list) {
             tr.classList.add('has-recess');
-            RECESS[lessonDay].forEach(([level, p]) => {
+            list.forEach(([level, p, at]) => {
                 const td = [...tr.cells].find(c => c.dataset.p && p >= Number(c.dataset.p) && p < Number(c.dataset.p) + c.colSpan);
                 if (!td) return;
                 const tag = document.createElement('div');
@@ -8778,7 +8787,7 @@ html.dark .snack-heart svg { fill: #fb7185; stroke: #14181d; }
                 tag.style.left = `${(p - Number(td.dataset.p)) / td.colSpan * 100}%`;
                 tag.style.width = `${100 / td.colSpan}%`;
                 tag.style.setProperty('--at', p - Number(td.dataset.p));
-                tag.innerHTML = `<span class="recess-${level}"><b class="sr-only">S${level} recess ${periodStart(p)}–${periodStart(p + 1)}</b></span>`;
+                tag.innerHTML = `<span class="recess-${level}"><b class="sr-only">S${level} recess ${at || `${periodStart(p)}–${periodStart(p + 1)}`}</b></span>`;
                 td.appendChild(tag);
             });
         }
