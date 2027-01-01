@@ -9615,6 +9615,29 @@ html.dark #tt-drive-time { color-scheme: dark; }
             };
             window.drawMum = draw;
 
+            // What the phone's Home screen widget is given: the next four weeks, each thing as [from, to, kind, title, place].
+            // No student, teacher on leave, details, notes or reminders are in it
+            window.widgetPage = () => {
+                const d = getToday(), days = {}, short = (t, n) => plainText(t || '').replace(/\s+/g, ' ').trim().slice(0, n);
+                for (let i = 0; i < 28; i++) {
+                    const day = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), iso = toISODate(day), week = WEEKS_2027.find(w => w.days.some(x => toISODate(x) === iso)), items = [];
+                    const put = (from, to, kind, title, place) => items.push([from, Math.max(to || 0, from + 5), kind, short(title, 60), short(place, 24)]);
+                    const off = week && getDayHolidayStatus(day, week);
+                    if (week) {
+                        const lessonDay = lessonDayIdx(day, day.getDay() - 1), start = x => x.from || 450 + 30 * x.startPeriodNum, end = x => x.to || 450 + 30 * (x.startPeriodNum + x.span);
+                        if (hasLessons(week) && !off) RECURRING_CLASSES.filter(c => c.dayIdx === lessonDay && !isLessonBlocked(iso, c))
+                            .forEach(c => put(start(c), end(c), 'lesson', `${c.className || ''} ${c.subject.replace(/^G\d /, '').replace(/^Science \((.+)\)$/, '$1')}`, lessonRoom(iso, c)));
+                        getSlotEntries(iso, week, lessonDay).forEach(x => put(start(x), end(x), x.kind, x.kind === 'relief' ? `Relief ${[x.className, x.subject === 'Relief' ? '' : x.subject].filter(Boolean).join(' ')}` : x.subject, x.room));
+                    }
+                    ccaEntries.filter(x => x.start <= iso && (x.end || x.start) >= iso && x.from && (x.area === 'strat' || x.type === 'meeting' || onMyDuty(x))).forEach(x => put(toMins(x.from), x.to ? toMins(x.to) : 0, 'cca', x.title, x.place));
+                    const lunch = lunchPlan(iso);
+                    if (lunch) put(lunch.from, lunch.to, 'lunch', 'Lunch', '');
+                    const term = week && /Term (\d+)\D+Week (\d+)/.exec(week.termLabel);
+                    if (items.length || off || term) days[iso] = { ...(term ? { w: `Term ${term[1]} Week ${term[2]}` } : {}), ...(off ? { off: short(off.label, 40) } : {}), items: items.sort((a, b) => a[0] - b[0] || a[1] - b[1]) };
+                }
+                return { v: 1, days };
+            };
+
             // Phone notifications: [when, words] for everything with a set time in the next 60 days, 15 minutes before it starts
             window.remindItems = () => {
                 const d = getToday(), out = [], hm = m => String(Math.floor(m / 60)).padStart(2, '0') + String(m % 60).padStart(2, '0');
@@ -10915,6 +10938,7 @@ window.addEventListener('load', showSow);
         let stale = false, told = null, telling = false;
         async function tellMum() {
             tellRemind();
+            tellWidget();
             hwLive = true;
             tellHw();
             if (!uid || !window.ttReady || stale || telling || dirty.size || !localStorage.getItem('mum-on')) return;
@@ -10928,6 +10952,31 @@ window.addEventListener('load', showSow);
             told = page;
             if (JSON.stringify(window.mumPage()) !== page) tellMum();
         }
+        // ---- The Home screen widget: a small file with the next four weeks, under a secret name that only your account is told.
+        // Nothing is sent until the widget has been set up in Supabase
+        let glance = '', glanceAsked = 0, glanceTold = null, glanceBusy = false;
+        async function tellWidget() {
+            if (!uid || !window.ttReady || stale || glanceBusy || dirty.size) return;
+            if (!glance && Date.now() - glanceAsked < 10 * 60000) return;
+            glanceBusy = true;
+            let text = null, failed = false;
+            try {
+                if (!glance) {
+                    glanceAsked = Date.now();
+                    const r = await sb.rpc('widget_file');
+                    glance = (!r.error && r.data) || '';
+                }
+                text = JSON.stringify(window.widgetPage());
+                if (glance && text !== glanceTold) {
+                    const r = await sb.storage.from('glance').upload(glance, new Blob([text], { type: 'application/json' }), { upsert: true, cacheControl: '0', contentType: 'application/json' });
+                    if (r.error) failed = true; else glanceTold = text;
+                }
+            } catch (e) { failed = true; }
+            glanceBusy = false;
+            clearTimeout(tellWidget.t);
+            if (glance && (failed || JSON.stringify(window.widgetPage()) !== text)) tellWidget.t = setTimeout(tellWidget, failed ? 15000 : 500);
+        }
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) tellWidget(); });
         // ---- Class pages for a rep: names and homework go there, and the marks are the same as in the homework table ----
         // Marks changed here wait in a list until they are sent; for every other box the page has the last word
         let hwLive = false, hwBusy = false, hwAgain = false, fromRep = false;
