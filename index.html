@@ -4123,6 +4123,8 @@ html.dark #tt-drive input { border-color: #94a3b8; background: #1f2937; color: #
 html.dark #tt-drive .dr-error { color: #fca5a5; }
 /* The account button takes room on narrower computers, so the name and tabs sit a little tighter */
 @media (min-width: 1200px) and (max-width: 1439px) { body:not(.mobile-view-mode) #brand h1 { font-size: 15px; white-space: nowrap; } body:not(.mobile-view-mode) #brand { gap: 8px; } body:not(.mobile-view-mode) #sub-nav button { padding-left: 8px; padding-right: 8px; } body:not(.mobile-view-mode) #area-nav button { padding-left: 8px; padding-right: 8px; white-space: nowrap; } }
+/* Here every button fits only if a long title takes two lines */
+@media (min-width: 1181px) and (max-width: 1439px) { body:not(.mobile-view-mode) #brand h1 { max-width: 190px; white-space: normal; text-wrap: balance; line-height: 1.2; } }
 #tt-drive-when { margin-top: 14px; } #tt-drive #tt-drive-time { width: 170px; font-weight: 600; }
 html.dark #tt-drive-time { color-scheme: dark; }
 </style>
@@ -11538,6 +11540,7 @@ window.addEventListener('load', showSow);
             timesFromLink();
             swapsFromLink();
             regsFromLink();
+            titleFromLink();
             checkRemind();
         }
 
@@ -11728,6 +11731,33 @@ window.addEventListener('load', showSow);
             flush().finally(() => location.reload());
         }
         // So do the days that run on another day's timetable: { date: 0 for Monday to 4 for Friday }. The list takes the place of the one before
+        // The title at the top: click it to change it, or open a link that suggests one
+        function rename(to) {
+            const name = String(to || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+            if (!name || name === TT.name) return;
+            TT.name = name;
+            localStorage.setItem('setup', JSON.stringify({ ...JSON.parse(localStorage.getItem('setup')), name }));
+            document.getElementById('tt-name').textContent = document.title = name;
+            flush();
+        }
+        function titleFromLink() {
+            const m = location.hash.match(/^#title=(.+)$/);
+            if (!m || !uid || !window.ttReady) return;
+            history.replaceState(null, '', location.pathname);
+            let name = '';
+            try { name = decodeURIComponent(m[1]).slice(0, 60); } catch (e) {}
+            if (!name) return;
+            if (name === TT.name) return alert('Your title is up to date already.');
+            if (confirm(`Change your title?\n\nNow: ${TT.name}\nNew: ${name}`)) rename(name);
+        }
+        (() => {
+            const el = document.getElementById('tt-name'), ask = () => { if (uid && window.ttReady) rename(prompt('Title', TT.name)); };
+            el.tabIndex = 0;
+            el.title = 'Click to change the title';
+            el.style.cursor = 'pointer';
+            el.addEventListener('click', ask);
+            el.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+        })();
         function swapsFromLink() {
             const m = location.hash.match(/^#swaps=([\w-]+)$/);
             if (!m || !uid || !window.ttReady) return;
@@ -11792,7 +11822,7 @@ window.addEventListener('load', showSow);
             drawClasses();
             switchTab('classes');
         }
-        window.addEventListener('hashchange', () => { addFromLink(); lessonsFromLink(); timesFromLink(); swapsFromLink(); regsFromLink(); });
+        window.addEventListener('hashchange', () => { addFromLink(); lessonsFromLink(); timesFromLink(); swapsFromLink(); regsFromLink(); titleFromLink(); });
 
         function listen() {
             if (live) return;
